@@ -26,10 +26,12 @@ The scraper runs in three steps:
 
 Usage (from the repository root):
 
-  python dataset/scrape_dgsi.py                       # 2022-01-01 .. 2026-10-31
-  python dataset/scrape_dgsi.py --limit 20            # quick test run
-  python dataset/scrape_dgsi.py --parse-only          # rebuild the JSON offline
-  python dataset/scrape_dgsi.py --date-from 2024-01-01 --delay 2
+  python scripts/scrape_dgsi.py                       # 2022-01-01 .. 2026-10-31
+  python scripts/scrape_dgsi.py --limit 20            # quick test run
+  python scripts/scrape_dgsi.py --parse-only          # rebuild the JSON offline
+  python scripts/scrape_dgsi.py --date-from 2024-01-01 --delay 2
+
+Everything is written to dataset/ at the repository root (see --out-dir).
 
 The raw pages and the JSON are not to be redistributed (see the Data section of
 the report); the index CSV lists only public URLs, so the corpus can be rebuilt.
@@ -305,6 +307,23 @@ def parse_ruling(page: str) -> dict:
     return rec
 
 
+def fix_misplaced_full_text(rec: dict) -> bool:
+    """Recover full texts entered in the wrong field on dgsi.pt.
+
+    On some pages the full text is in "Reclamações" (complaints) and
+    "Decisão Texto Integral" is empty. In the 2022-2026 TRP snapshot this
+    happens on 14 pages, and the complaints field is never used for actual
+    complaints. The text is moved to full_text and the record is marked with
+    full_text_source = "complaints". Returns True if the record was changed.
+    """
+    if not rec.get("full_text") and len(rec.get("complaints", "")) > 1000:
+        rec["full_text"] = rec["complaints"]
+        rec["complaints"] = ""
+        rec["full_text_source"] = "complaints"
+        return True
+    return False
+
+
 def fingerprint(rec: dict) -> str:
     """Short hash of a parsed ruling, to check a rebuild against the snapshot."""
     blob = json.dumps(rec, ensure_ascii=False, sort_keys=True)
@@ -313,7 +332,7 @@ def fingerprint(rec: dict) -> str:
 
 def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dict[str, str]:
     """Write the JSON; return {unid: fingerprint} of the rulings parsed."""
-    n = missing = 0
+    n = missing = recovered = 0
     hashes: dict[str, str] = {}
     changed: list[str] = []
     no_text = 0
@@ -330,6 +349,8 @@ def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dic
         hashes[r["unid"]] = fingerprint(rec)
         if r.get("sha256") and r["sha256"] != hashes[r["unid"]]:
             changed.append(r["unid"])
+        # After the fingerprint, which describes the page as published.
+        recovered += fix_misplaced_full_text(rec)
         if rec.get("decision_date") != r["date"]:
             log(f"  {r['unid']}: list date {r['date']} != page date "
                 f"{rec.get('decision_date')}")
@@ -347,7 +368,8 @@ def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dic
         json.dump(records, out, ensure_ascii=False, indent=4)
     tmp.replace(out_path)
     log(f"parse: wrote {n} rulings to {out_path} "
-        f"({no_text} without full text, {dup} duplicate document numbers dropped, "
+        f"({no_text} without full text, {recovered} full texts recovered from the "
+        f"complaints field, {dup} duplicate document numbers dropped, "
         f"{missing} not downloaded yet)")
     if changed:
         log(f"parse: {len(changed)} rulings differ from the snapshot in the index "
@@ -361,7 +383,7 @@ def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dic
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
-    here = Path(__file__).resolve().parent
+    dataset_dir = Path(__file__).resolve().parent.parent / "dataset"
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp", help="DGSI database code (default: jtrp)")
     ap.add_argument("--view", help="list view id (default: known id for --db)")
@@ -370,8 +392,10 @@ def main() -> None:
     ap.add_argument("--delay", type=float, default=1.0,
                     help="seconds between requests (default: 1.0; be polite)")
     ap.add_argument("--limit", type=int,
-                    help="only fetch/parse the N most recent rulings (for testing)")
-    ap.add_argument("--out-dir", type=Path, default=here,
+                    help="only fetch/parse the N most recent rulings (for testing); "
+                         "the output then goes to <db>.sample.json, so the full "
+                         "corpus is never overwritten")
+    ap.add_argument("--out-dir", type=Path, default=dataset_dir,
                     help="where the index, cache and JSON go (default: dataset/)")
     ap.add_argument("--reindex", action="store_true",
                     help="rebuild the index even if <db>_index.csv exists")
@@ -389,7 +413,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     index_path = out_dir / f"{args.db}_index.csv"
     html_dir = out_dir / "raw" / args.db / "html"
-    out_path = out_dir / f"{args.db}.json"
+    out_path = out_dir / (f"{args.db}.sample.json" if args.limit else f"{args.db}.json")
     fetcher = Fetcher(args.delay)
     t0 = time.monotonic()
 

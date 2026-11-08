@@ -14,7 +14,7 @@ the exact rulings used, and a script that downloads them again.
 
 ```bash
 pip install -r requirements.txt
-python dataset/scrape_dgsi.py            # ~10k rulings, ~3 h at 1 request/s
+python scripts/scrape_dgsi.py            # ~10k rulings, ~3 h at 1 request/s
 ```
 
 Because `dataset/jtrp_index.csv` is in the repository, the script does **not**
@@ -32,6 +32,18 @@ Rulings that were removed from dgsi.pt are reported as failed downloads.
 
 The download can be interrupted at any time: rerunning the same command only
 fetches the pages that are still missing.
+
+## Corpus statistics
+
+```bash
+python scripts/corpus_stats.py           # offline, ~15 s, ~5.5 GB of RAM
+```
+
+Prints and saves to `results/corpus_stats.json` every number about the corpus
+used in the paper: rulings per year, duplicates removed, missing full texts,
+summary and full-text lengths, descriptors, court sections, and the duplicate
+rate of the earlier Apify export (only if `dataset/jtrp_results.json.bak` is
+present).
 
 ## Output
 
@@ -53,10 +65,10 @@ Fields of each ruling in `jtrp.json`: `id`, `database`, `url`, `case_number`,
 
 | Command | What it does |
 |---|---|
-| `python dataset/scrape_dgsi.py --limit 20` | quick test with the 20 most recent rulings of the index |
-| `python dataset/scrape_dgsi.py --parse-only` | rebuild `jtrp.json` from the cache, no network |
-| `python dataset/scrape_dgsi.py --reindex` | search dgsi.pt again and start a **new** snapshot (overwrites the index) |
-| `python dataset/scrape_dgsi.py --date-from 2024-01-01` | restrict the date range |
-| `python dataset/scrape_dgsi.py --delay 2` | wait longer between requests |
+| `python scripts/scrape_dgsi.py --limit 20` | quick test with the 20 most recent rulings of the index |
+| `python scripts/scrape_dgsi.py --parse-only` | rebuild `jtrp.json` from the cache, no network |
+| `python scripts/scrape_dgsi.py --reindex` | search dgsi.pt again and start a **new** snapshot (overwrites the index) |
+| `python scripts/scrape_dgsi.py --date-from 2024-01-01` | restrict the date range |
+| `python scripts/scrape_dgsi.py --delay 2` | wait longer between requests |
 
-Run `python dataset/scrape_dgsi.py -h` for the full list.
+Run `python scripts/scrape_dgsi.py -h` for the full list.

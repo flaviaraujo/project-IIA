@@ -1,0 +1,375 @@
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+
+
+\usepackage{graphicx}
+% Used for displaying figures (stored in figures/). Every figure needs a
+% \Description{...} (alt text, defined by llncs.cls v2.25), a caption
+% BELOW it, and a reference in the text. Table captions go ABOVE tables.
+
+% hyperref (which loads the url package) must come BEFORE \UrlFont is
+% redefined, otherwise LaTeX reports "Command \UrlFont undefined".
+% Display URLs in blue roman font according to Springer's eBook style:
+\usepackage[hidelinks]{hyperref}
+\usepackage{color}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+%
+\begin{document}
+%
+\title{Text Mining on Portuguese Case Law: Rulings of the Porto Court of Appeal}
+%
+\titlerunning{Text Mining on Portuguese Case Law}
+\authorrunning{D. Marques et al.}
+%
+\author{Diogo Miguel Pires Marques\inst{1} \and
+Flávia Alexandra Silva Araújo\inst{1} \and
+Ludgero Miguel Simões\inst{1} \and
+Matilda Lu Freiheit\inst{1}}
+%
+\institute{Universidade do Minho, Departamento de Inform\'atica,
+Campus de Gualtar, Braga, Portugal\\
+\email{\{pg61514,a96587,pg65075,e13422\}@alunos.uminho.pt}}
+%
+\maketitle
+%
+\begin{abstract}
+TODO: 150--250 words
+
+\keywords{TODO \and TODO \and TODO}
+% 3 to 5 keywords, separated by \and
+\end{abstract}
+%
+%
+%
+\section{Introduction}
+\label{sec:intro}
+Portuguese courts publish their decisions in the Legal and Documentary
+Databases, maintained by IGFEJ~\cite{dgsi}.
+The database of the Porto Court of Appeal
+(\emph{Tribunal da Rela\c{c}\~ao do Porto}, TRP) alone held 64\,375
+rulings in November 2026, and new ones are added at a constant rate.
+
+For a law firm, keeping up with this flow means reading each new ruling to
+decide which area of law it concerns, which legal provisions it applies and
+which earlier decisions it resembles. The published metadata help only in
+part: the descriptors are free-text keywords chosen by each reporting judge,
+with thousands of distinct values; the thematic-area field is usually empty;
+and the full texts are long, often including the entire testimony of witnesses
+and experts.
+
+We take the role of a data science team hired by a law firm that wants to
+search and organise this case law without reading every ruling. For this,
+we decide to build a text mining pipeline over the TRP rulings published
+between January 2022 and October 2026, combining a supervised task
+(classification by area of law), an unsupervised task (topic modelling),
+information extraction (cited legal provisions) and similarity search.
+
+We chose the database from the Porto Court of Appeal because a city court has a
+diverse caseload, and, specifically, the Porto Court of Appeal has the largest
+number of rulings among the five Portuguese courts of appeal. We chose the
+period 2022--2026 because it is recent enough to be relevant to a law firm,
+and long enough to allow for a meaningful analysis of trends in the topics
+of civil law, the largest area of law in the corpus.
+
+\paragraph{Research Question.}
+The question we set out to answer is:
+\begin{quote}
+\emph{Can a law firm automatically triage newly published rulings of the
+Porto Court of Appeal, assigning each one its area of law, extracting the
+legal provisions it cites and retrieving the most similar earlier
+rulings accurately enough to replace a first manual reading, and is the
+official summary enough for this, or is the full text
+needed?}
+\end{quote}
+We break it down into five sub-questions, one per component of the
+pipeline:
+\begin{description}
+\item[RQ1 (classification).] Can the area of law, derived from the court
+  section that decided the appeal, be predicted from the text of the ruling?
+\item[RQ2 (topics).] Which recurring legal subjects exist within the largest
+  area, civil law, and how did their prevalence change between 2022 and 2026?
+\item[RQ3 (extraction).] Can the legal provisions cited in a ruling be
+  extracted and normalised to a canonical form (e.g.\ article~483 of the
+  Civil Code as \texttt{CC:483})?
+\item[RQ4 (similarity).] Are the rulings retrieved as most similar to a
+  given ruling relevant to a lawyer working on it?
+\item[RQ5 (summary vs.\ full text).] Does the full text improve on the
+  summary enough to justify its higher processing cost?
+\end{description}
+To avoid adjusting the targets to the results, we fixed what counts as a
+positive answer to each sub-question before running any experiment
+(Table~\ref{tab:criteria}). All classification figures refer to a held-out
+test set of the most recent rulings, used only once at the end
+(Section~\ref{sec:setup}).
+
+\begin{table}
+\centering
+\caption{Success criteria, fixed before the experiments.}\label{tab:criteria}
+\begin{tabular}{|l|p{4.6cm}|p{5.6cm}|}
+\hline
+ & Sub-question & Answered positively if\ldots\\
+\hline
+RQ1 & Area-of-law classification
+    & macro-F1 $\geq 0.80$ on the test set, with the 95\% confidence interval
+      above the majority-class baseline, and no class with F1 below 0.60\\
+RQ2 & Topics within civil law
+    & topics with good coherence ($c_v$) that two group members, working
+      independently, give the same name\\
+RQ3 & Extraction of cited provisions
+    & precision $\geq 0.90$ and recall $\geq 0.80$ on 100 manually
+      annotated rulings\\
+RQ4 & Similarity search
+    & precision at 5 $\geq 0.6$, judged by group members on 20 query
+      rulings\\
+RQ5 & Summary vs.\ full text
+    & the summary is sufficient if its macro-F1 is within 0.02 of the full
+      text's, at a fraction of the processing time\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Contributions.}
+The main contributions of this work are:
+\begin{itemize}
+\item a reproducible corpus of 9\,579 TRP rulings (2022--2026) with
+  metadata, summaries, full texts and area-of-law labels, distributed as a
+  scraper plus an index of URLs and content hashes, so that no raw data is
+  redistributed;
+\item a comparison of TF-IDF and transformer-based representations for
+  area-of-law classification, with an ablation of the pre-processing choices
+  and of the text used (summary, full text, and full text without testimony
+  transcripts);
+\item a rule-based extractor of cited legal provisions with normalisation to
+  a canonical form, evaluated on 100 manually annotated rulings;
+\item a topic analysis of civil appeals over five years and a similarity
+  search over the corpus, together with a failure analysis, the
+  computational cost of each model and a discussion of the GDPR and
+  AI Act~\cite{eu2024aiact} implications of such a tool.
+\end{itemize}
+
+Section~\ref{sec:related} reviews related work, Section~\ref{sec:data}
+describes the corpus, Sections~\ref{sec:method} and~\ref{sec:setup} present
+the methodology and experimental setup, Section~\ref{sec:results} reports the
+results, Section~\ref{sec:discussion} discusses them and answers the research
+question, and Section~\ref{sec:ethics} covers ethical considerations and
+limitations.
+
+The code needed to reproduce all results is available at
+\url{https://github.com/flaviaraujo/project-IIA}.
+% Required by the assignment: the repository must reproduce the main
+% results table with a single documented command.
+
+
+\section{Related Work}
+\label{sec:related}
+TODO
+% At least 8 scientific references, discussed critically.
+
+\section{Data}
+\label{sec:data}
+TODO
+% Origin, licence and terms of use, descriptive statistics, manual
+% annotation process and inter-annotator agreement.
+
+\subsection{Origin and Terms of Use}
+\label{sec:data-origin}
+
+\paragraph{Source.}
+The corpus comes from Legal and Documentary
+Databases, which are kept by the Ministry of Justice and run by IGFEJ, and can
+be searched free of charge at \url{https://www.dgsi.pt}. They cover the Supreme
+Court of Justice, the five Courts of Appeal, the Constitutional Court and the
+administrative courts, and publish rulings in full text as HTML pages
+\cite{ejustice_pt}. We use the database of the Porto Court of Appeal
+(\texttt{jtrp})~\cite{dgsi}.
+
+Each ruling is a page with a fixed set of fields: case number, reporting
+judge, descriptors, decision date, vote, type of procedure,
+decision, the section of the court that decided the appeal, the summary
+and the full text. However, not every decision is published, and
+according to the European e-Justice Portal, only a selection of Portuguese
+case law is made public, chosen for its importance and relevance
+\cite{ejustice_pt}. Our corpus is, therefore, a sample of what the court
+considered worth publishing, not of everything it decided.
+
+\paragraph{Collection.}
+We collected the corpus in two steps, using a scraper
+(\texttt{scrape\_dgsi.py} in the repository). First, it reads the
+database's list of rulings, which is ordered by date, and keeps every ruling
+decided between 1 January 2022 and 31 October 2026. Then it downloads the page
+of each of those rulings once. To keep the load on the public server low, it
+makes at most one request per second and identifies the project in its
+User-Agent.
+
+The snapshot was taken on 7--8 November 2026 and lists 9\,590 rulings,
+decided between 10 January 2022 and 28 October 2026. Eleven of them repeat
+the document number of another ruling and were removed, which leaves
+9\,579 rulings. In 14 of them the full text had been entered in the
+complaints field instead of the full-text field,
+so we moved it to the right place; only three rulings have no full text.
+% All numbers in this paragraph: scripts/corpus_stats.py
+% -> results/corpus_stats.json.
+
+We first tried a third-party scraping service, but dropped it for three
+reasons: it returned only metadata and summaries, never the full text; it
+stopped after a fixed number of results; and about 20\% of the rulings it
+returned were duplicates.
+
+\paragraph{Terms of use.}
+dgsi.pt publishes no licence or terms of use and has no \texttt{robots.txt}
+file, so our use rests on Portuguese law. Court decisions are not protected
+by copyright (Arts.~3(1)(c) and~8(1) of the Copyright Code~\cite{cdadc}), but
+the database is protected by the database right, and our extract, about 15\%
+of it, may be a substantial part (Art.~12 of Decree-Law
+122/2000~\cite{dl122_2000}). The same law allows extraction for
+non-commercial scientific research and text and data mining by research
+organisations (Art.~15(b) and~(e)), which cover this work; a law firm would
+instead depend on the general mining exception (Art.~15(f)), which applies
+only while the database maker has not reserved its rights. The rulings
+replace the parties' names with letters but may still allow re-identification,
+so they remain personal data under the GDPR~\cite{eu2016gdpr}
+(Section~\ref{sec:ethics}). For both reasons we do not redistribute the
+corpus: the repository contains the scraper and an index with the URL and a
+content hash of every ruling, from which anyone can rebuild and verify it.
+
+\subsection{Descriptive Statistics}
+TODO
+% Include the Zipf's law plot and comment.
+
+\subsection{Manual Annotation}
+TODO
+% annotation guidelines, number of annotated documents (>= 100 for
+% information extraction), annotators and inter-annotator agreement.
+
+\section{Methodology}
+\label{sec:method}
+TODO
+% Pre-processing pipeline, representations, models and information
+% extraction techniques, with the decisions taken and the alternatives
+% discarded.
+
+\subsection{Pre-processing}
+TODO
+% tokenisation, normalisation, stopwords, stemming or lemmatisation,
+% each justified with examples and with its effect on vocabulary size.
+
+\subsection{Document Representations}
+TODO
+% TF-IDF and at least one alternative representation.
+
+\subsection{Supervised Classification}
+TODO
+% baseline and at least two classifiers.
+
+\subsection{Topic Modelling and Clustering}
+TODO
+
+\subsection{Information Extraction}
+TODO
+
+\section{Experimental Setup}
+\label{sec:setup}
+TODO
+% development/test split, cross-validation, baseline, metrics,
+% hyperparameters, seeds and library versions.
+
+
+\section{Results}
+\label{sec:results}
+TODO
+% Supervised task against the baseline, ablation, unsupervised task and
+% information extraction, in tables and figures with the uncertainty of
+% the measurements.
+
+\subsection{Classification}
+TODO
+
+\subsection{Ablation Study}
+TODO
+
+\subsection{Topics and Clusters}
+TODO
+
+\subsection{Information Extraction}
+TODO
+% precision and recall on >= 100 manually annotated documents.
+
+\section{Discussion}
+\label{sec:discussion}
+TODO
+
+\subsection{Error Analysis}
+TODO
+% at least 30 misclassified cases, grouped into categories with
+% counts, and one example per category.
+
+\subsection{Answer to the Research Question}
+TODO
+% at least three actionable conclusions for the organisation.
+
+\subsection{Computational Cost}
+TODO
+% training and inference time, memory, and cost/tokens of any
+% language model or external service.
+
+\section{Ethical Considerations and Limitations}
+\label{sec:ethics}
+TODO
+% GDPR/anonymisation, biases, misuse risks, risk level under the
+% EU AI Act (Regulation (EU) 2024/1689).
+% TODO (moved from Data > Terms of use): rulings are published ``with
+% respect for the rules on the protection of personal data''
+% \cite{ejustice_pt}; parties are referred to by letters (AA, BB, ...), but
+% places, dates and events are kept, so the texts may still allow
+% re-identification and remain personal data under the GDPR
+% \cite{eu2016gdpr}. This is why the corpus is not redistributed.
+
+
+\section{Conclusions and Future Work}
+\label{sec:conclusion}
+TODO
+
+%
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+\bibliographystyle{splncs04}
+\bibliography{references}
+%
+% ---- Appendices (outside the page limit, after the references) ----
+%
+\appendix
+
+\section{Peer Assessment}
+\label{app:peer}
+% Delta to add to each member's grade in this component; the deltas may be
+% negative, zero or positive and must sum to 0.00.
+Table~\ref{tab:peer} gives the group's assessment of the contribution of
+each member.
+
+\begin{table}
+\centering
+\caption{Peer assessment deltas (the deltas sum to 0.00).}\label{tab:peer}
+\begin{tabular}{|l|l|r|}
+\hline
+Number & Name & Delta\\
+\hline
+PG61514 & Diogo Miguel Pires Marques & 0.00\\
+A96587 & Flávia Alexandra Silva Araújo & 0.00\\
+PG65075 & Ludgero Miguel Simões & 0.00\\
+E13422 & Matilda Lu Freiheit & 0.00\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Use of AI Assistants}
+\label{app:ai}
+TODO
+% Which tools were used, for what, and one concrete case in which
+% the assistant was wrong and how the group noticed it.
+
+\end{document}

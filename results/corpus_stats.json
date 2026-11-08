@@ -1,0 +1,1226 @@
+{
+  "generated_at": "2026-11-08T21:12:50+00:00",
+  "index": {
+    "rulings": 9590,
+    "first_decision_date": "2022-01-10",
+    "last_decision_date": "2026-10-28",
+    "with_fingerprint": 9590
+  },
+  "snapshot": {
+    "pages_downloaded": 9590,
+    "pages_missing": 0,
+    "first_download": "2026-11-07T23:01",
+    "last_download": "2026-11-08T14:19",
+    "note": "local modification times of the cached pages"
+  },
+  "corpus": {
+    "rulings": 9579,
+    "duplicates_removed": 11,
+    "share_of_database": 0.1488,
+    "database_total": 64375,
+    "without_full_text": 3,
+    "full_text_recovered_from_complaints": 14,
+    "without_full_text_but_flagged_S": 3,
+    "without_summary": 4,
+    "rulings_per_year": {
+      "2022": 1525,
+      "2023": 1393,
+      "2024": 2707,
+      "2025": 2320,
+      "2026": 1634
+    },
+    "summary_words": {
+      "n": 9579,
+      "min": 0,
+      "p10": 70,
+      "median": 175,
+      "mean": 208,
+      "p90": 385,
+      "max": 2524,
+      "total": 1994970
+    },
+    "full_text_words": {
+      "n": 9576,
+      "min": 597,
+      "p10": 3424,
+      "median": 7508,
+      "mean": 9924,
+      "p90": 18896,
+      "max": 308169,
+      "total": 95032510
+    },
+    "distinct_judges": 252,
+    "distinct_descriptors": 13214,
+    "descriptors_per_ruling": {
+      "n": 9579,
+      "min": 0,
+      "p10": 2,
+      "median": 4,
+      "mean": 4,
+      "p90": 6,
+      "max": 25,
+      "total": 37799
+    },
+    "descriptors_used_once": 9267,
+    "top_descriptors": [
+      [
+        "ÓNUS DA PROVA",
+        249
+      ],
+      [
+        "INDEMNIZAÇÃO",
+        189
+      ],
+      [
+        "PRESSUPOSTOS",
+        187
+      ],
+      [
+        "REQUISITOS",
+        144
+      ],
+      [
+        "DANOS NÃO PATRIMONIAIS",
+        143
+      ],
+      [
+        "EXONERAÇÃO DO PASSIVO RESTANTE",
+        143
+      ],
+      [
+        "PRESCRIÇÃO",
+        141
+      ],
+      [
+        "INSOLVÊNCIA",
+        141
+      ],
+      [
+        "CONTRATO DE ARRENDAMENTO",
+        137
+      ],
+      [
+        "NULIDADE",
+        135
+      ],
+      [
+        "IMPUGNAÇÃO DA DECISÃO DA MATÉRIA DE FACTO",
+        131
+      ],
+      [
+        "TÍTULO EXECUTIVO",
+        130
+      ],
+      [
+        "ABUSO DO DIREITO",
+        127
+      ],
+      [
+        "CASO JULGADO",
+        126
+      ],
+      [
+        "ACIDENTE DE VIAÇÃO",
+        121
+      ],
+      [
+        "INVENTÁRIO",
+        117
+      ],
+      [
+        "RECURSO",
+        115
+      ],
+      [
+        "EMBARGOS DE EXECUTADO",
+        111
+      ],
+      [
+        "ACIDENTE DE TRABALHO",
+        108
+      ],
+      [
+        "DANO BIOLÓGICO",
+        107
+      ]
+    ],
+    "procedural_type": [
+      [
+        "APELAÇÃO",
+        7606
+      ],
+      [
+        "RECURSO PENAL (CONFERÊNCIA)",
+        784
+      ],
+      [
+        "CONFERÊNCIA",
+        466
+      ],
+      [
+        "RECURSO PENAL",
+        145
+      ],
+      [
+        "RECURSO PENAL/CONFERÊNCIA",
+        116
+      ],
+      [
+        "RECURSO PENAL / CONFERÊNCIA",
+        88
+      ],
+      [
+        "RECLAMAÇÃO",
+        22
+      ],
+      [
+        "RECURSO CONTRAORDENACIONAL",
+        22
+      ],
+      [
+        "APELAÇÃO EM SEPARADO",
+        17
+      ],
+      [
+        "RECURSO PENAL (DECISÃO SUMÁRIA)",
+        16
+      ],
+      [
+        "CONFERÊNCIA (RECURSO DO ARGUIDO)",
+        14
+      ],
+      [
+        "REC PENAL",
+        14
+      ],
+      [
+        "RECLAMAÇÃO PARA A CONFERÊNCIA",
+        14
+      ],
+      [
+        "RECURSO PENAL; CONTRA-ORDENAÇÃO LABORAL",
+        10
+      ],
+      [
+        "RECURSO PENAL (AUDIÊNCIA)",
+        9
+      ],
+      [
+        "REC PENAL / CONFERÊNCIA",
+        8
+      ],
+      [
+        "RECURSO APELAÇÃO EM SEPARADO",
+        8
+      ],
+      [
+        "RECURSO PENAL (CONFERÊNCIA",
+        7
+      ],
+      [
+        "RECURSO PENAL (CONFERÊNCIA).",
+        7
+      ],
+      [
+        "CONFERÊNCIA (RECURSO PENAL)",
+        7
+      ],
+      [
+        "RECURSO DE REVISÃO",
+        7
+      ],
+      [
+        "APELÇÃO",
+        7
+      ],
+      [
+        "CONFLITO DE COMPETÊNCIA",
+        7
+      ],
+      [
+        "APELAÇAO",
+        6
+      ],
+      [
+        "CONFERÊNCIA (RECURSO DO MP)",
+        5
+      ],
+      [
+        "REC PENAL (CONFERÊNCIA)",
+        5
+      ],
+      [
+        "CONFLITO NEGATIVO DE COMPETÊNCIA",
+        5
+      ],
+      [
+        "DECISÃO SUMÁRIA",
+        5
+      ],
+      [
+        "INCIDENTE DE QUEBRA DE SIGILO",
+        5
+      ],
+      [
+        "RECLAMAÇÃO PARA CONFERÊNCIA",
+        4
+      ],
+      [
+        "RECURSO PENAL/CONTRAORDENAÇÃO LABORAL",
+        4
+      ],
+      [
+        "AÇÃO DE ANULAÇÃO DE DECISÃO ARBITRAL",
+        4
+      ],
+      [
+        "RECURSO PENAL/DECISÃO SUMÁRIA",
+        4
+      ],
+      [
+        "RECUSO PENAL (CONFERÊNCIA)",
+        4
+      ],
+      [
+        "AUDIÊNCIA",
+        4
+      ],
+      [
+        "RECURSO PENAL /CONFERÊNCIA",
+        3
+      ],
+      [
+        "RECURSO CONTRAORDENACIONAL / CONFERÊNCIA",
+        3
+      ],
+      [
+        "RECURSO EXTRAORDINÁRIO DE REVISÃO",
+        3
+      ],
+      [
+        "RECURSO PENAL (CONFERÊNCA)",
+        3
+      ],
+      [
+        "AÇÃO DE ANULAÇÃO DE SENTENÇA ARBITRAL",
+        3
+      ],
+      [
+        "CONFERÊNCIA (RECURSO DA ARGUIDA)",
+        2
+      ],
+      [
+        "RECURSO PENAL(CONFERÊNCIA)",
+        2
+      ],
+      [
+        "LEVANTAMENTO/QUEBRA DE SIGILO",
+        2
+      ],
+      [
+        "RECURSO PENAL (CONFERÊNCAI)",
+        2
+      ],
+      [
+        "REURSO PENAL (CONFERÊNCIA)",
+        2
+      ],
+      [
+        "INCIDENTE DE LEVANTAMENTO DE SIGILO",
+        2
+      ],
+      [
+        ".",
+        2
+      ],
+      [
+        "RECURSO PENAL; CONTRA ORDENAÇÃO LABORAL",
+        2
+      ],
+      [
+        "RECURSO PENAL: CONFERÊNCIA",
+        2
+      ],
+      [
+        "ANULAÇÃO DE SENTENÇA ARBITRAL",
+        2
+      ],
+      [
+        "RECURSO CONTRAORDENACIONAL/CONFERÊNCIA",
+        2
+      ],
+      [
+        "INCIDENTE",
+        2
+      ],
+      [
+        "CONFLITO COMPETÊNCIA",
+        2
+      ],
+      [
+        "RECURSO (CONFERÊNCIA)",
+        2
+      ],
+      [
+        "APELAÇÃO (DECISÃO SUMÁRIA)",
+        2
+      ],
+      [
+        "DECISÃO SINGULAR",
+        2
+      ],
+      [
+        "CONFLITO COMPETÊNCIA (DECISÃO SINGULAR)",
+        2
+      ],
+      [
+        "CONFLITO NEGATIVO DE COMPETÊNCIA (DECISÃO SINGULAR)",
+        2
+      ],
+      [
+        "CONFERÊNCIA (RECURSO DO ASSISTENTE)",
+        1
+      ],
+      [
+        "RECURSO PENAL/CONTRA ORDENAÇÃO LABORAL",
+        1
+      ],
+      [
+        "RECURSO PENAL; (CONFERÊNCIA)",
+        1
+      ],
+      [
+        "CONFERÊNCIA (RECURSO ARGUIDO)",
+        1
+      ],
+      [
+        "RECURSO PENAL/CONTRA-ORDENAÇÃO LABORAL.",
+        1
+      ],
+      [
+        "RECLAMAÇÃO - ART.º 643.º CPC",
+        1
+      ],
+      [
+        "CONFERÊNCIA (RECURSO O ARGUIDO)",
+        1
+      ],
+      [
+        "CONFERÊNCIA (RECURSO DE ASSISTENTE)",
+        1
+      ],
+      [
+        "LEVANTAMENTO/ QUEBRA DE SIGILO",
+        1
+      ],
+      [
+        "RECURSO PENAL; RECURSO DE CONTRA-ORDENAÇÃO LABORAL.",
+        1
+      ],
+      [
+        "APELAÇÃO.",
+        1
+      ],
+      [
+        "DECISÃO INDIVIDUAL",
+        1
+      ],
+      [
+        "DESPACHO (RECLAMAÇÃO DO ASSISTENTE)",
+        1
+      ],
+      [
+        "CONFERÊNCIA (RECURSO DOS ARGUIDOS)",
+        1
+      ],
+      [
+        "RECURSO PENAL; CONTRAORDENAÇÃO LABORAL",
+        1
+      ],
+      [
+        "RCURSO PENAL (CONFERÊNCIA)",
+        1
+      ],
+      [
+        "PEDIDO DE ESCUSA DE JUIZ",
+        1
+      ],
+      [
+        "RECURSO PENAL; CONTRA-ORDENAÇÃO LABORAL.",
+        1
+      ],
+      [
+        "ALTERAÇÃO",
+        1
+      ],
+      [
+        "CONFEREÊNCIA",
+        1
+      ],
+      [
+        "APELAÇÃO (RECLAMAÇÃO PARA CONFERÊNCIA DE DECISÃO SUMÁRIA)",
+        1
+      ],
+      [
+        "APELAÇÃO (RECLAMAÇÃO PARA CONFERÊNCIA)",
+        1
+      ],
+      [
+        "-",
+        1
+      ],
+      [
+        "RECURSO PENAL/CONFERÊNCIA/RECLAMAÇÃO.",
+        1
+      ],
+      [
+        "REVISÃO E CONFIRMAÇÃO DE SENTEÇA ESTRANGEIRA",
+        1
+      ],
+      [
+        "REC PENAL (DECISÃO SUMÁRIA)",
+        1
+      ],
+      [
+        "RECUSO PENAL/CONFERÊNCIA",
+        1
+      ],
+      [
+        "PEDIDO DE REFORMA",
+        1
+      ],
+      [
+        "RECURSO PENAL / AUDIÊNCIA",
+        1
+      ],
+      [
+        "CONTRAORDENAÇÃO LABORAL",
+        1
+      ],
+      [
+        "RECURSO PENAL/CONFERÊNCIA)",
+        1
+      ],
+      [
+        "MANDADO DE DETENÇÃO EUROPEU",
+        1
+      ],
+      [
+        "RECURSO DE REVISTA / CONFERÊNCIA",
+        1
+      ],
+      [
+        "INCIDENTE/CONFERÊNCIA/RECUSA DE JUIZ",
+        1
+      ],
+      [
+        "RECUSO PENAL/MILITAR/CONFERÊNCIA",
+        1
+      ],
+      [
+        "RECURSO PENAL/CONFERÊNCIA.",
+        1
+      ],
+      [
+        "RECURSO PENAL/CONTRAORDENAÇÃO LABORAL.",
+        1
+      ],
+      [
+        "RECURSO PENAL/CONTRAORDENACIONAL",
+        1
+      ],
+      [
+        "ACORDÃO EM CONFERÊNCIA",
+        1
+      ],
+      [
+        "RECURSO PENAL / CONTRAORDENAÇÃO",
+        1
+      ],
+      [
+        "RECURSO DE CONTRAORDENAÇÃO / CONFERÊNCIA",
+        1
+      ],
+      [
+        "CONFLITO DE COMPETÊNCIA/DECISÃO SUMÁRIA",
+        1
+      ],
+      [
+        "RECURSO CONTRAORDENACIONAL/ CONFERÊNCIA",
+        1
+      ],
+      [
+        "RECURSO PENAL ( CONFERÊNCIA",
+        1
+      ],
+      [
+        "INCIDENTE DE RECUSA/CONFERÊNCIA",
+        1
+      ],
+      [
+        "RECURSO CONTRAORDENACIONAL (CONFERÊNCIA)",
+        1
+      ],
+      [
+        "ACÓRDÃO EN CONFERÊNCIA",
+        1
+      ],
+      [
+        "ACÓRDÃO EM CONFERÊNCIA",
+        1
+      ],
+      [
+        "AÇÃO DE REVISÃO DE SENTENÇA ESTRANGEIRA",
+        1
+      ],
+      [
+        "RECURSO PENAL (CONFERÊNCIA); RECURSO INTERLOCUTÓRIO DOS ARGUIDOS; RECURSO DA SENTENÇA DO MINISTÉRIO PÚBLICO; RECURSO DA SENTENÇA DOS ARGUIDOS.",
+        1
+      ],
+      [
+        "RECURSO PENAL (CONFRÊNCIA)",
+        1
+      ],
+      [
+        "AÇÃO DE REVISÃO DE SENTENÇA",
+        1
+      ],
+      [
+        "PROCESSO CONTRAORDENACIONAL",
+        1
+      ],
+      [
+        "ANULAÇÃO DE DECISÃO ARBITRAL",
+        1
+      ],
+      [
+        "RECURSO (PENAL)",
+        1
+      ],
+      [
+        "INCIDENTE DE QUEBRA DE SEGREDO PROFISIONAL",
+        1
+      ],
+      [
+        "INCIDENTE DE LEVANTAMENTO DE SIGILO PROFISSIONAL",
+        1
+      ],
+      [
+        "CONFLITO DE DISTRIBUIÇÃO",
+        1
+      ],
+      [
+        "RECURSO DE APELAÇÃO",
+        1
+      ],
+      [
+        "DECISÃO ARBITRAL",
+        1
+      ],
+      [
+        "REVISÃO DE SENTENÇA ESTRANGEIRA",
+        1
+      ],
+      [
+        "CONFLITO DE COMPETÊNCIA (CONFLITO NEGATIVO DE COMPETÊNCIA)",
+        1
+      ],
+      [
+        "AÇÃO DE ANULAÇÃO DA DECISÃO ARBITRAL",
+        1
+      ],
+      [
+        "DISPENSA DO SIGILO PROFISSIONAL",
+        1
+      ],
+      [
+        "RECURSO PENAL (DECISÃO SINGULAR)",
+        1
+      ],
+      [
+        "RECURSO PENAL (CONFERÊNCIA )",
+        1
+      ],
+      [
+        "CONFLITO DE COMPETÊNCIA (DECISÃO SINGULAR)",
+        1
+      ],
+      [
+        "LEVANTAMENTO DE SIGILO",
+        1
+      ],
+      [
+        "RECURSDO PENAL (CONFERÊNCIA)",
+        1
+      ],
+      [
+        "RECLAMAÇÃO DE CRÉDITOS",
+        1
+      ],
+      [
+        "APELAÇÕES EM PROCESSO COMUM E ESPECIAL (2013)",
+        1
+      ],
+      [
+        "RECURSO PENAL (DECISÃO SUMÁRIO)",
+        1
+      ]
+    ],
+    "section_raw": [
+      [
+        "5ª SECÇÃO",
+        1402
+      ],
+      [
+        "3ª SECÇÃO",
+        1227
+      ],
+      [
+        "2ª SECÇÃO",
+        1133
+      ],
+      [
+        "3. ª SECÇÃO",
+        821
+      ],
+      [
+        "5. ª SECÇÃO",
+        810
+      ],
+      [
+        "2. ª SECÇÃO",
+        680
+      ],
+      [
+        "1ª SECÇÃO",
+        570
+      ],
+      [
+        "4ª SECÇÃO (SOCIAL)",
+        456
+      ],
+      [
+        "1. ª SECÇÃO CRIMINAL",
+        335
+      ],
+      [
+        "4ª SECÇÃO",
+        325
+      ],
+      [
+        "4. ª SECÇÃO SOCIAL",
+        255
+      ],
+      [
+        "4. ª SECÇÃO CRIMINAL",
+        223
+      ],
+      [
+        "5.ª SEÇÃO",
+        138
+      ],
+      [
+        "5.ª SECÇÃO",
+        125
+      ],
+      [
+        "3.ª SEÇÃO",
+        123
+      ],
+      [
+        "2.ª SEÇÃO",
+        115
+      ],
+      [
+        "3.ª SECÇÃO",
+        86
+      ],
+      [
+        "2.ª SECÇÃO",
+        85
+      ],
+      [
+        "4. ª SECÇÃO (SOCIAL)",
+        81
+      ],
+      [
+        "1. ª SECÇÃO (CRIMINAL)",
+        61
+      ],
+      [
+        "4.ª SEÇÃO SOCIAL",
+        59
+      ],
+      [
+        "1.ª SEÇÃO CRIMINAL",
+        50
+      ],
+      [
+        "1.ª SECÇÃO CRIMINAL",
+        49
+      ],
+      [
+        "4. ª SECÇÃO (CRIMINAL)",
+        43
+      ],
+      [
+        "4.ª SEÇÃO CRIMINAL",
+        40
+      ],
+      [
+        "4.ª SECÇÃO SOCIAL",
+        26
+      ],
+      [
+        "4.ª SECÇÃO (SOCIAL)",
+        24
+      ],
+      [
+        "4.ª SECÇÃO CRIMINAL",
+        22
+      ],
+      [
+        "3. ª SEÇÃO",
+        22
+      ],
+      [
+        "2. ª SEÇÃO",
+        22
+      ],
+      [
+        "4.ª SECÇÃO (CRIMINAL)",
+        18
+      ],
+      [
+        "5. ª SEÇÃO",
+        15
+      ],
+      [
+        "1. ª SEÇÃO CRIMINAL",
+        10
+      ],
+      [
+        "1.ª SECÇÃO (CRIMINAL)",
+        9
+      ],
+      [
+        "4. ª SECÇÃO SOCIAL.",
+        9
+      ],
+      [
+        "1. ª SECÇÃO CRIMINAL.",
+        6
+      ],
+      [
+        "4. ª SEÇÃO SOCIAL",
+        6
+      ],
+      [
+        "2 . ª SECÇÃO",
+        5
+      ],
+      [
+        "4. ª SEÇÃO CRIMINAL",
+        5
+      ],
+      [
+        "5 . ª SECÇÃO",
+        4
+      ],
+      [
+        "4. ª SECÇÃO",
+        4
+      ],
+      [
+        "5. SECÇÃO",
+        4
+      ],
+      [
+        "3 . ª SECÇÃO",
+        3
+      ],
+      [
+        "3 .ª SECÇÃO",
+        3
+      ],
+      [
+        "5. ª SECÇAO",
+        3
+      ],
+      [
+        "4.ª SEÇÃO",
+        3
+      ],
+      [
+        "5 .ª SECÇÃO",
+        2
+      ],
+      [
+        "2. SECÇÃO",
+        2
+      ],
+      [
+        "5. ª SECÇÃO SOCIAL",
+        2
+      ],
+      [
+        "3. ª SECÇAO",
+        2
+      ],
+      [
+        "4. ª SECÇÃO CRIMINAL.",
+        2
+      ],
+      [
+        "4.ª SEÇÃO SOCIAL.",
+        2
+      ],
+      [
+        "1.ª SECÇÃO (CRIMINAL).",
+        1
+      ],
+      [
+        "4.º SECÇÃO (SOCIAL)",
+        1
+      ],
+      [
+        "4.ª SECÇÃO ( CRIMINAL)",
+        1
+      ],
+      [
+        "5.º SECÇÃO",
+        1
+      ],
+      [
+        "1.ª SECÇÃO",
+        1
+      ],
+      [
+        "2.ª SECÇÃO.",
+        1
+      ],
+      [
+        "3ªSECÇÃO",
+        1
+      ],
+      [
+        "4ª SECÇÃO (PROIBIÇÃO)",
+        1
+      ],
+      [
+        "3, ª SECÇÃO",
+        1
+      ],
+      [
+        "UNANIMIDADE",
+        1
+      ],
+      [
+        "2. ª SECCÇÃO",
+        1
+      ],
+      [
+        "3. ª SECÇÃO.",
+        1
+      ],
+      [
+        "1 ª SECÇÃO (CRIMINAL)",
+        1
+      ],
+      [
+        "4. ª (CRIMINAL)",
+        1
+      ],
+      [
+        "4. ª SECÇÃO (CRIMNAL)",
+        1
+      ],
+      [
+        "1. ª SECÇÃO CRIMIMNAL",
+        1
+      ],
+      [
+        "4ª. SECÇÃO (SOCIAL)",
+        1
+      ],
+      [
+        "5,ª SECÇÃO",
+        1
+      ],
+      [
+        "4. ª SECÇAO SOCIAL",
+        1
+      ],
+      [
+        "1,ª SECÇÃO CRIMINAL",
+        1
+      ],
+      [
+        "1. SECÇÃO CRIMINAL",
+        1
+      ],
+      [
+        "3. ª SECÇÃO SOCIAL",
+        1
+      ],
+      [
+        "RECURSO PROCEDENTE. ALTERAÇÃO DA SENTENÇA.",
+        1
+      ],
+      [
+        ".5ª SECÇÃO",
+        1
+      ],
+      [
+        "1^SECÇÃO",
+        1
+      ],
+      [
+        "4ª SECÇÃO /SOCIAL)",
+        1
+      ],
+      [
+        "4. ª SECCÃO CRIMINAL",
+        1
+      ],
+      [
+        "4,ª SECÇÃO SOCIAL",
+        1
+      ],
+      [
+        "1. ª SECÇÃO CIMINAL",
+        1
+      ],
+      [
+        "3.ª SECÇAO",
+        1
+      ],
+      [
+        "2,ª SECÇÃO",
+        1
+      ],
+      [
+        "2^SECÇÃO",
+        1
+      ],
+      [
+        "1. ª SECÇAO CRIMINAL",
+        1
+      ],
+      [
+        "3 ª SECÇÃO",
+        1
+      ],
+      [
+        "5. ª SECÇÃO.",
+        1
+      ],
+      [
+        "4. ª SECCÃO SOCIAL",
+        1
+      ],
+      [
+        "3,ª SECÇÃO",
+        1
+      ],
+      [
+        "1. ª SECÇÃO CRMINAL",
+        1
+      ],
+      [
+        "4.ª SECÇÃO SOCIAL.",
+        1
+      ],
+      [
+        "4. ª SECÇÃO CRIMININAL",
+        1
+      ],
+      [
+        "1ªSECÇÃO",
+        1
+      ],
+      [
+        "4ª SECÇÃO CRIMINAL",
+        1
+      ],
+      [
+        "4. ª SECÇÃO SOCAL",
+        1
+      ],
+      [
+        "4ª SEÇÃO",
+        1
+      ],
+      [
+        "4º SECÇÃO",
+        1
+      ],
+      [
+        "4. ª SEÇÃO CRIMINAL.",
+        1
+      ],
+      [
+        "4.ª SEÇÃO CRIMINAL.",
+        1
+      ],
+      [
+        "2.º SEÇÃO",
+        1
+      ],
+      [
+        "2ª PARTE",
+        1
+      ],
+      [
+        "1ª SEÇÃO CRIMINAL",
+        1
+      ],
+      [
+        "3. SEÇÃO",
+        1
+      ],
+      [
+        "1.ª SEÇÃO CRIMIMAL",
+        1
+      ]
+    ],
+    "vote": [
+      [
+        "UNANIMIDADE",
+        9124
+      ],
+      [
+        "MAIORIA COM 1 VOT VENC",
+        250
+      ],
+      [
+        "UNANIMIDADE COM 1 DEC VOT",
+        68
+      ],
+      [
+        "DECISÃO SINGULAR",
+        58
+      ],
+      [
+        "MAIORIA COM 1 DEC VOT",
+        15
+      ],
+      [
+        "UNANIMIDADE COM 2 DEC VOT",
+        13
+      ],
+      [
+        "MAIORIA COM 1 DEC VOT E 1 VOT VENC",
+        9
+      ],
+      [
+        "DECISÃO SUMÁRIA",
+        9
+      ],
+      [
+        "MAIORIA COM * VOT VENC",
+        6
+      ],
+      [
+        "UNANIMIDADE COM * DEC VOT",
+        4
+      ],
+      [
+        "MAIORIA COM 2 DEC VOT",
+        3
+      ],
+      [
+        "MAIORIA COM 2 VOT VENC",
+        3
+      ],
+      [
+        "I",
+        2
+      ],
+      [
+        "POR MAIORIA",
+        1
+      ],
+      [
+        "UNANIMIDADE COM 1 VOT DEC",
+        1
+      ],
+      [
+        "MAIORIA COM 2 DEC VOTO.",
+        1
+      ],
+      [
+        "DESICÇÃO SUMÁRIA",
+        1
+      ],
+      [
+        "MAIORIA COM 2 DEC VOTO",
+        1
+      ],
+      [
+        "UNANIMIDADE E MAIORIA COM DEC VOT",
+        1
+      ],
+      [
+        "MAIORIA COM 1 DEC VOTO",
+        1
+      ],
+      [
+        "DECISÃO SINGLAR",
+        1
+      ],
+      [
+        "MAIORIA QUANTO A QUESTÃO ACESSÓRIA",
+        1
+      ],
+      [
+        "UNANIMIDADE COM1 DEC VOT",
+        1
+      ],
+      [
+        "RELATOR DESIGNADO PELO PRESIDENTE DA SECÇÃO (MAIORIA COM 2 VOT VENC)",
+        1
+      ],
+      [
+        "MAIORIA COM 1 VOT VENC DO RELATOR EM RELAÇÃO À QUESTÃO REFERIDA NO SUMÁRIO",
+        1
+      ],
+      [
+        "DECISÃO SINGULAR AO ABRIGO DO ART. 417 DO CPP",
+        1
+      ],
+      [
+        "MAIORIA COM *1VOT VENC",
+        1
+      ],
+      [
+        "MAIORIA COM 1 DECLARAÇÃO VOTO",
+        1
+      ]
+    ]
+  },
+  "apify_export": {
+    "file": "jtrp_results.json.bak",
+    "rows": 3391,
+    "unique_urls": 2709,
+    "duplicates": 682,
+    "duplicate_rate": 0.2011,
+    "fields": [
+      "caseNumber",
+      "conventionalNumber",
+      "court",
+      "databaseCode",
+      "decision",
+      "decisionDate",
+      "descriptors",
+      "documentNumber",
+      "judgeRapporteur",
+      "proceduralType",
+      "scrapedAt",
+      "source",
+      "summary",
+      "url",
+      "vote"
+    ]
+  }
+}
