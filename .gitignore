@@ -1,2 +1,12 @@
 .env
 .env.*
+# Scraped data must not be redistributed (dgsi.pt terms, GDPR): only the
+# scraper and the index of URLs (dataset/*_index.csv) go into the repository.
+dataset/raw/
+dataset/*.json
+*.bak
+
+# LaTeX build output
+report/output/
+
+__pycache__/
