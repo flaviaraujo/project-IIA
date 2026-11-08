@@ -6,21 +6,57 @@ The corpus is scraped directly from the DGSI legal databases (www.dgsi.pt):
 rulings of the Tribunal da Relação do Porto (`jtrp`) from 2022-01-01 to
 2026-10-31, with metadata, summary (Sumário) and full text (Texto Integral).
 
+The raw data is **not** redistributed in this repository (dgsi.pt terms of use,
+GDPR). Instead, the repository contains `dataset/jtrp_index.csv`, the list of
+the exact rulings used, and a script that downloads them again.
+
+## Rebuilding the corpus used in the paper
+
 ```bash
 pip install -r requirements.txt
 python dataset/scrape_dgsi.py            # ~10k rulings, ~3 h at 1 request/s
 ```
 
-It writes, inside `dataset/`:
+Because `dataset/jtrp_index.csv` is in the repository, the script does **not**
+search dgsi.pt again: it downloads exactly the rulings listed in the index, so
+rulings published or reclassified after our snapshot do not change the corpus.
+
+Each row of the index has a `sha256` fingerprint of the ruling's content as we
+downloaded it. After rebuilding, the script compares every ruling with its
+fingerprint and prints either
+
+    parse: all rulings with a fingerprint match the snapshot
+
+or the ids of the rulings that were edited on dgsi.pt since the snapshot.
+Rulings that were removed from dgsi.pt are reported as failed downloads.
+
+The download can be interrupted at any time: rerunning the same command only
+fetches the pages that are still missing.
+
+## Output
+
+Inside `dataset/`:
 
 | File | Content | In git? |
 |---|---|---|
-| `jtrp_index.csv` | id, date, case number and URL of every ruling in range | yes |
-| `raw/jtrp/html/` | the downloaded pages (cache; a rerun only fetches what is missing) | no |
+| `jtrp_index.csv` | id, date, case number, URL and content fingerprint of every ruling | yes |
+| `raw/jtrp/html/` | the downloaded pages (cache) | no |
 | `jtrp.json` | list of rulings, all fields parsed (indented JSON) | no |
 
-Useful options: `--limit 20` (quick test), `--parse-only` (rebuild the JSON
-from the cache, no network), `--date-from/--date-to`, `--delay`, `--reindex`.
-Run `python dataset/scrape_dgsi.py -h` for the full list.
+Fields of each ruling in `jtrp.json`: `id`, `database`, `url`, `case_number`,
+`conventional_number`, `judge_rapporteur`, `descriptors` (list),
+`document_number`, `decision_date` (ISO), `vote`, `has_full_text`, `privacy`,
+`procedural_type`, `decision`, `notes` (court section, e.g. "1ª SECÇÃO"),
+`subject_area`, `summary`, `complaints`, `full_text`.
 
-The raw data is not redistributed in this repository; the script rebuilds it.
+## Other options
+
+| Command | What it does |
+|---|---|
+| `python dataset/scrape_dgsi.py --limit 20` | quick test with the 20 most recent rulings of the index |
+| `python dataset/scrape_dgsi.py --parse-only` | rebuild `jtrp.json` from the cache, no network |
+| `python dataset/scrape_dgsi.py --reindex` | search dgsi.pt again and start a **new** snapshot (overwrites the index) |
+| `python dataset/scrape_dgsi.py --date-from 2024-01-01` | restrict the date range |
+| `python dataset/scrape_dgsi.py --delay 2` | wait longer between requests |
+
+Run `python dataset/scrape_dgsi.py -h` for the full list.

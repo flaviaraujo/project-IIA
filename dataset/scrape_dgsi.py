@@ -13,10 +13,16 @@ The site is a Lotus Domino database, served as static HTML:
 The scraper runs in three steps:
 
   1. index  walk the list view until it passes --date-from, keep the rulings
-            inside [--date-from, --date-to] and write them to <db>_index.csv
+            inside [--date-from, --date-to] and write them to <db>_index.csv.
+            If the index already exists (e.g. the one committed to the
+            repository) it is reused, so exactly the same rulings are fetched.
   2. fetch  download every ruling in the index into raw/<db>/html/<unid>.html
             (already-downloaded pages are skipped, so a run can be resumed)
-  3. parse  turn the cached pages into <db>.json, a list of rulings
+  3. parse  turn the cached pages into <db>.json, a list of rulings, and
+            fill the sha256 column of the index with a fingerprint of each
+            ruling's content. On a rebuild, rulings whose fingerprint differs
+            from the committed one (corrected or edited on dgsi.pt since the
+            snapshot) are reported.
 
 Usage (from the repository root):
 
@@ -33,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import html
 import json
 import re
@@ -226,7 +233,8 @@ def build_index(fetcher: Fetcher, db: str, view: str,
 
 def write_index(rows: list[dict], path: Path) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["unid", "date", "case_number", "url"])
+        w = csv.DictWriter(f, fieldnames=["unid", "date", "case_number", "url", "sha256"],
+                           restval="")
         w.writeheader()
         w.writerows(rows)
 
@@ -297,8 +305,17 @@ def parse_ruling(page: str) -> dict:
     return rec
 
 
-def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> None:
+def fingerprint(rec: dict) -> str:
+    """Short hash of a parsed ruling, to check a rebuild against the snapshot."""
+    blob = json.dumps(rec, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dict[str, str]:
+    """Write the JSON; return {unid: fingerprint} of the rulings parsed."""
     n = missing = 0
+    hashes: dict[str, str] = {}
+    changed: list[str] = []
     no_text = 0
     seen_docnums: set[str] = set()
     dup = 0
@@ -310,6 +327,9 @@ def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> Non
             continue
         rec = {"id": r["unid"], "database": db, "url": r["url"]}
         rec.update(parse_ruling(decode(path.read_bytes())))
+        hashes[r["unid"]] = fingerprint(rec)
+        if r.get("sha256") and r["sha256"] != hashes[r["unid"]]:
+            changed.append(r["unid"])
         if rec.get("decision_date") != r["date"]:
             log(f"  {r['unid']}: list date {r['date']} != page date "
                 f"{rec.get('decision_date')}")
@@ -329,6 +349,13 @@ def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> Non
     log(f"parse: wrote {n} rulings to {out_path} "
         f"({no_text} without full text, {dup} duplicate document numbers dropped, "
         f"{missing} not downloaded yet)")
+    if changed:
+        log(f"parse: {len(changed)} rulings differ from the snapshot in the index "
+            "(edited on dgsi.pt since): " + ", ".join(changed[:10])
+            + (" ..." if len(changed) > 10 else ""))
+    elif any(r.get("sha256") for r in index):
+        log("parse: all rulings with a fingerprint match the snapshot")
+    return hashes
 
 
 # --------------------------------------------------------------------------- #
@@ -376,8 +403,8 @@ def main() -> None:
     else:
         log(f"index: reusing {index_path} (pass --reindex to rebuild it)")
 
-    index = read_index(index_path)
-    index = [r for r in index if args.date_from <= r["date"] <= args.date_to]
+    full_index = read_index(index_path)
+    index = [r for r in full_index if args.date_from <= r["date"] <= args.date_to]
     if args.limit:
         index = index[-args.limit:]                 # the most recent ones
     log(f"index: {len(index)} rulings, {index[0]['date'] if index else '-'} .. "
@@ -385,7 +412,15 @@ def main() -> None:
 
     if not args.parse_only:
         fetch_all(fetcher, index, html_dir)
-    parse_all(args.db, index, html_dir, out_path)
+    hashes = parse_all(args.db, index, html_dir, out_path)
+    # Record fingerprints the first time; never overwrite existing ones, since
+    # they are the reference snapshot (use --reindex to start a new snapshot).
+    new = [r for r in full_index if not r.get("sha256") and r["unid"] in hashes]
+    for r in new:
+        r["sha256"] = hashes[r["unid"]]
+    if new:
+        write_index(full_index, index_path)
+        log(f"index: stored fingerprints for {len(new)} rulings in {index_path}")
     log(f"done in {(time.monotonic() - t0) / 60:.1f} min, "
         f"{fetcher.requests_made} HTTP requests")
 
