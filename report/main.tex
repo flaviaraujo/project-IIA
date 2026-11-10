@@ -55,7 +55,7 @@ For a law firm, keeping up with this flow means reading each new ruling to
 decide which area of law it concerns, which legal provisions it applies and
 which earlier decisions it resembles. The published metadata help only in
 part: the descriptors are free-text keywords chosen by each reporting judge,
-with thousands of distinct values; the thematic-area field is usually empty;
+with thousands of distinct values, the thematic-area field is usually empty,
 and the full texts are long, often including the entire testimony of witnesses
 and experts.
 
@@ -111,21 +111,45 @@ test set of the most recent rulings, used only once at the end
 \hline
  & Sub-question & Answered positively if\ldots\\
 \hline
+% Where these thresholds come from (judgement calls, fixed before any
+% experiment so the bar cannot be moved after seeing the results):
+%
+% RQ1: macro-F1, not accuracy, because Apelacao (civil) dominates the corpus.
+%   0.80 = good enough for a firm to pre-sort rulings with a human check;
+%   areas use very different vocabulary, so this should be reachable.
+%   CI from bootstrapping the test set: the result is not luck.
+%   Floor of 0.60 per class: the average must not hide a failing area.
+%   Re-check 0.80 once the label set is fixed (3 classes may be too easy).
 RQ1 & Area-of-law classification
     & macro-F1 $\geq 0.80$ on the test set, with the 95\% confidence interval
       above the majority-class baseline, and no class with F1 below 0.60\\
+% RQ2: topics have no ground truth. c_v is the usual automatic measure but
+%   agrees only partly with people, so add a human check. Mean c_v of LDA
+%   topics typically falls around 0.4-0.6; 0.50 is the middle. 70% allows a
+%   few junk topics, which LDA always produces.
 RQ2 & Topics within civil law
-    & topics with good coherence ($c_v$) that two group members, working
-      independently, give the same name\\
+    & mean coherence $c_v \geq 0.50$, and at least 70\% of the topics given
+      the same name by two group members working independently\\
+% RQ3: precision above recall on purpose: a wrong citation hurts a lawyer's
+%   trust more than a missed one. Recall is harder ("art. 410.o, n.o 2",
+%   "do mesmo diploma"). 100 rulings = the assignment's minimum annotation.
 RQ3 & Extraction of cited provisions
     & precision $\geq 0.90$ and recall $\geq 0.80$ on 100 manually
       annotated rulings\\
+% RQ4: a lawyer reads the first few results, hence the top 5; 0.6 = on
+%   average 3 of 5 useful. 20 queries = 100 judgements, feasible by hand
+%   (TREC uses 50, so say it is small). Judges are students, not lawyers:
+%   mention in Limitations.
 RQ4 & Similarity search
-    & precision at 5 $\geq 0.6$, judged by group members on 20 query
-      rulings\\
+    & precision at 5 $\geq 0.6$ on 20 query rulings; a result is relevant
+      if it deals with the same legal question, as judged by group members\\
+% RQ5: summaries are ~40x shorter than full texts (median 175 vs 7508 words,
+%   results/corpus_stats.json). A gap under 0.02 is about the noise of a
+%   test set of 1.5-2k rulings. 10% of the time leaves room for fixed
+%   costs (loading data and models) on top of the shorter input.
 RQ5 & Summary vs.\ full text
     & the summary is sufficient if its macro-F1 is within 0.02 of the full
-      text's, at a fraction of the processing time\\
+      text's, using at most 10\% of its processing time\\
 \hline
 \end{tabular}
 \end{table}
@@ -137,24 +161,9 @@ The main contributions of this work are:
   metadata, summaries, full texts and area-of-law labels, distributed as a
   scraper plus an index of URLs and content hashes, so that no raw data is
   redistributed;
-\item a comparison of TF-IDF and transformer-based representations for
-  area-of-law classification, with an ablation of the pre-processing choices
-  and of the text used (summary, full text, and full text without testimony
-  transcripts);
-\item a rule-based extractor of cited legal provisions with normalisation to
-  a canonical form, evaluated on 100 manually annotated rulings;
-\item a topic analysis of civil appeals over five years and a similarity
-  search over the corpus, together with a failure analysis, the
-  computational cost of each model and a discussion of the GDPR and
-  AI Act~\cite{eu2024aiact} implications of such a tool.
+\item TODO
 \end{itemize}
 
-Section~\ref{sec:related} reviews related work, Section~\ref{sec:data}
-describes the corpus, Sections~\ref{sec:method} and~\ref{sec:setup} present
-the methodology and experimental setup, Section~\ref{sec:results} reports the
-results, Section~\ref{sec:discussion} discusses them and answers the research
-question, and Section~\ref{sec:ethics} covers ethical considerations and
-limitations.
 
 The code needed to reproduce all results is available at
 \url{https://github.com/flaviaraujo/project-IIA}.
@@ -177,62 +186,42 @@ TODO
 \label{sec:data-origin}
 
 \paragraph{Source.}
-The corpus comes from Legal and Documentary
-Databases, which are kept by the Ministry of Justice and run by IGFEJ, and can
-be searched free of charge at \url{https://www.dgsi.pt}. They cover the Supreme
-Court of Justice, the five Courts of Appeal, the Constitutional Court and the
-administrative courts, and publish rulings in full text as HTML pages
-\cite{ejustice_pt}. We use the database of the Porto Court of Appeal
-(\texttt{jtrp})~\cite{dgsi}.
-
-Each ruling is a page with a fixed set of fields: case number, reporting
-judge, descriptors, decision date, vote, type of procedure,
-decision, the section of the court that decided the appeal, the summary
-and the full text. However, not every decision is published, and
-according to the European e-Justice Portal, only a selection of Portuguese
-case law is made public, chosen for its importance and relevance
-\cite{ejustice_pt}. Our corpus is, therefore, a sample of what the court
-considered worth publishing, not of everything it decided.
+The rulings come from the Legal and Documentary Databases of the Ministry of
+Justice (\url{https://www.dgsi.pt})~\cite{dgsi}, a free public service that
+covers the Supreme Court, the Courts of Appeal, the Constitutional Court and
+the administrative courts. We use the database of the Porto Court of Appeal
+(\texttt{jtrp}). Each ruling is an HTML page with a fixed set of fields, such
+as case number, reporting judge, descriptors, date, court section, summary
+and full text. Only a selection of rulings is published, chosen for its
+importance~\cite{ejustice_pt}, so the corpus is biased towards the cases the
+court found worth publishing.
 
 \paragraph{Collection.}
-We collected the corpus in two steps, using a scraper
-(\texttt{scrape\_dgsi.py} in the repository). First, it reads the
-database's list of rulings, which is ordered by date, and keeps every ruling
-decided between 1 January 2022 and 31 October 2026. Then it downloads the page
-of each of those rulings once. To keep the load on the public server low, it
-makes at most one request per second and identifies the project in its
-User-Agent.
-
-The snapshot was taken on 7--8 November 2026 and lists 9\,590 rulings,
-decided between 10 January 2022 and 28 October 2026. Eleven of them repeat
-the document number of another ruling and were removed, which leaves
-9\,579 rulings. In 14 of them the full text had been entered in the
-complaints field instead of the full-text field,
-so we moved it to the right place; only three rulings have no full text.
+Our scraper (\texttt{scrape\_dgsi.py}) reads the date-ordered list of rulings,
+keeps those decided between 1 January 2022 and 31 October 2026, and downloads
+each page at a rate of at most one request per second. The snapshot, taken on
+7 and 8 November 2026, has 9\,590 rulings. We removed 11 that repeat another
+ruling's document number, leaving 9\,579. In 14 rulings, the full text had
+been stored in the complaints field and we moved it back; only three have no
+full text. We had first tried a third-party scraping service, but it returned
+no full texts and about 20\% of its results were duplicates.
 % All numbers in this paragraph: scripts/corpus_stats.py
 % -> results/corpus_stats.json.
 
-We first tried a third-party scraping service, but dropped it for three
-reasons: it returned only metadata and summaries, never the full text; it
-stopped after a fixed number of results; and about 20\% of the rulings it
-returned were duplicates.
-
 \paragraph{Terms of use.}
-dgsi.pt publishes no licence or terms of use and has no \texttt{robots.txt}
-file, so our use rests on Portuguese law. Court decisions are not protected
-by copyright (Arts.~3(1)(c) and~8(1) of the Copyright Code~\cite{cdadc}), but
-the database is protected by the database right, and our extract, about 15\%
-of it, may be a substantial part (Art.~12 of Decree-Law
-122/2000~\cite{dl122_2000}). The same law allows extraction for
-non-commercial scientific research and text and data mining by research
-organisations (Art.~15(b) and~(e)), which cover this work; a law firm would
-instead depend on the general mining exception (Art.~15(f)), which applies
-only while the database maker has not reserved its rights. The rulings
-replace the parties' names with letters but may still allow re-identification,
-so they remain personal data under the GDPR~\cite{eu2016gdpr}
-(Section~\ref{sec:ethics}). For both reasons we do not redistribute the
-corpus: the repository contains the scraper and an index with the URL and a
-content hash of every ruling, from which anyone can rebuild and verify it.
+dgsi.pt has no licence, terms of use or \texttt{robots.txt}, so we rely on
+Portuguese law. Court decisions are not covered by copyright (Arts.~3(1)(c)
+and~8(1) of the Copyright Code~\cite{cdadc}), but the database is protected
+by the database right, and our extract, about 15\% of it, may count as a
+substantial part (Art.~12 of Decree-Law 122/2000~\cite{dl122_2000}).
+Article~15(b) and~(e) of the same law allow this extraction for
+non-commercial research. A law firm would need the general text and data
+mining exception (Art.~15(f)), which holds only while the database maker
+does not opt out. Since the rulings may still allow re-identification, they
+are personal data under the GDPR~\cite{eu2016gdpr}
+(Section~\ref{sec:ethics}). We, therefore, do not redistribute the corpus: the
+repository holds an index with the URL and content hash of each ruling, from
+which the scraper rebuilds and verifies it.
 
 \subsection{Descriptive Statistics}
 TODO
