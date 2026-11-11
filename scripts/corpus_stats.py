@@ -10,6 +10,8 @@ files (no network):
   dataset/jtrp.json             the parsed corpus
   dataset/jtrp_results.json.bak the earlier Apify export (optional; only used
                                 for the duplicate rate of that service)
+  dataset/jtrp_labels.csv       the area-of-law labels (optional; see
+                                scripts/labels.py)
 
 and writes results/corpus_stats.json, plus a readable summary on screen.
 
@@ -35,6 +37,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # Number of rulings in the whole TRP database, as shown on www.dgsi.pt on the
 # snapshot date (November 2026). Used only to say what share of it we took.
 DB_TOTAL_DEFAULT = 64375
+
+# Input limit of BERT-type models such as BERTimbau, in subword tokens. A word
+# is at least one token, so the share of texts above this many words is a
+# lower bound of the texts such a model would truncate.
+MODEL_MAX_TOKENS = 512
 
 
 def describe(values: list[int]) -> dict:
@@ -162,6 +169,44 @@ def main() -> None:
     else:
         stats["apify_export"] = None
 
+    # ---- 5. Labels: lengths per area of law ------------------------------- #
+    # Counts per label and year are in results/labels.json (scripts/labels.py)
+    # and are not repeated here. Lengths per label show whether length alone
+    # would tell the classes apart, and how much a length limit cuts per class.
+    labels_path = ds / f"{args.db}_labels.csv"
+    if labels_path.exists():
+        with labels_path.open(newline="", encoding="utf-8") as f:
+            label_of = {row["id"]: row["label"] for row in csv.DictReader(f)}
+        by_label: dict[str, list[dict]] = {}
+        for r in corpus:
+            if r["id"] in label_of:
+                by_label.setdefault(label_of[r["id"]], []).append(r)
+        if sum(len(v) for v in by_label.values()) != len(label_of):
+            raise RuntimeError(f"{labels_path.name} has ids that are not in the corpus: "
+                               "rerun scripts/labels.py on this corpus")
+        per_label = {}
+        for label, rulings in sorted(by_label.items()):
+            summary = [n_words(r.get("summary")) for r in rulings]
+            full = [n_words(r.get("full_text")) for r in rulings if r.get("full_text")]
+            per_label[label] = {
+                "rulings": len(rulings),
+                "summary_words": describe(summary),
+                "full_text_words": describe(full),
+                "summary_over_max_tokens": round(
+                    sum(n > MODEL_MAX_TOKENS for n in summary) / len(summary), 4),
+                "full_text_over_max_tokens": round(
+                    sum(n > MODEL_MAX_TOKENS for n in full) / len(full), 4),
+            }
+        stats["labels"] = {
+            "file": labels_path.name,
+            "rulings_with_label": len(label_of),
+            "rulings_without_label": len(corpus) - len(label_of),
+            "max_tokens": MODEL_MAX_TOKENS,
+            "per_label": per_label,
+        }
+    else:
+        stats["labels"] = None
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as f:
         json.dump(stats, f, ensure_ascii=False, indent=2)
@@ -186,6 +231,18 @@ Metadata     {c['distinct_judges']} judges, {c['distinct_descriptors']} distinct
               f"{a['duplicates']} duplicates ({100 * a['duplicate_rate']:.1f}%)")
     else:
         print(f"Apify        {apify_path.name} not found, skipped")
+    lab = stats["labels"]
+    if lab:
+        print(f"Labels       {lab['rulings_with_label']} rulings with a label, "
+              f"{lab['rulings_without_label']} without")
+        for label, p in lab["per_label"].items():
+            sw, fw = p["summary_words"], p["full_text_words"]
+            print(f"  {label:<10} {p['rulings']}: summary median {sw['median']} "
+                  f"({100 * p['summary_over_max_tokens']:.1f}% over {lab['max_tokens']} words), "
+                  f"full text median {fw['median']} (p10 {fw['p10']}, p90 {fw['p90']}, "
+                  f"{100 * p['full_text_over_max_tokens']:.1f}% over {lab['max_tokens']} words)")
+    else:
+        print(f"Labels       {labels_path.name} not found, skipped")
     print(f"\nwritten to {args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out}")
 
 

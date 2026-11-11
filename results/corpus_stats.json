@@ -1222,5 +1222,88 @@
       "url",
       "vote"
     ]
+  },
+  "labels": {
+    "file": "jtrp_labels.csv",
+    "rulings_with_label": 9553,
+    "rulings_without_label": 26,
+    "max_tokens": 512,
+    "per_label": {
+      "civil": {
+        "rulings": 6848,
+        "summary_words": {
+          "n": 6848,
+          "min": 14,
+          "p10": 68,
+          "median": 167,
+          "mean": 198,
+          "p90": 363,
+          "max": 2524,
+          "total": 1355471
+        },
+        "full_text_words": {
+          "n": 6847,
+          "min": 686,
+          "p10": 3375,
+          "median": 6974,
+          "mean": 8878,
+          "p90": 16774,
+          "max": 125179,
+          "total": 60786016
+        },
+        "summary_over_max_tokens": 0.0312,
+        "full_text_over_max_tokens": 1.0
+      },
+      "criminal": {
+        "rulings": 1779,
+        "summary_words": {
+          "n": 1779,
+          "min": 0,
+          "p10": 71,
+          "median": 201,
+          "mean": 234,
+          "p90": 434,
+          "max": 1347,
+          "total": 416767
+        },
+        "full_text_words": {
+          "n": 1777,
+          "min": 597,
+          "p10": 3303,
+          "median": 8711,
+          "mean": 12551,
+          "p90": 24536,
+          "max": 308169,
+          "total": 22302690
+        },
+        "summary_over_max_tokens": 0.059,
+        "full_text_over_max_tokens": 1.0
+      },
+      "labour": {
+        "rulings": 926,
+        "summary_words": {
+          "n": 926,
+          "min": 12,
+          "p10": 94,
+          "median": 206,
+          "mean": 235,
+          "p90": 404,
+          "max": 1175,
+          "total": 217991
+        },
+        "full_text_words": {
+          "n": 926,
+          "min": 1365,
+          "p10": 4487,
+          "median": 10534,
+          "mean": 12665,
+          "p90": 23344,
+          "max": 57357,
+          "total": 11727478
+        },
+        "summary_over_max_tokens": 0.04,
+        "full_text_over_max_tokens": 1.0
+      }
+    }
   }
 }
