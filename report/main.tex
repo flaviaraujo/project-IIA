@@ -229,8 +229,6 @@ repository holds an index with the URL and content hash of each ruling, from
 which the scraper rebuilds and verifies it.
 
 \subsection{Descriptive Statistics}
-TODO
-% Include the Zipf's law plot and comment.
 
 \paragraph{Labels.}
 dgsi.pt gives no area of law, so we derive it from the court section that
@@ -273,6 +271,43 @@ is at least one subword token, these shares are lower bounds: such a model would
 read only the beginning of every full text.
 % All numbers in this paragraph: scripts/corpus_stats.py
 % -> results/corpus_stats.json (corpus, labels).
+
+\paragraph{Zipf's law.}
+Zipf's law~\cite{zipf1949} states that the frequency of a word is roughly
+inversely proportional to its rank, which gives a straight line with slope
+$-1$ on a log-log plot. We counted the words of the cleaned summaries and full
+texts, in lower case and with letters only. This simple tokeniser is not the
+pre-processing of the models (Section~\ref{sec:method}). Both fields follow the
+law closely (Fig.~\ref{fig:zipf}): between ranks 10 and 10\,000, a
+least-squares fit gives a slope of $-1.35$ for the summaries and $-1.26$ for
+the full texts. Both are steeper than $-1$, so a few words take up a large share
+of the text: the 100 most frequent make up 52.9\% of the summary tokens and
+50.5\% of the full-text tokens. The 30 most frequent are stop words (\emph{de},
+\emph{que}, \emph{n\~ao}, \emph{ser}) and artefacts of the tokeniser, such as
+\emph{n} from \emph{n.\textordmasculine} and \emph{art} from
+\emph{art.\textordmasculine}. Procedural words such as \emph{tribunal} or
+\emph{recurso} are not among them, so the head is that of Portuguese text in
+general, not of legal language. At the other end, 31.7\% of the 27\,950
+distinct words in the summaries and 29.2\% of the 134\,433 in the full texts
+occur only once. The full texts have 47 times as many tokens as the summaries
+(90.8 million against 1.9 million), but only 4.8 times as many distinct words.
+Both ends matter for the pre-processing: stop-word lists remove the head, and
+a minimum document frequency removes the tail.
+% All numbers in this paragraph: scripts/zipf.py -> results/zipf.json
+% (the ratios 47 and 4.8 are tokens and types of full_text / summary).
+
+\begin{figure}
+\centering
+\includegraphics[width=0.75\textwidth]{figures/zipf.pdf}
+\Description{Log-log plot of word frequency against rank for the summaries and
+the full texts. Both curves are close to straight lines, slightly steeper than
+the dotted reference lines with slope -1.}
+\caption{Zipf's law: word frequency against rank on a log-log scale, for the
+cleaned summaries and full texts of all 9\,579 rulings. The dotted lines show
+$f(1)/r$; the slopes are fitted between ranks 10 and 10\,000.}
+\label{fig:zipf}
+\end{figure}
+% Figure: scripts/zipf.py -> report/figures/zipf.pdf.
 
 \subsection{Manual Annotation}
 We annotated by hand the legal provisions cited in a sample of rulings, as the
