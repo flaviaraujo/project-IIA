@@ -1,0 +1,816 @@
+{
+  "generated_at": "2026-11-11T16:38:31+00:00",
+  "rule": {
+    "cut_date": "2026-01-01",
+    "group": "proceedings number without the suffix of the sub-proceedings or the appeal, e.g. 2688/17.4T8VNG-W.P1 -> 2688/17.4T8VNG",
+    "side": "test if the first ruling of the proceedings is on or after the cut date, else dev"
+  },
+  "rulings": 9579,
+  "rulings_per_split": {
+    "dev": 8065,
+    "test": 1514
+  },
+  "date_range": {
+    "dev": [
+      "2022-01-10",
+      "2026-10-28"
+    ],
+    "test": [
+      "2026-01-16",
+      "2026-10-28"
+    ]
+  },
+  "labelled_per_split": {
+    "dev": 8043,
+    "test": 1510
+  },
+  "labels_per_split": {
+    "dev": {
+      "civil": 5770,
+      "criminal": 1500,
+      "labour": 773
+    },
+    "test": {
+      "civil": 1078,
+      "criminal": 279,
+      "labour": 153
+    }
+  },
+  "label_share_per_split": {
+    "dev": {
+      "civil": 0.7174,
+      "criminal": 0.1865,
+      "labour": 0.0961
+    },
+    "test": {
+      "civil": 0.7139,
+      "criminal": 0.1848,
+      "labour": 0.1013
+    }
+  },
+  "per_split_year": {
+    "dev": {
+      "2022": {
+        "civil": 1082,
+        "criminal": 254,
+        "labour": 184,
+        "unlabelled": 5
+      },
+      "2023": {
+        "criminal": 382,
+        "civil": 781,
+        "labour": 221,
+        "unlabelled": 9
+      },
+      "2024": {
+        "criminal": 484,
+        "civil": 2035,
+        "unlabelled": 2,
+        "labour": 186
+      },
+      "2025": {
+        "criminal": 364,
+        "civil": 1774,
+        "labour": 176,
+        "unlabelled": 6
+      },
+      "2026": {
+        "criminal": 16,
+        "civil": 98,
+        "labour": 6
+      }
+    },
+    "test": {
+      "2026": {
+        "civil": 1078,
+        "criminal": 279,
+        "labour": 153,
+        "unlabelled": 4
+      }
+    }
+  },
+  "groups": {
+    "proceedings": 9016,
+    "with_more_than_one_ruling": 478,
+    "rulings_in_these": 1041,
+    "with_more_than_one_label": [
+      "2200/22.3T8MTS",
+      "706/16.2T9VFR"
+    ]
+  },
+  "moved_to_dev": {
+    "rulings": 120,
+    "proceedings": 118,
+    "list": [
+      {
+        "id": "0022209338ec1c4c80258d8100386d7f",
+        "decision_date": "2026-01-07",
+        "group": "3310/22.2JAPRT"
+      },
+      {
+        "id": "03222f9cc0d7d5ce80258d8d00518083",
+        "decision_date": "2026-01-16",
+        "group": "618/21.8T8AVR"
+      },
+      {
+        "id": "4448a5183c89b46980258d9200527fc9",
+        "decision_date": "2026-01-16",
+        "group": "1497/22.3T8VFR"
+      },
+      {
+        "id": "45d0c7547740281d80258d8d0052cf7b",
+        "decision_date": "2026-01-16",
+        "group": "1287/22.3T8AGD"
+      },
+      {
+        "id": "94af46bf23a959da80258d850040dfa2",
+        "decision_date": "2026-01-16",
+        "group": "180/21.1GCSTS"
+      },
+      {
+        "id": "bece8fe89eb513ea80258d8e00404478",
+        "decision_date": "2026-01-16",
+        "group": "1014/23.8T8PVZ"
+      },
+      {
+        "id": "c22fb8243b536a3080258d8e003c3589",
+        "decision_date": "2026-01-16",
+        "group": "24556/16.7T8PRT"
+      },
+      {
+        "id": "d09597ba89e2294880258d8f0041e5e8",
+        "decision_date": "2026-01-16",
+        "group": "14868/24.1T8PRT"
+      },
+      {
+        "id": "d7f48d096cac4cc480258d850055de7b",
+        "decision_date": "2026-01-16",
+        "group": "1/22.8KRPRT"
+      },
+      {
+        "id": "ec4fd13f4193287a80258d8f004c62ca",
+        "decision_date": "2026-01-16",
+        "group": "8303/19.4T8VNG"
+      },
+      {
+        "id": "f632e4d46d74b7d080258d8c005b449e",
+        "decision_date": "2026-01-16",
+        "group": "1301/20.7T8PVZ"
+      },
+      {
+        "id": "f98b643300e0153380258d8f005362c1",
+        "decision_date": "2026-01-16",
+        "group": "2580/19.8T8OAZ"
+      },
+      {
+        "id": "314ffc9ffe5cd1f480258d9a00515e76",
+        "decision_date": "2026-01-26",
+        "group": "3254/22.8T8PRT"
+      },
+      {
+        "id": "66c9b9402f85cfa280258d9b003d6349",
+        "decision_date": "2026-01-27",
+        "group": "4453/22.8T8OAZ"
+      },
+      {
+        "id": "f30b7c472472e1d580258d9b004d6e14",
+        "decision_date": "2026-01-27",
+        "group": "7810/22.6T8PRT"
+      },
+      {
+        "id": "1d508888092cc62780258d940042ef61",
+        "decision_date": "2026-01-28",
+        "group": "53/19.8NJPRT"
+      },
+      {
+        "id": "a64aa69d643eaf0c80258d9c004e07e4",
+        "decision_date": "2026-01-29",
+        "group": "586/14.2T8PNF"
+      },
+      {
+        "id": "87d39f7f9639f9e680258daf0054d81c",
+        "decision_date": "2026-02-05",
+        "group": "2803/19.3T8PNF"
+      },
+      {
+        "id": "d9481be9346ab11580258db000434862",
+        "decision_date": "2026-02-05",
+        "group": "2837/23.3T8AVR"
+      },
+      {
+        "id": "ce5b74e1f8c92b3780258da2004eb788",
+        "decision_date": "2026-02-09",
+        "group": "8964/24.2T8PRT"
+      },
+      {
+        "id": "012bf78f9108038880258dae004ec928",
+        "decision_date": "2026-02-10",
+        "group": "3164/22.9T8VLG"
+      },
+      {
+        "id": "2e15b61793a90e2080258dae00320fb7",
+        "decision_date": "2026-02-10",
+        "group": "1102/24.3T8AMT"
+      },
+      {
+        "id": "35619c8da2935b6a80258dae00410c76",
+        "decision_date": "2026-02-10",
+        "group": "2688/17.4T8VNG"
+      },
+      {
+        "id": "4b196c20a83dbf4980258daa00431f81",
+        "decision_date": "2026-02-10",
+        "group": "13089/23.5T8PRT"
+      },
+      {
+        "id": "8574c646d4c7c35a80258da7004dde32",
+        "decision_date": "2026-02-10",
+        "group": "2066/18.8T8STS"
+      },
+      {
+        "id": "9f12718d5dc8494d80258daa0055b4d7",
+        "decision_date": "2026-02-10",
+        "group": "351/22.3T8AMT"
+      },
+      {
+        "id": "f6769641e83fc2aa80258da0005351e8",
+        "decision_date": "2026-02-11",
+        "group": "1536/22.8KRPRT"
+      },
+      {
+        "id": "5d2e72b61488695280258dae0058884e",
+        "decision_date": "2026-02-12",
+        "group": "3043/22.0T8GDM"
+      },
+      {
+        "id": "35dbdc30e56ff6cf80258db7003a9aef",
+        "decision_date": "2026-02-19",
+        "group": "130/23.0T8PRT"
+      },
+      {
+        "id": "27333ee7530df71e80258db1004b9177",
+        "decision_date": "2026-02-23",
+        "group": "18017/21.0T8PRT"
+      },
+      {
+        "id": "7221a5098204ba6380258db2004006c9",
+        "decision_date": "2026-02-23",
+        "group": "15267/23.8T8PRT"
+      },
+      {
+        "id": "8cce8f7627ca7f2d80258db200381d9f",
+        "decision_date": "2026-02-23",
+        "group": "26299/19.0T8PRT"
+      },
+      {
+        "id": "a07d98cfbb3ef0a480258db10038429d",
+        "decision_date": "2026-02-23",
+        "group": "8777/24.1T8PRT"
+      },
+      {
+        "id": "3ea4a9161f92cd8b80258dbe0052115a",
+        "decision_date": "2026-02-24",
+        "group": "1644/22.5T8VNG"
+      },
+      {
+        "id": "7a7d745c0ba354c780258dbc005a006b",
+        "decision_date": "2026-02-24",
+        "group": "3913/23.8T8AVR"
+      },
+      {
+        "id": "8e3ec194df59d47980258db90033419b",
+        "decision_date": "2026-02-24",
+        "group": "7775/24.0T8PRT"
+      },
+      {
+        "id": "260f8388041f637380258db100548c13",
+        "decision_date": "2026-02-25",
+        "group": "530/22.3T9PRT"
+      },
+      {
+        "id": "3d8482670ab2113480258db60043eee7",
+        "decision_date": "2026-02-25",
+        "group": "641/18.0TXPRT"
+      },
+      {
+        "id": "e9084ecd1047ec6280258db5004eda4b",
+        "decision_date": "2026-02-26",
+        "group": "775/18.0T8CSC"
+      },
+      {
+        "id": "f97d27cd81540e2180258dbd00508a38",
+        "decision_date": "2026-03-04",
+        "group": "128/19.3T9AND"
+      },
+      {
+        "id": "394d217d1cf8fb1a80258dc30050b681",
+        "decision_date": "2026-03-09",
+        "group": "6368/22.0T8PRT"
+      },
+      {
+        "id": "7d189be3d8b266c480258dc40033ce1b",
+        "decision_date": "2026-03-09",
+        "group": "6785/21.3T8VNG"
+      },
+      {
+        "id": "75c7f1a60fe4661b80258dc3005733f1",
+        "decision_date": "2026-03-10",
+        "group": "275/20.9T8ESP"
+      },
+      {
+        "id": "49ffff67a374837280258dc50034f1f8",
+        "decision_date": "2026-03-12",
+        "group": "2852/22.4T8AGD"
+      },
+      {
+        "id": "724c7a17ff10f48f80258dc5003d9166",
+        "decision_date": "2026-03-12",
+        "group": "3338/17.4T8AVR"
+      },
+      {
+        "id": "f1328c819ece68c880258dca0038c881",
+        "decision_date": "2026-03-23",
+        "group": "907/21.1T8MCN"
+      },
+      {
+        "id": "703e79b2a4fb679480258dd4002cbb1d",
+        "decision_date": "2026-03-24",
+        "group": "1671/23.5T8OAZ"
+      },
+      {
+        "id": "a5f5145172c2b1e580258dd3003676ee",
+        "decision_date": "2026-03-24",
+        "group": "3846/23.8T8VFR"
+      },
+      {
+        "id": "f4400b4a99f6577b80258dc7003adea2",
+        "decision_date": "2026-03-25",
+        "group": "196/22.0T9AVR"
+      },
+      {
+        "id": "0c91e7a4d3b7f2f580258dcc00327e12",
+        "decision_date": "2026-03-26",
+        "group": "16522/22.0T8PRT"
+      },
+      {
+        "id": "72da40fe00445cda80258def004bb71d",
+        "decision_date": "2026-03-26",
+        "group": "847/22.7T8MTS"
+      },
+      {
+        "id": "7bb38cf49f6aa7a180258dcd0033b869",
+        "decision_date": "2026-03-26",
+        "group": "2475/19.5T8VFR"
+      },
+      {
+        "id": "2d2547a74a35d98880258de30049f016",
+        "decision_date": "2026-04-14",
+        "group": "24103/17.3T8PRT"
+      },
+      {
+        "id": "494bbd715cf4f69a80258de100488a4a",
+        "decision_date": "2026-04-14",
+        "group": "4358/21.0T8VNG"
+      },
+      {
+        "id": "32474790810edc7080258de600341ca5",
+        "decision_date": "2026-04-16",
+        "group": "1444/17.4T8VFR"
+      },
+      {
+        "id": "32d1266ac998c3e780258de6003d8e6e",
+        "decision_date": "2026-04-16",
+        "group": "9746/22.1T8VNG"
+      },
+      {
+        "id": "801ff13b9597194780258de60039d7db",
+        "decision_date": "2026-04-16",
+        "group": "1098/22.6T8AVR"
+      },
+      {
+        "id": "4c0b28f93b3c7ea880258de8004e4859",
+        "decision_date": "2026-04-20",
+        "group": "26729/21.1T8LSB"
+      },
+      {
+        "id": "81b3100fa33fb0e880258ded003a63db",
+        "decision_date": "2026-04-20",
+        "group": "1156/22.7T8PVZ"
+      },
+      {
+        "id": "866274df6cb854c980258ded0036477e",
+        "decision_date": "2026-04-20",
+        "group": "1139/21.4T8AVR"
+      },
+      {
+        "id": "8fe4e2076cbf900d80258ded00461e04",
+        "decision_date": "2026-04-20",
+        "group": "305/25.8T8PVZ"
+      },
+      {
+        "id": "208b4201f0dccedd80258dfd00358457",
+        "decision_date": "2026-04-22",
+        "group": "3681/15.7JAPRT"
+      },
+      {
+        "id": "316efa9218401f5980258dfd004b3472",
+        "decision_date": "2026-05-13",
+        "group": "167/24.2T8ARC"
+      },
+      {
+        "id": "6a1f84d6b860462480258e0500384c36",
+        "decision_date": "2026-05-13",
+        "group": "121/23.1GCVFR"
+      },
+      {
+        "id": "748acc1c2753cd1780258dfe0052d94c",
+        "decision_date": "2026-05-13",
+        "group": "2138/24.0T8MTS"
+      },
+      {
+        "id": "8852c6bb956b3e5d80258dfe002e9319",
+        "decision_date": "2026-05-13",
+        "group": "696/21.0T8PNF"
+      },
+      {
+        "id": "8bdccc2afa6cc94480258dff004bab87",
+        "decision_date": "2026-05-13",
+        "group": "1284/15.5T8AVR"
+      },
+      {
+        "id": "a463d4040d64f53280258dff00450283",
+        "decision_date": "2026-05-13",
+        "group": "3847/21.0T8VNG"
+      },
+      {
+        "id": "b5f05c14902d757480258e0300530414",
+        "decision_date": "2026-05-13",
+        "group": "10487/23.8T8PRT"
+      },
+      {
+        "id": "dfef765ccaa26b9c80258e0200450eef",
+        "decision_date": "2026-05-13",
+        "group": "5489/21.1T8MTS"
+      },
+      {
+        "id": "edb36c47de218ca980258e110035a418",
+        "decision_date": "2026-05-13",
+        "group": "730/03.5TTPNF"
+      },
+      {
+        "id": "01b1a3bd62af087880258e130038edd8",
+        "decision_date": "2026-05-25",
+        "group": "20447/23.3T8PRT"
+      },
+      {
+        "id": "34a86e64b60b9e3e80258e05004c84ff",
+        "decision_date": "2026-05-25",
+        "group": "978/23.6T8PVZ"
+      },
+      {
+        "id": "dc54ea9868e03b2280258e0b004fdc92",
+        "decision_date": "2026-05-26",
+        "group": "5872/15.1T8MTS"
+      },
+      {
+        "id": "13e0817bedbe4bc980258e09004ef3c7",
+        "decision_date": "2026-05-28",
+        "group": "3156/22.8T8GDM"
+      },
+      {
+        "id": "e4e2d94d35fa658780258e09003e50f3",
+        "decision_date": "2026-05-28",
+        "group": "210/21.7T8ESP"
+      },
+      {
+        "id": "f6772641cc38ea7380258e0d00520e8c",
+        "decision_date": "2026-05-28",
+        "group": "111/22.1T8ESP"
+      },
+      {
+        "id": "3ddbe42aa6d1bfcf80258e2600327cf8",
+        "decision_date": "2026-06-03",
+        "group": "844/23.5T8PNF"
+      },
+      {
+        "id": "8b18cafcecf9413080258e1400503d0d",
+        "decision_date": "2026-06-08",
+        "group": "1172/21.6T8PNF"
+      },
+      {
+        "id": "b200c03d02b469ab80258e18002ff3a1",
+        "decision_date": "2026-06-08",
+        "group": "20260/22.5T8PRT"
+      },
+      {
+        "id": "caef8dfb289d0ce380258e17005074d4",
+        "decision_date": "2026-06-08",
+        "group": "12110/23.1T8LSB"
+      },
+      {
+        "id": "d3093b82b207249780258e17004e2d3a",
+        "decision_date": "2026-06-08",
+        "group": "4458/24.4T8PRT"
+      },
+      {
+        "id": "3371344142b0e75480258e22003aca18",
+        "decision_date": "2026-06-09",
+        "group": "2402/22.2T8VNG"
+      },
+      {
+        "id": "80c92b22e2ef735980258e1f003926c0",
+        "decision_date": "2026-06-09",
+        "group": "25/24.0T8STS"
+      },
+      {
+        "id": "9cc7c1e09aaec78580258e2500325eb7",
+        "decision_date": "2026-06-09",
+        "group": "2856/17.9T8AGD"
+      },
+      {
+        "id": "a0e2f98c606b769a80258e1f00306600",
+        "decision_date": "2026-06-09",
+        "group": "941/17.6T8AGD"
+      },
+      {
+        "id": "b92f5bbfc40b69b680258e22004c86f5",
+        "decision_date": "2026-06-09",
+        "group": "2688/17.4T8VNG"
+      },
+      {
+        "id": "cc78352684739fba80258e1f002eaeab",
+        "decision_date": "2026-06-09",
+        "group": "1175/16.2T8VLG"
+      },
+      {
+        "id": "69f26e3bfd7398ac80258e370059d561",
+        "decision_date": "2026-06-11",
+        "group": "3573/23.6JAPRT"
+      },
+      {
+        "id": "e175cf79e60a48e380258e14006083e6",
+        "decision_date": "2026-06-11",
+        "group": "551/22.6GCSTS"
+      },
+      {
+        "id": "71b0642beb13bee680258e22002fab54",
+        "decision_date": "2026-06-18",
+        "group": "19860/15.4T8PRT"
+      },
+      {
+        "id": "ca8a1b4e0487418980258e22005ee7b4",
+        "decision_date": "2026-06-18",
+        "group": "259/23.5T8VNG"
+      },
+      {
+        "id": "01ae1150c853fda780258e340036eb00",
+        "decision_date": "2026-07-01",
+        "group": "1327/22.6T8MCN"
+      },
+      {
+        "id": "2d1c4c5b19fbc18180258e3600565c54",
+        "decision_date": "2026-07-01",
+        "group": "2232/22.1T8VCD"
+      },
+      {
+        "id": "5b1f8021044f8d4d80258e34004d2f08",
+        "decision_date": "2026-07-01",
+        "group": "591/21.2T8AVR"
+      },
+      {
+        "id": "692e79da0397206f80258e3300500a91",
+        "decision_date": "2026-07-01",
+        "group": "221/22.5T8STS"
+      },
+      {
+        "id": "720b279d9359276380258e35004ae82a",
+        "decision_date": "2026-07-01",
+        "group": "1435/08.6TBOAZ"
+      },
+      {
+        "id": "a60c3db03b40978e80258e34004b446a",
+        "decision_date": "2026-07-01",
+        "group": "650/22.4T8VLG"
+      },
+      {
+        "id": "af88254e1992fff580258e3700345245",
+        "decision_date": "2026-07-01",
+        "group": "1453/18.6T8MTS"
+      },
+      {
+        "id": "badbf620cf1d42c280258e3d004ca84b",
+        "decision_date": "2026-07-01",
+        "group": "6337/19.8T8PRT"
+      },
+      {
+        "id": "ddec5c266a8f2de980258e36004f09fd",
+        "decision_date": "2026-07-01",
+        "group": "8237/18.0T8VNG"
+      },
+      {
+        "id": "10ca4cd8a3b1889880258e6600394d4c",
+        "decision_date": "2026-07-14",
+        "group": "9259/20.6T8PRT"
+      },
+      {
+        "id": "13626c202ffc973a80258e4a0038b2df",
+        "decision_date": "2026-07-14",
+        "group": "11785/19.0T8SNT"
+      },
+      {
+        "id": "5679f22bec691a1380258e4200544abc",
+        "decision_date": "2026-07-14",
+        "group": "20288/19.2T8PRT"
+      },
+      {
+        "id": "712aaa801286a3a980258e4100380524",
+        "decision_date": "2026-07-14",
+        "group": "504/22.4T8AGD"
+      },
+      {
+        "id": "a906c0738e153f2a80258e410030a858",
+        "decision_date": "2026-07-14",
+        "group": "2478/20.7T8STS"
+      },
+      {
+        "id": "bc23ef4f5eade0ab80258e48004d404d",
+        "decision_date": "2026-07-14",
+        "group": "740/23.6T8PVZ"
+      },
+      {
+        "id": "ebac9986769eb6e280258e4100587fd1",
+        "decision_date": "2026-07-14",
+        "group": "938/23.7T8PVZ"
+      },
+      {
+        "id": "fe0da7f85a4104c780258e420046f8dd",
+        "decision_date": "2026-07-14",
+        "group": "1486/25.6T8STS"
+      },
+      {
+        "id": "6a732b29467861a380258e810052dcd4",
+        "decision_date": "2026-09-10",
+        "group": "1435/08.6TBOAZ"
+      },
+      {
+        "id": "1a9dad38e3cae94480258e7a004bd77c",
+        "decision_date": "2026-09-14",
+        "group": "6465/24.8T8PRT"
+      },
+      {
+        "id": "40b5c46cb237883580258e7a00465751",
+        "decision_date": "2026-09-14",
+        "group": "4834/21.4T8MAI"
+      },
+      {
+        "id": "29c26293984ed00880258e8400384d6f",
+        "decision_date": "2026-09-24",
+        "group": "22588/24.0YIPRT"
+      },
+      {
+        "id": "c1d643f7ce6d7cc080258e830030a87c",
+        "decision_date": "2026-09-24",
+        "group": "6577/24.8T8MAI"
+      },
+      {
+        "id": "24653a52530a836a80258e95003d72ad",
+        "decision_date": "2026-09-25",
+        "group": "162/19.3T9VCD"
+      },
+      {
+        "id": "357e89a09379448e80258e8b002d86f0",
+        "decision_date": "2026-09-29",
+        "group": "1058/24.2T8OAZ"
+      },
+      {
+        "id": "eb81b8e7ae56df0f80258e8a00501fd3",
+        "decision_date": "2026-09-29",
+        "group": "277/07.0TYVNG"
+      },
+      {
+        "id": "456901471fa16fb280258e88003a76dc",
+        "decision_date": "2026-09-30",
+        "group": "2971/10.0TXPRT"
+      },
+      {
+        "id": "c08e537018e4208d80258e9d005237b0",
+        "decision_date": "2026-10-12",
+        "group": "3627/23.9T8PNF"
+      },
+      {
+        "id": "a33d20bf3d04712080258ea0003a5d7b",
+        "decision_date": "2026-10-28",
+        "group": "25/18.0GAAVR"
+      }
+    ]
+  },
+  "unreadable_case_numbers": {
+    "rulings": 26,
+    "list": [
+      {
+        "id": "4452faec9860e5268025894e005b99ef",
+        "case_number": "2502/22.9AVR.P1"
+      },
+      {
+        "id": "01feeea9f673bf52802589a500351ead",
+        "case_number": "119/21.4TVLC-A.P1"
+      },
+      {
+        "id": "933b081f30196c3a8025899e004feffc",
+        "case_number": "1067/19.3PVNG.P1"
+      },
+      {
+        "id": "4acab049263811c4802589d6004a8ff0",
+        "case_number": "4737/17.9AVR.P1"
+      },
+      {
+        "id": "1d8c785fc755a85a802589da00509b80",
+        "case_number": "307/21.3GALD.P1"
+      },
+      {
+        "id": "84146972caaac34880258a7e005809d6",
+        "case_number": "417/21.7PVNG.P1"
+      },
+      {
+        "id": "2c7af64e6eb1337380258a890033c711",
+        "case_number": "888/22.4.T8PNF.P1"
+      },
+      {
+        "id": "c17aacb43207f7fc80258b04004d889a",
+        "case_number": "4584/17.17.6T8AVR-F.P1"
+      },
+      {
+        "id": "162f9e03389899f180258b3c005db21a",
+        "case_number": "6734/23.4JPRT-A.P1"
+      },
+      {
+        "id": "c2a34b61d541393380258b47002ee1db",
+        "case_number": "343/17.4.PIVNG.P1"
+      },
+      {
+        "id": "421d2d6302dca6de80258b4d003ca20d",
+        "case_number": "2670(20.4T8MAI-A.P1"
+      },
+      {
+        "id": "851480248a72c73580258b7200475e8a",
+        "case_number": "144/05.2TVNG.P1"
+      },
+      {
+        "id": "bfb238e08959cb5080258b9b004ba25b",
+        "case_number": "1190/20.KRPRT-A.P1"
+      },
+      {
+        "id": "36e9f94358ef487d80258bb1002ff374",
+        "case_number": "408318.9T8VNG.P2"
+      },
+      {
+        "id": "062d260bffef7fac80258bd4003ef92a",
+        "case_number": "97/24.8"
+      },
+      {
+        "id": "c5c1624fdda2c76e80258be1003a5803",
+        "case_number": "16075/20.3T8PT.P1"
+      },
+      {
+        "id": "8f481a0cb1e6d8f580258c0b00432960",
+        "case_number": "87/23.8GTSM.P2"
+      },
+      {
+        "id": "ca7d7f09580558a680258bfc003c2910",
+        "case_number": "296/22.7PAES-A.P1"
+      },
+      {
+        "id": "722ddbc21dcc21bb80258c5300567468",
+        "case_number": "948/21.9TOUL.P1"
+      },
+      {
+        "id": "ad6afd936621dd1080258d3b0050f84c",
+        "case_number": "470/22.6TFLG.P2"
+      },
+      {
+        "id": "9678066b820c8a5f80258d78003ea754",
+        "case_number": "688/21.9TFLG-A.P1"
+      },
+      {
+        "id": "269259bd9398edc380258dbf00424e9a",
+        "case_number": "18463/25.0PRT.P1"
+      },
+      {
+        "id": "b62260f1873c3ce580258dc0005a46ab",
+        "case_number": "208/21.5GBAO.P1"
+      },
+      {
+        "id": "f5fb5aa05c8e051680258de7004a24ad",
+        "case_number": "5171/24.8TMTS.P1"
+      },
+      {
+        "id": "db761d329c8b00ee80258de9003c347d",
+        "case_number": "405/23.9GMLD-A.P1"
+      },
+      {
+        "id": "96a3a2f778bae91380258ea0003f090c",
+        "case_number": "408/22.0GAVC.P1"
+      }
+    ]
+  }
+}

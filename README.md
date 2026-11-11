@@ -76,6 +76,19 @@ Run on its own, it checks the cleaning on the corpus and writes
 `results/cleaning.json` (how often each rule applies, leak words per label
 before and after cleaning, empty texts).
 
+## Development/test split
+
+```bash
+python scripts/split.py                  # offline, ~10 s, ~5.5 GB of RAM
+```
+
+Puts every ruling in the development set (`dev`) or the test set (`test`):
+the test set holds the rulings of 2026, and all rulings of the same
+proceedings stay on one side. It writes `dataset/jtrp_split.csv` and
+`results/split.json` (rule, counts per side, label and year). The split is
+frozen: use the test set only for the final results, and the `group` column
+to keep proceedings together in cross-validation folds.
+
 ## Output
 
 Inside `dataset/`:
@@ -86,6 +99,7 @@ Inside `dataset/`:
 | `raw/jtrp/html/` | the downloaded pages (cache) | no |
 | `jtrp.json` | list of rulings, all fields parsed (indented JSON) | no |
 | `jtrp_labels.csv` | id, area-of-law label and how it was found (see `scripts/labels.py`) | yes |
+| `jtrp_split.csv` | id, `dev` or `test`, proceedings number (see `scripts/split.py`) | yes |
 
 Fields of each ruling in `jtrp.json`: `id`, `database`, `url`, `case_number`,
 `conventional_number`, `judge_rapporteur`, `descriptors` (list),
