@@ -255,9 +255,30 @@ rulings: 6\,848 civil (71.7\%), 1\,779 criminal (18.6\%) and 926 labour
 % except the 104 variants: scripts/corpus_stats.py -> results/corpus_stats.json (section_raw).
 
 \subsection{Manual Annotation}
+We annotated by hand the legal provisions cited in a sample of rulings, as the
+gold standard for the extraction (RQ3). The guidelines
+(\texttt{annotation/guidelines.md} in the repository) define the canonical
+form (e.g.\ \texttt{CPP:410/2/c}), what counts and what does not (articles of
+the parties' pleadings, case law, EU law), and a rule for each hard case, such
+as ``todos do CPC'', ranges of articles and ``do mesmo diploma''. A full text
+cites too many articles to annotate 100 rulings by hand, so each ruling is
+annotated on two parts: its summary, and a passage of whole paragraphs of the
+full text, of at least 500 words, starting at a paragraph drawn at random. The
+extractor reads exactly these parts, and we compare the set of distinct
+provisions per part. Whole full texts were discarded as too costly to
+annotate, and summaries alone, as many of them cite no article at all. We
+drew 100 rulings from the test set, because the extractor is developed on the
+development set: 71 civil, 19 criminal and 10 labour, in proportion to the
+test set. They hold 75\,555 words to read, with a median of 171 words per
+summary and about 530 per passage. The first 20 are annotated by two people
+working independently, for the agreement, and the other 80 by one. Before the
+main round, both annotators try the guidelines on five rulings of the
+development set, and the guidelines are refined. Whoever develops the
+extractor does not annotate before the extractor is frozen.
+% All numbers in this paragraph: scripts/annotation_sample.py -> results/annotation_sample.json.
 TODO
-% annotation guidelines, number of annotated documents (>= 100 for
-% information extraction), annotators and inter-annotator agreement.
+% annotators, number of provisions annotated, inter-annotator agreement
+% (kappa) and adjudication.
 
 \section{Methodology}
 \label{sec:method}
