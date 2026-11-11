@@ -55,6 +55,27 @@ Derives the label of every ruling (civil, criminal or labour) from its court
 section and writes `dataset/jtrp_labels.csv` and `results/labels.json`
 (distribution, rules, excluded rulings with the reason).
 
+## Text cleaning
+
+```bash
+python scripts/clean_text.py             # offline, ~3 min, ~5.5 GB of RAM
+```
+
+The full texts name the court section, the lower court, the case number and
+the judges, which give away the label. `scripts/clean_text.py` cuts the header
+and the signatures and masks these in the whole text; other scripts import it:
+
+```python
+from clean_text import clean_full_text, clean_summary, judge_names_re
+
+judges = judge_names_re(corpus)
+text = clean_full_text(ruling["full_text"], judges)
+```
+
+Run on its own, it checks the cleaning on the corpus and writes
+`results/cleaning.json` (how often each rule applies, leak words per label
+before and after cleaning, empty texts).
+
 ## Output
 
 Inside `dataset/`:

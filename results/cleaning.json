@@ -1,0 +1,504 @@
+{
+  "generated_at": "2026-11-11T15:58:46+00:00",
+  "rules": {
+    "header_end": "'Relatório' heading in the first 3000 characters, else end of the 'Acordam ...' formula, else leading header lines",
+    "signatures": "short lines without digits after the last 'Porto, <date>' line",
+    "masked": {
+      "case_number": "(?<![0-9/])\\d{1,6}(?:\\s*/\\s*\\d{2})?\\.\\d\\s?[A-Z][A-Z0-9]?[A-Z]{2,5}\\b(?:[-.][A-Z0-9]+)*",
+      "numbered_section": "\\b\\d\\s*[.,]?\\s*[ªº°]\\s*sec?[cç]+[ãa]o\\b(?:\\s+judicial\\b)?(?:\\s*\\(?(?:social|criminal|c[íi]vel|do\\s+trabalho)\\b\\)?)?",
+      "named_section": "\\bsec?[cç]+[ãa]o\\s+(?:judicial\\s+)?\\(?(?:social|criminal|c[íi]vel|do\\s+trabalho)\\b\\)?",
+      "court": "\\b(ju[íi]zos?|tribuna(?:l|is)|inst[âa]ncias?|jl|jc)\\s+(?:(?:local|central)\\s+)?(?:crimina(?:l|is)|c[íi]ve(?:l|is)|do\\s+trabalho|(?:de\\s+)?inst(?:\\.|ru[çc][ãa]o)\\s*criminal|de\\s+pequena\\s+criminalidade|de\\s+execu[çc][ãa]o\\s+das\\s+penas)\\b",
+      "judge": "names of the reporting judges of the corpus"
+    },
+    "replacement": "a space (courts keep their first word: 'Juízo de Paredes')"
+  },
+  "rulings": 9579,
+  "rulings_per_label": {
+    "civil": 6848,
+    "criminal": 1779,
+    "labour": 926,
+    "excluded": 26
+  },
+  "judge_names": 244,
+  "html_entities_or_invisible_characters": 16,
+  "header_end": {
+    "heading": {
+      "rulings": 7741,
+      "examples": [
+        "034ab5a7b4a93799802587f2002ff2f9",
+        "2267f5a205a1fd7b802587f4004d6e67",
+        "378e69f44c1546f3802587ed005a949d",
+        "3b061f70b51e8962802587ed004dea9d",
+        "3f3c768222443417802587ec003a63f8"
+      ]
+    },
+    "acordam": {
+      "rulings": 1600,
+      "examples": [
+        "82bd3dc7e7158e1c802587f000336c55",
+        "a9346d4a267d6637802587eb003a9f36",
+        "277b57be5605684e802587f2005e9c16",
+        "2664e17319c37687802587f400375aa7",
+        "a8d5275e1ead8985802587f900587286"
+      ]
+    },
+    "lines": {
+      "rulings": 231,
+      "examples": [
+        "651764a4cd80cc1c802587f30039dc5a",
+        "8a2428fc890bef7b802587f40050fb93",
+        "3114ac0606d47cee8025880f005f006f",
+        "09de5034f87615f98025880800408a09",
+        "3f335534d897319c802588160057764d"
+      ]
+    },
+    "none": {
+      "rulings": 4,
+      "examples": [
+        "d63167106b90842380258add004ac762",
+        "7d5f3dffc68b929d80258cb50033ca32",
+        "4acd5f3ead87ad2280258cc10039cfa4",
+        "24653a52530a836a80258e95003d72ad"
+      ]
+    }
+  },
+  "signatures": {
+    "rulings": 8545,
+    "lines": 28259,
+    "no_signature_found": 1031
+  },
+  "removed_share_full_text": {
+    "median": 0.0092,
+    "p90": 0.0198,
+    "max": 0.0846,
+    "max_id": "d45dd623981e4dba80258b4800519252"
+  },
+  "masks": {
+    "full_text": {
+      "case_number": {
+        "replacements": 73070,
+        "rulings": 8520
+      },
+      "numbered_section": {
+        "replacements": 4162,
+        "rulings": 2347
+      },
+      "named_section": {
+        "replacements": 2539,
+        "rulings": 1554
+      },
+      "court": {
+        "replacements": 9444,
+        "rulings": 3293
+      },
+      "judge": {
+        "replacements": 14514,
+        "rulings": 5120
+      }
+    },
+    "summary": {
+      "case_number": {
+        "replacements": 70,
+        "rulings": 43
+      },
+      "numbered_section": {
+        "replacements": 8,
+        "rulings": 3
+      },
+      "named_section": {
+        "replacements": 1,
+        "rulings": 1
+      },
+      "court": {
+        "replacements": 92,
+        "rulings": 71
+      },
+      "judge": {
+        "replacements": 8,
+        "rulings": 6
+      }
+    }
+  },
+  "leaks": {
+    "full_text": {
+      "civil": {
+        "head_seccao": {
+          "before": 0.4627,
+          "after": 0.0026
+        },
+        "head_criminal": {
+          "before": 0.002,
+          "after": 0.0013
+        },
+        "head_social": {
+          "before": 0.0381,
+          "after": 0.0494
+        },
+        "head_civel": {
+          "before": 0.5112,
+          "after": 0.0102
+        },
+        "head_trabalho": {
+          "before": 0.0118,
+          "after": 0.0175
+        },
+        "case_number": {
+          "before": 0.9991,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.4492,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.2982,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.4371,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.9436,
+          "after": 0.0
+        }
+      },
+      "criminal": {
+        "head_seccao": {
+          "before": 0.7327,
+          "after": 0.0113
+        },
+        "head_criminal": {
+          "before": 0.8948,
+          "after": 0.1187
+        },
+        "head_social": {
+          "before": 0.0551,
+          "after": 0.0675
+        },
+        "head_civel": {
+          "before": 0.0225,
+          "after": 0.0248
+        },
+        "head_trabalho": {
+          "before": 0.0208,
+          "after": 0.0315
+        },
+        "case_number": {
+          "before": 1.0,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.794,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.6995,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.8554,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.9173,
+          "after": 0.0
+        }
+      },
+      "labour": {
+        "head_seccao": {
+          "before": 0.9352,
+          "after": 0.0054
+        },
+        "head_criminal": {
+          "before": 0.0043,
+          "after": 0.0032
+        },
+        "head_social": {
+          "before": 0.905,
+          "after": 0.0702
+        },
+        "head_civel": {
+          "before": 0.0032,
+          "after": 0.0022
+        },
+        "head_trabalho": {
+          "before": 0.9341,
+          "after": 0.8132
+        },
+        "case_number": {
+          "before": 1.0,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.2127,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.9579,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.7754,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.9492,
+          "after": 0.0
+        }
+      },
+      "excluded": {
+        "head_seccao": {
+          "before": 0.3846,
+          "after": 0.0
+        },
+        "head_criminal": {
+          "before": 0.1923,
+          "after": 0.0
+        },
+        "head_social": {
+          "before": 0.3077,
+          "after": 0.1154
+        },
+        "head_civel": {
+          "before": 0.0769,
+          "after": 0.0
+        },
+        "head_trabalho": {
+          "before": 0.2692,
+          "after": 0.1538
+        },
+        "case_number": {
+          "before": 1.0,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.3462,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.5385,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.6154,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.9231,
+          "after": 0.0
+        }
+      }
+    },
+    "summary": {
+      "civil": {
+        "head_seccao": {
+          "before": 0.0009,
+          "after": 0.0007
+        },
+        "head_criminal": {
+          "before": 0.0028,
+          "after": 0.0028
+        },
+        "head_social": {
+          "before": 0.031,
+          "after": 0.031
+        },
+        "head_civel": {
+          "before": 0.0124,
+          "after": 0.0101
+        },
+        "head_trabalho": {
+          "before": 0.0185,
+          "after": 0.0183
+        },
+        "case_number": {
+          "before": 0.0004,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.0003,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.0001,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.0053,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.0,
+          "after": 0.0
+        }
+      },
+      "criminal": {
+        "head_seccao": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "head_criminal": {
+          "before": 0.1125,
+          "after": 0.1092
+        },
+        "head_social": {
+          "before": 0.0681,
+          "after": 0.0681
+        },
+        "head_civel": {
+          "before": 0.0129,
+          "after": 0.0124
+        },
+        "head_trabalho": {
+          "before": 0.0298,
+          "after": 0.0298
+        },
+        "case_number": {
+          "before": 0.0084,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.0006,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.0107,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.0006,
+          "after": 0.0
+        }
+      },
+      "labour": {
+        "head_seccao": {
+          "before": 0.0065,
+          "after": 0.0065
+        },
+        "head_criminal": {
+          "before": 0.0054,
+          "after": 0.0054
+        },
+        "head_social": {
+          "before": 0.0292,
+          "after": 0.0292
+        },
+        "head_civel": {
+          "before": 0.0022,
+          "after": 0.0022
+        },
+        "head_trabalho": {
+          "before": 0.5367,
+          "after": 0.5324
+        },
+        "case_number": {
+          "before": 0.027,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.0173,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.0,
+          "after": 0.0
+        }
+      },
+      "excluded": {
+        "head_seccao": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "head_criminal": {
+          "before": 0.0417,
+          "after": 0.0417
+        },
+        "head_social": {
+          "before": 0.0417,
+          "after": 0.0417
+        },
+        "head_civel": {
+          "before": 0.0417,
+          "after": 0.0417
+        },
+        "head_trabalho": {
+          "before": 0.25,
+          "after": 0.25
+        },
+        "case_number": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "numbered_section": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "named_section": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "court": {
+          "before": 0.0,
+          "after": 0.0
+        },
+        "own_judge": {
+          "before": 0.0,
+          "after": 0.0
+        }
+      }
+    }
+  },
+  "empty": {
+    "full_text": {
+      "rulings": 3,
+      "list": [
+        {
+          "id": "06532cd9608b71408025887f002e4b58",
+          "label": "criminal"
+        },
+        {
+          "id": "ceac0115a192d2ca80258ad80055dc6b",
+          "label": "civil"
+        },
+        {
+          "id": "5da85a5bcb4fc8e580258b35004bcaff",
+          "label": "criminal"
+        }
+      ]
+    },
+    "summary": {
+      "rulings": 4,
+      "list": [
+        {
+          "id": "d99813ec3a5c9fcd80258a30002e8e82",
+          "label": "excluded"
+        },
+        {
+          "id": "006a54def2b9b2dd80258a39002fd8e5",
+          "label": "excluded"
+        },
+        {
+          "id": "cb20236bbeceb74180258adf00523338",
+          "label": "criminal"
+        },
+        {
+          "id": "8702cda29db11b1b80258b09003b148d",
+          "label": "criminal"
+        }
+      ]
+    }
+  }
+}
