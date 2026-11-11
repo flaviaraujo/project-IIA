@@ -272,6 +272,15 @@ read only the beginning of every full text.
 % All numbers in this paragraph: scripts/corpus_stats.py
 % -> results/corpus_stats.json (corpus, labels).
 
+\paragraph{Language.}
+The rulings are written in European Portuguese, as decisions of a Portuguese
+court~\cite{dgsi}, and in a formal legal register (e.g.\ \emph{facto}, where
+Brazilian Portuguese writes \emph{fato}). This matters for the tools we use:
+BERTimbau~\cite{souza2020bertimbau}, for instance, was pre-trained on Brazilian
+Portuguese web text, so its vocabulary does not match our rulings exactly.
+% No number here: the variety follows from the source. TODO before submission:
+% check in souza2020bertimbau that the pre-training corpus is brWaC (Brazilian).
+
 \paragraph{Zipf's law.}
 Zipf's law~\cite{zipf1949} states that the frequency of a word is roughly
 inversely proportional to its rank, which gives a straight line with slope
