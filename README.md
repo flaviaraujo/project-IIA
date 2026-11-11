@@ -120,6 +120,18 @@ provision written by only one annotator, for the annotators to decide
 together (`keep` or `drop`, with a reason); a file with decisions is never
 overwritten.
 
+## Zipf's law
+
+```bash
+python scripts/zipf.py                   # offline, ~2 min, ~5.5 GB of RAM
+```
+
+Counts the words (lower case, letters only) of the cleaned summaries and full
+texts, fits the slope of frequency against rank on a log-log scale (ranks
+10 to 10,000) and lists the most frequent words. It writes `results/zipf.json`
+and the plot `report/figures/zipf.pdf`. Needs `matplotlib` (see
+`requirements.txt`).
+
 ## Output
 
 Inside `dataset/`:
