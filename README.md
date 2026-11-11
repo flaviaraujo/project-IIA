@@ -89,6 +89,21 @@ proceedings stay on one side. It writes `dataset/jtrp_split.csv` and
 frozen: use the test set only for the final results, and the `group` column
 to keep proceedings together in cross-validation folds.
 
+## Annotation sample
+
+```bash
+python scripts/annotation_sample.py      # offline, ~10 s, ~5.5 GB of RAM
+```
+
+Draws 100 rulings of the test set (in proportion to the labels, seed 42) for
+the manual annotation of cited legal provisions, the first 20 of them for two
+annotators, plus five pilot rulings of the development set. Each ruling is
+annotated on its summary and on a passage of the full text
+(`annotation_passage` in the script, which the extractor imports). It writes
+`dataset/jtrp_annotation.csv`, `results/annotation_sample.json` and one text
+file per ruling for the annotators in `dataset/raw/annotation/` (not in git).
+The sample is frozen. How to annotate: `annotation/guidelines.md`.
+
 ## Output
 
 Inside `dataset/`:
@@ -100,6 +115,8 @@ Inside `dataset/`:
 | `jtrp.json` | list of rulings, all fields parsed (indented JSON) | no |
 | `jtrp_labels.csv` | id, area-of-law label and how it was found (see `scripts/labels.py`) | yes |
 | `jtrp_split.csv` | id, `dev` or `test`, proceedings number (see `scripts/split.py`) | yes |
+| `jtrp_annotation.csv` | order, id, label and set (`double`, `single`, `pilot`) of the annotation sample (see `scripts/annotation_sample.py`) | yes |
+| `raw/annotation/` | summary and passage of each sampled ruling, for the annotators | no |
 
 Fields of each ruling in `jtrp.json`: `id`, `database`, `url`, `case_number`,
 `conventional_number`, `judge_rapporteur`, `descriptors` (list),

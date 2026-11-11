@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-11-11T16:56:56+00:00",
+  "rule": {
+    "seed": 42,
+    "source": "test set, labelled rulings with a summary and a full text",
+    "strata": "label, in proportion to the test set (largest remainder)",
+    "double": "first 20 of the sample, annotated by two people",
+    "pilot": "development set, not part of the gold standard",
+    "passage": "whole paragraphs (non-empty lines) of the raw full text, at least 500 words, first paragraph drawn with seed '42:<id>'"
+  },
+  "candidates": {
+    "dev": {
+      "civil": 5769,
+      "criminal": 1496,
+      "labour": 773
+    },
+    "test": {
+      "civil": 1078,
+      "criminal": 279,
+      "labour": 153
+    }
+  },
+  "labelled_without_summary_or_full_text": {
+    "dev": 5
+  },
+  "per_set": {
+    "double": {
+      "civil": 14,
+      "criminal": 4,
+      "labour": 2
+    },
+    "single": {
+      "civil": 57,
+      "criminal": 15,
+      "labour": 8
+    },
+    "pilot": {
+      "civil": 3,
+      "criminal": 1,
+      "labour": 1
+    }
+  },
+  "sample_words": {
+    "summary": {
+      "median": 171.0,
+      "min": 25,
+      "max": 868
+    },
+    "passage": {
+      "median": 530.5,
+      "min": 500,
+      "max": 1249
+    },
+    "total": 75555
+  }
+}
