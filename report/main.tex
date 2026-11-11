@@ -227,6 +227,28 @@ which the scraper rebuilds and verifies it.
 TODO
 % Include the Zipf's law plot and comment.
 
+\paragraph{Labels.}
+dgsi.pt gives no area of law, so we derive it from the court section that
+decided each ruling. The section is written in 104 different ways (e.g.
+\emph{4\textordfeminine{} SEC\c{C}\~AO (SOCIAL)},
+\emph{4.~\textordfeminine{} SEC\c{C}\~AO SOCIAL},
+\emph{4.\textordfeminine{} SE\c{C}\~AO SOCIAL}), which we normalise to a number
+and an optional addition. Following the court's own list of sections (TODO:
+cite trp.pt), section~1 is criminal and sections 2, 3 and 5 are civil, while
+section~4 is both the social (labour) section and a second criminal section.
+For the 335 rulings of section~4 without an addition, we use the procedural
+type: 315 are criminal appeals and become criminal, the other 20 mix civil,
+labour and criminal cases and are excluded. We also exclude three rulings whose
+number and addition disagree and three without a section. The procedural type
+is, therefore, never an input of the classifiers. Each section heard the same
+kind of procedure in every year from 2022 to 2026, so the mapping did not change
+over the period. The criminal class also includes appeals on regulatory offences
+(\emph{contra-ordena\c{c}\~oes}) other than labour ones. This leaves 9\,553
+rulings: 6\,848 civil (71.7\%), 1\,779 criminal (18.6\%) and 926 labour
+(9.7\%), with all three classes in every year.
+% All numbers in this paragraph: scripts/labels.py -> results/labels.json,
+% except the 104 variants: scripts/corpus_stats.py -> results/corpus_stats.json (section_raw).
+
 \subsection{Manual Annotation}
 TODO
 % annotation guidelines, number of annotated documents (>= 100 for
