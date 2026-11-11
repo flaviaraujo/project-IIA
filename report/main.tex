@@ -254,6 +254,26 @@ rulings: 6\,848 civil (71.7\%), 1\,779 criminal (18.6\%) and 926 labour
 % All numbers in this paragraph: scripts/labels.py -> results/labels.json,
 % except the 104 variants: scripts/corpus_stats.py -> results/corpus_stats.json (section_raw).
 
+\paragraph{Length.}
+We measure length in words, i.e.\ tokens separated by white space, which does
+not depend on a tokeniser. Summaries are short: their median is 175 words, and
+80\% of them have between 70 and 385. Full texts are over 40 times longer, with
+a median of 7\,508 words (10th and 90th percentiles 3\,424 and 18\,896) and a
+long tail up to 308\,169 words. We, therefore, report medians and percentiles
+rather than means, which a few very long rulings pull up (mean 9\,924). Full
+texts are longer in labour (median 10\,534) and criminal (8\,711) than in civil
+rulings (6\,974), while the median summaries differ less (167, 201 and 206
+words). The classes overlap widely: in all three, the 10th percentile of the
+full text lies between 3\,303 and 4\,487 words and the 90th between 16\,774 and
+24\,536. Length is, thus, a weak cue to the area of law, but one a classifier
+could pick up. Every full text is longer than 512 words, the input limit of
+BERT-type models such as BERTimbau~\cite{souza2020bertimbau}, and so are 3.1\%
+of the civil, 5.9\% of the criminal and 4.0\% of the labour summaries. As a word
+is at least one subword token, these shares are lower bounds: such a model would
+read only the beginning of every full text.
+% All numbers in this paragraph: scripts/corpus_stats.py
+% -> results/corpus_stats.json (corpus, labels).
+
 \subsection{Manual Annotation}
 We annotated by hand the legal provisions cited in a sample of rulings, as the
 gold standard for the extraction (RQ3). The guidelines
