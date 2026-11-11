@@ -1,0 +1,465 @@
+{
+  "generated_at": "2026-11-11T15:17:27+00:00",
+  "rules": {
+    "source": "www.trp.pt/magistrados-judiciais (accessed November 2026)",
+    "section_area": {
+      "1": "criminal",
+      "2": "civil",
+      "3": "civil",
+      "5": "civil"
+    },
+    "section_4_addition_area": {
+      "social": "labour",
+      "criminal": "criminal"
+    },
+    "section_4_without_addition": "criminal if the procedural type is a criminal appeal (RECURSO PENAL, CONFERÊNCIA), else excluded"
+  },
+  "rulings": 9579,
+  "labelled": 9553,
+  "labels": {
+    "civil": 6848,
+    "criminal": 1779,
+    "labour": 926
+  },
+  "label_share": {
+    "civil": 0.7168,
+    "criminal": 0.1862,
+    "labour": 0.0969
+  },
+  "label_source": {
+    "section": 9238,
+    "section+procedural_type": 315
+  },
+  "labels_per_year": {
+    "2022": {
+      "civil": 1082,
+      "criminal": 254,
+      "labour": 184
+    },
+    "2023": {
+      "civil": 781,
+      "criminal": 382,
+      "labour": 221
+    },
+    "2024": {
+      "civil": 2035,
+      "criminal": 484,
+      "labour": 186
+    },
+    "2025": {
+      "civil": 1774,
+      "criminal": 364,
+      "labour": 176
+    },
+    "2026": {
+      "civil": 1176,
+      "criminal": 295,
+      "labour": 159
+    }
+  },
+  "excluded": {
+    "rulings": 26,
+    "by_reason": {
+      "section_4_unclear": 20,
+      "no_section": 3,
+      "section_conflict": 3
+    },
+    "list": [
+      {
+        "id": "b58c11db98eb6bb080258840004c732f",
+        "decision_date": "2022-03-14",
+        "notes": "4ª SECÇÃO (PROIBIÇÃO)",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "0ad23918d98d36a18025884f0046af05",
+        "decision_date": "2022-05-19",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "RECLAMAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "d6a94dd8deecf2eb8025887c002fefa9",
+        "decision_date": "2022-06-30",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "RECLAMAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "639f863d526eabca80258877002fb5be",
+        "decision_date": "2022-07-02",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "DECISÃO INDIVIDUAL",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "293c013322ff75c5802588c50051ec8e",
+        "decision_date": "2022-07-13",
+        "notes": "UNANIMIDADE",
+        "procedural_type": "APELAÇÃO",
+        "reason": "no_section"
+      },
+      {
+        "id": "4ba3742857206aa5802589a40034bfbe",
+        "decision_date": "2023-03-13",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "576c4b8baa6b92ec80258a140030c265",
+        "decision_date": "2023-06-26",
+        "notes": "5. ª SECÇÃO SOCIAL",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_conflict"
+      },
+      {
+        "id": "407b4b03d89bd04f80258a4c00455d4d",
+        "decision_date": "2023-09-14",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "d99813ec3a5c9fcd80258a30002e8e82",
+        "decision_date": "2023-09-15",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": ".",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "802dc59e8f3480c580258a4d003de882",
+        "decision_date": "2023-09-18",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "006a54def2b9b2dd80258a39002fd8e5",
+        "decision_date": "2023-09-27",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": ".",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "25cd15993a92e26d80258a690051c93e",
+        "decision_date": "2023-10-12",
+        "notes": "3. ª SECÇÃO SOCIAL",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_conflict"
+      },
+      {
+        "id": "d53a25b734b2783980258a86004284d5",
+        "decision_date": "2023-11-09",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "ac5252fb3c83cb9680258a8a003ee02a",
+        "decision_date": "2023-11-13",
+        "notes": "RECURSO PROCEDENTE. ALTERAÇÃO DA SENTENÇA.",
+        "procedural_type": "APELAÇÃO",
+        "reason": "no_section"
+      },
+      {
+        "id": "583fef0de210c9c080258abb00556816",
+        "decision_date": "2024-01-08",
+        "notes": "5. ª SECÇÃO SOCIAL",
+        "procedural_type": "RECLAMAÇÃO PARA CONFERÊNCIA",
+        "reason": "section_conflict"
+      },
+      {
+        "id": "6f4af6d61d572fb680258ac500394868",
+        "decision_date": "2024-01-25",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "RECLAMAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "61e9feaa034504eb80258c7500457756",
+        "decision_date": "2025-04-04",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "DECISÃO SUMÁRIA",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "f2386815799d853c80258cb5003b586c",
+        "decision_date": "2025-06-25",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "CONFLITO COMPETÊNCIA",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "c24afbd96234aa4f80258cc8004ba499",
+        "decision_date": "2025-06-30",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "f89a00c4173633eb80258d50005eb0e0",
+        "decision_date": "2025-09-08",
+        "notes": "4. ª SECÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "b7e50406e43a9c5280258d2b0036bbba",
+        "decision_date": "2025-10-19",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "CONFLITO NEGATIVO DE COMPETÊNCIA",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "35e16e051a60c9b080258d5700556cda",
+        "decision_date": "2025-12-05",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "CONFLITO DE DISTRIBUIÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "4ed6e666696da66a80258df60049622c",
+        "decision_date": "2026-04-23",
+        "notes": "4.ª SEÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "524a1093b597abc680258df500542ac7",
+        "decision_date": "2026-04-23",
+        "notes": "4.ª SEÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "844f4d205c1bdbd580258df6003bb78c",
+        "decision_date": "2026-04-23",
+        "notes": "4ª SECÇÃO",
+        "procedural_type": "APELAÇÃO",
+        "reason": "section_4_unclear"
+      },
+      {
+        "id": "1c17da20f436111180258e650038feb8",
+        "decision_date": "2026-07-14",
+        "notes": "2ª PARTE",
+        "procedural_type": "APELAÇÃO",
+        "reason": "no_section"
+      }
+    ]
+  },
+  "section_by_year": {
+    "1": {
+      "2022": {
+        "criminal": 85,
+        "other": 4
+      },
+      "2023": {
+        "criminal": 96,
+        "other": 1
+      },
+      "2024": {
+        "criminal": 146,
+        "offence": 6,
+        "other": 1
+      },
+      "2025": {
+        "criminal": 127,
+        "other": 3
+      },
+      "2026": {
+        "criminal": 98,
+        "other": 6
+      }
+    },
+    "1-criminal": {
+      "2022": {
+        "criminal": 62,
+        "other": 1
+      },
+      "2023": {
+        "criminal": 120,
+        "other": 1
+      },
+      "2024": {
+        "criminal": 162,
+        "other": 6,
+        "offence": 3
+      },
+      "2025": {
+        "criminal": 93,
+        "other": 1
+      },
+      "2026": {
+        "criminal": 71,
+        "other": 10
+      }
+    },
+    "2": {
+      "2022": {
+        "appeal": 263
+      },
+      "2023": {
+        "appeal": 221,
+        "other": 3,
+        "criminal": 1
+      },
+      "2024": {
+        "appeal": 633,
+        "other": 4
+      },
+      "2025": {
+        "appeal": 535,
+        "other": 6,
+        "criminal": 1
+      },
+      "2026": {
+        "appeal": 373,
+        "other": 7
+      }
+    },
+    "3": {
+      "2022": {
+        "appeal": 354,
+        "criminal": 1
+      },
+      "2023": {
+        "appeal": 267
+      },
+      "2024": {
+        "appeal": 726,
+        "other": 16,
+        "criminal": 3
+      },
+      "2025": {
+        "appeal": 554,
+        "other": 2
+      },
+      "2026": {
+        "appeal": 365,
+        "other": 5,
+        "criminal": 1
+      }
+    },
+    "3-social": {
+      "2023": {
+        "appeal": 1
+      }
+    },
+    "4": {
+      "2022": {
+        "criminal": 56,
+        "other": 3,
+        "appeal": 1
+      },
+      "2023": {
+        "criminal": 62,
+        "appeal": 4,
+        "other": 2
+      },
+      "2024": {
+        "criminal": 73,
+        "other": 1
+      },
+      "2025": {
+        "criminal": 74,
+        "other": 4,
+        "appeal": 2
+      },
+      "2026": {
+        "criminal": 50,
+        "appeal": 3
+      }
+    },
+    "4-criminal": {
+      "2022": {
+        "criminal": 46
+      },
+      "2023": {
+        "criminal": 101,
+        "other": 1
+      },
+      "2024": {
+        "criminal": 86,
+        "appeal": 1
+      },
+      "2025": {
+        "criminal": 63,
+        "other": 3
+      },
+      "2026": {
+        "criminal": 58,
+        "other": 1,
+        "appeal": 1
+      }
+    },
+    "4-social": {
+      "2022": {
+        "appeal": 167,
+        "offence": 10,
+        "other": 5,
+        "criminal": 2
+      },
+      "2023": {
+        "appeal": 208,
+        "offence": 11,
+        "other": 2
+      },
+      "2024": {
+        "appeal": 172,
+        "offence": 11,
+        "other": 3
+      },
+      "2025": {
+        "appeal": 166,
+        "offence": 10
+      },
+      "2026": {
+        "appeal": 154,
+        "offence": 5
+      }
+    },
+    "5": {
+      "2022": {
+        "appeal": 459,
+        "other": 5
+      },
+      "2023": {
+        "appeal": 288,
+        "other": 1
+      },
+      "2024": {
+        "appeal": 641,
+        "other": 12
+      },
+      "2025": {
+        "appeal": 660,
+        "other": 16
+      },
+      "2026": {
+        "appeal": 421,
+        "other": 4
+      }
+    },
+    "5-social": {
+      "2023": {
+        "appeal": 1
+      },
+      "2024": {
+        "other": 1
+      }
+    },
+    "none": {
+      "2022": {
+        "appeal": 1
+      },
+      "2023": {
+        "appeal": 1
+      },
+      "2026": {
+        "appeal": 1
+      }
+    }
+  }
+}

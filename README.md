@@ -45,6 +45,16 @@ summary and full-text lengths, descriptors, court sections, and the duplicate
 rate of the earlier Apify export (only if `dataset/jtrp_results.json.bak` is
 present).
 
+## Area-of-law labels
+
+```bash
+python scripts/labels.py                 # offline, ~15 s, ~5.5 GB of RAM
+```
+
+Derives the label of every ruling (civil, criminal or labour) from its court
+section and writes `dataset/jtrp_labels.csv` and `results/labels.json`
+(distribution, rules, excluded rulings with the reason).
+
 ## Output
 
 Inside `dataset/`:
@@ -54,6 +64,7 @@ Inside `dataset/`:
 | `jtrp_index.csv` | id, date, case number, URL and content fingerprint of every ruling | yes |
 | `raw/jtrp/html/` | the downloaded pages (cache) | no |
 | `jtrp.json` | list of rulings, all fields parsed (indented JSON) | no |
+| `jtrp_labels.csv` | id, area-of-law label and how it was found (see `scripts/labels.py`) | yes |
 
 Fields of each ruling in `jtrp.json`: `id`, `database`, `url`, `case_number`,
 `conventional_number`, `judge_rapporteur`, `descriptors` (list),
