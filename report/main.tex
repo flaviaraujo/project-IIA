@@ -267,6 +267,31 @@ TODO
 % discarded.
 
 \subsection{Pre-processing}
+\paragraph{Cleaning.}
+The full texts give the label away before the case is described. They start
+with a header that names the court section (e.g.\ \emph{Acordam na
+1.\textordfeminine{} Sec\c{c}\~ao Criminal}), the lower court, the case number
+and the judges, and they end with the judges' signatures. The code in the case
+number alone tells most criminal cases apart, since it names the police force
+that opened the case, and most judges sit in only one area. We, therefore, cut
+the header, at the \emph{Relat\'orio} heading or after the opening formula, and
+the signatures, and we mask case numbers, section names, the names of criminal,
+civil and labour courts, and the names of the reporting judges in the whole
+text. We keep words that describe the case, such as \emph{acidente de trabalho}
+(work accident) or \emph{registo criminal} (criminal record), even though they
+are typical of one area: deleting \emph{criminal}, \emph{social} or
+\emph{c\'ivel} everywhere would also remove them. We found the end of the header
+in all but four of the 9\,576 full texts, and the cleaning removes a median of
+0.9\% of each text (at most 8.5\%). In the first 1\,000 characters, the word
+\emph{sec\c{c}\~ao} drops from 93.5\% to 0.5\% of the labour rulings,
+\emph{c\'ivel} from 51.1\% to 1.0\% of the civil ones, and no ruling still
+names its reporting judge. \emph{Criminal} remains in 11.9\% of the criminal
+rulings, for example in \emph{juiz de instru\c{c}\~ao criminal} (investigating
+judge), which belongs to the case. The summaries need almost no cleaning (case
+numbers in 43, court names in 71). Three rulings have no full text and four no
+summary; they are left out only of the experiments on that text.
+% All numbers in this paragraph: scripts/clean_text.py -> results/cleaning.json.
+
 TODO
 % tokenisation, normalisation, stopwords, stemming or lemmatisation,
 % each justified with examples and with its effect on vocabulary size.
