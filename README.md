@@ -104,6 +104,22 @@ annotated on its summary and on a passage of the full text
 file per ruling for the annotators in `dataset/raw/annotation/` (not in git).
 The sample is frozen. How to annotate: `annotation/guidelines.md`.
 
+## Inter-annotator agreement
+
+```bash
+python scripts/agreement.py --annotators <a> <b>                # offline, ~1 s
+python scripts/agreement.py --annotators <a> <b> --set pilot    # the five pilot rulings
+```
+
+Compares `annotation/gold_<a>.csv` and `annotation/gold_<b>.csv` on the 20
+rulings annotated by both: Cohen's kappa on whether each part cites a
+provision, and the positive specific agreement on the cited provisions
+(articles, and with number and letter), with 95% bootstrap intervals. It
+writes `results/agreement.json` and `annotation/adjudication.csv`, one row per
+provision written by only one annotator, for the annotators to decide
+together (`keep` or `drop`, with a reason); a file with decisions is never
+overwritten.
+
 ## Output
 
 Inside `dataset/`:
