@@ -119,7 +119,12 @@ test set of the most recent rulings, used only once at the end
 %   areas use very different vocabulary, so this should be reachable.
 %   CI from bootstrapping the test set: the result is not luck.
 %   Floor of 0.60 per class: the average must not hide a failing area.
-%   Re-check 0.80 once the label set is fixed (3 classes may be too easy).
+%   Re-checked on 11 Nov 2026, once the labels were fixed (civil, criminal,
+%   labour) and before any model was trained: kept at 0.80. Criminal should
+%   be easy, but civil and labour are both mostly appeals (APELACAO) on
+%   overlapping matters, and labour has only 9.7% of the rulings
+%   (results/labels.json). The floor of 0.60 per class is, therefore, the
+%   real test; a higher macro-F1 bar would be a guess without data.
 RQ1 & Area-of-law classification
     & macro-F1 $\geq 0.80$ on the test set, with the 95\% confidence interval
       above the majority-class baseline, and no class with F1 below 0.60\\
@@ -233,9 +238,9 @@ decided each ruling. The section is written in 104 different ways (e.g.
 \emph{4\textordfeminine{} SEC\c{C}\~AO (SOCIAL)},
 \emph{4.~\textordfeminine{} SEC\c{C}\~AO SOCIAL},
 \emph{4.\textordfeminine{} SE\c{C}\~AO SOCIAL}), which we normalise to a number
-and an optional addition. Following the court's own list of sections (TODO:
-cite trp.pt), section~1 is criminal and sections 2, 3 and 5 are civil, while
-section~4 is both the social (labour) section and a second criminal section.
+and an optional addition. Following the court's own list of
+sections~\cite{trpjudges}, section~1 is criminal and sections 2, 3 and 5 are
+civil, while section~4 is both the social (labour) section and a second criminal section.
 For the 335 rulings of section~4 without an addition, we use the procedural
 type: 315 are criminal appeals and become criminal, the other 20 mix civil,
 labour and criminal cases and are excluded. We also exclude three rulings whose
