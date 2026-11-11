@@ -316,6 +316,28 @@ TODO
 % development/test split, cross-validation, baseline, metrics,
 % hyperparameters, seeds and library versions.
 
+\paragraph{Development and test sets.}
+We set the test set aside before building any model and use it only for the
+final results. We split by time rather than at random, since the firm would
+train on past rulings and then classify new ones: the test set holds the
+rulings of 2026 (up to 28 October) and the development set those of
+2022--2025. A random stratified split was discarded, as it would mix the years
+and hide any drift over time. We chose the cut from the counts alone, before
+any model: 2026 has the same class shares as the earlier years and enough
+labour rulings for a per-class F1 score. Rulings of the same proceedings (the
+case number without the suffix of the sub-proceedings or the appeal, e.g.\
+\texttt{2688/17.4T8VNG-W.P1}) share facts and often whole passages, and 478
+proceedings have more than one ruling (1\,041 rulings). Each proceedings,
+therefore, stays on the side of its first ruling: the 120 rulings of 2026 in
+118 earlier proceedings stay in the development set, and the test set holds
+only new proceedings. This gives 8\,065 development and 1\,514 test rulings, of
+which 8\,043 and 1\,510 have a label, with almost equal class shares: 71.7\%
+civil, 18.6\% criminal and 9.6\% labour in development, and 71.4\%, 18.5\% and
+10.1\% (153 rulings) in test. The split file also gives the proceedings of each
+ruling, so that cross-validation folds can keep them together, and the script
+refuses to write a different split once the file exists.
+% All numbers in this paragraph: scripts/split.py -> results/split.json.
+
 
 \section{Results}
 \label{sec:results}
