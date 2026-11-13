@@ -1,0 +1,443 @@
+{
+  "generated_at": "2026-11-13T04:46:08+00:00",
+  "options": {
+    "cmd": "cv",
+    "inputs": [
+      "summary",
+      "head",
+      "full_text"
+    ],
+    "folds": 5,
+    "seed": 42,
+    "min_df": 2,
+    "max_features": 200000,
+    "embeddings": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+    "embed_full_text": false,
+    "top_terms": 20,
+    "max_chunks": 16
+  },
+  "dev_rulings": 8043,
+  "dev_classes": {
+    "civil": 5770,
+    "criminal": 1500,
+    "labour": 773
+  },
+  "preprocessing": {
+    "chosen": "tokens",
+    "mean_cv_macro_f1": {
+      "tokens": 0.9395,
+      "tokens+lower": 0.9384,
+      "tokens+lower+stop": 0.9375,
+      "tokens+lower+stop+legal": 0.9373,
+      "tokens+lower+stop+legal+stem": 0.9314,
+      "tokens+lower+stop+legal+lemma": 0.9383
+    }
+  },
+  "best": {
+    "input": "full_text",
+    "rep": "word1",
+    "prep": "tokens",
+    "model": "linear_svm",
+    "params": {
+      "C": 10.0
+    },
+    "cv_macro_f1": 0.9935,
+    "cv_macro_f1_std": 0.002,
+    "cv_accuracy": 0.9964,
+    "fold_f1": [
+      0.9956,
+      0.9911,
+      0.9956,
+      0.9913,
+      0.9937
+    ],
+    "fit_seconds_per_fold": 5.27
+  },
+  "top_terms": {
+    "civil": [
+      [
+        "apelante",
+        1.562
+      ],
+      [
+        "Civil",
+        0.989
+      ],
+      [
+        "apelação",
+        0.967
+      ],
+      [
+        "autora",
+        0.927
+      ],
+      [
+        "seguro",
+        0.717
+      ],
+      [
+        "Apelante",
+        0.709
+      ],
+      [
+        "Autora",
+        0.708
+      ],
+      [
+        "alegações",
+        0.686
+      ],
+      [
+        "lesado",
+        0.663
+      ],
+      [
+        "insolvente",
+        0.656
+      ],
+      [
+        "réu",
+        0.655
+      ],
+      [
+        "insolvência",
+        0.651
+      ],
+      [
+        "Requerente",
+        0.651
+      ],
+      [
+        "CPC",
+        0.646
+      ],
+      [
+        "dano",
+        0.646
+      ],
+      [
+        "petição",
+        0.644
+      ],
+      [
+        "reclamação",
+        0.643
+      ],
+      [
+        "danos",
+        0.627
+      ],
+      [
+        "Dispositivo",
+        0.625
+      ],
+      [
+        "proc",
+        0.618
+      ]
+    ],
+    "criminal": [
+      [
+        "arguido",
+        2.86
+      ],
+      [
+        "CPP",
+        2.606
+      ],
+      [
+        "Penal",
+        2.466
+      ],
+      [
+        "penal",
+        1.638
+      ],
+      [
+        "assistente",
+        1.566
+      ],
+      [
+        "crime",
+        1.375
+      ],
+      [
+        "arguidos",
+        1.32
+      ],
+      [
+        "Arguido",
+        1.062
+      ],
+      [
+        "412.º",
+        1.06
+      ],
+      [
+        "demandante",
+        1.056
+      ],
+      [
+        "crimes",
+        1.012
+      ],
+      [
+        "acusação",
+        1.004
+      ],
+      [
+        "fls.",
+        0.998
+      ],
+      [
+        "Público",
+        0.966
+      ],
+      [
+        "Ministério",
+        0.965
+      ],
+      [
+        "prisão",
+        0.944
+      ],
+      [
+        "arguida",
+        0.915
+      ],
+      [
+        "417.º",
+        0.899
+      ],
+      [
+        "CP",
+        0.842
+      ],
+      [
+        "punido",
+        0.833
+      ]
+    ],
+    "labour": [
+      [
+        "CPT",
+        3.89
+      ],
+      [
+        "Trabalho",
+        3.662
+      ],
+      [
+        "87.º",
+        2.147
+      ],
+      [
+        "trabalho",
+        1.91
+      ],
+      [
+        "trabalhador",
+        1.696
+      ],
+      [
+        "despedimento",
+        1.658
+      ],
+      [
+        "parecer",
+        1.424
+      ],
+      [
+        "empregadora",
+        1.412
+      ],
+      [
+        "empregador",
+        1.353
+      ],
+      [
+        "Ré",
+        1.205
+      ],
+      [
+        "retribuição",
+        1.062
+      ],
+      [
+        "CT",
+        1.055
+      ],
+      [
+        "ACT",
+        1.04
+      ],
+      [
+        "Adjunto",
+        1.037
+      ],
+      [
+        "Mª",
+        1.008
+      ],
+      [
+        "trabalhadores",
+        0.973
+      ],
+      [
+        "Fim",
+        0.969
+      ],
+      [
+        "laborais",
+        0.963
+      ],
+      [
+        "subsídio",
+        0.956
+      ],
+      [
+        "Procurador",
+        0.954
+      ]
+    ]
+  },
+  "selected_for_test": [
+    {
+      "input": "full_text",
+      "rep": "word1",
+      "prep": "tokens",
+      "model": "linear_svm",
+      "params": {
+        "C": 10.0
+      },
+      "cv_macro_f1": 0.9935,
+      "cv_macro_f1_std": 0.002,
+      "cv_accuracy": 0.9964,
+      "fold_f1": [
+        0.9956,
+        0.9911,
+        0.9956,
+        0.9913,
+        0.9937
+      ],
+      "fit_seconds_per_fold": 5.27
+    },
+    {
+      "input": "full_text",
+      "rep": "word1",
+      "prep": "tokens",
+      "model": "complement_nb",
+      "params": {
+        "alpha": 0.1
+      },
+      "cv_macro_f1": 0.9385,
+      "cv_macro_f1_std": 0.0064,
+      "cv_accuracy": 0.9643,
+      "fold_f1": [
+        0.9465,
+        0.9361,
+        0.9457,
+        0.9312,
+        0.9329
+      ],
+      "fit_seconds_per_fold": 0.06
+    },
+    {
+      "input": "full_text",
+      "rep": "word1",
+      "prep": "tokens",
+      "model": "logreg",
+      "params": {
+        "C": 100.0
+      },
+      "cv_macro_f1": 0.9886,
+      "cv_macro_f1_std": 0.0029,
+      "cv_accuracy": 0.9937,
+      "fold_f1": [
+        0.9933,
+        0.9865,
+        0.9889,
+        0.9847,
+        0.9894
+      ],
+      "fit_seconds_per_fold": 2.38
+    },
+    {
+      "input": "summary",
+      "rep": "word12",
+      "prep": "tokens",
+      "model": "logreg",
+      "params": {
+        "C": 100.0
+      },
+      "cv_macro_f1": 0.9417,
+      "cv_macro_f1_std": 0.0071,
+      "cv_accuracy": 0.9667,
+      "fold_f1": [
+        0.939,
+        0.9442,
+        0.9521,
+        0.9429,
+        0.9304
+      ],
+      "fit_seconds_per_fold": 1.3
+    },
+    {
+      "input": "head",
+      "rep": "word1",
+      "prep": "tokens",
+      "model": "linear_svm",
+      "params": {
+        "C": 10.0
+      },
+      "cv_macro_f1": 0.9847,
+      "cv_macro_f1_std": 0.0029,
+      "cv_accuracy": 0.9915,
+      "fold_f1": [
+        0.989,
+        0.9806,
+        0.9863,
+        0.9846,
+        0.9827
+      ],
+      "fit_seconds_per_fold": 0.51
+    },
+    {
+      "input": "head",
+      "rep": "emb",
+      "prep": "-",
+      "model": "logreg",
+      "params": {
+        "C": 10.0
+      },
+      "cv_macro_f1": 0.9448,
+      "cv_macro_f1_std": 0.0074,
+      "cv_accuracy": 0.9655,
+      "fold_f1": [
+        0.9493,
+        0.9499,
+        0.9525,
+        0.9395,
+        0.9329
+      ],
+      "fit_seconds_per_fold": 0.4
+    },
+    {
+      "input": "full_text",
+      "rep": "-",
+      "prep": "-",
+      "model": "majority",
+      "params": {},
+      "cv_macro_f1": 0.2785
+    }
+  ],
+  "runtime_minutes": 175.3,
+  "peak_memory_mb": null,
+  "hardware": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpus": 16,
+    "python": "3.13.7",
+    "scikit_learn": "1.9.1"
+  }
+}

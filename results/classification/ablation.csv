@@ -1,0 +1,12 @@
+component,variant,input,rep,prep,model,params,cv_macro_f1,cv_macro_f1_std,cv_accuracy,fit_seconds_per_fold,fold_f1,delta
+best,best configuration,full_text,word1,tokens,linear_svm,"{""C"": 10.0}",0.9935,0.002,0.9964,5.27,"[0.9956, 0.9911, 0.9956, 0.9913, 0.9937]",0.0
+pre-processing,with lower case,full_text,word1,tokens+lower,linear_svm,"{""C"": 10.0}",0.9928,0.0033,0.996,2.2,"[0.9956, 0.9891, 0.9968, 0.9888, 0.9937]",-0.0007
+pre-processing,with stopwords (NLTK),full_text,word1,tokens+stop,linear_svm,"{""C"": 10.0}",0.9935,0.0021,0.9964,2.22,"[0.9944, 0.9911, 0.9968, 0.9913, 0.9937]",0.0
+pre-processing,with legal stopwords,full_text,word1,tokens+legal,linear_svm,"{""C"": 10.0}",0.9927,0.0024,0.996,2.32,"[0.9944, 0.9898, 0.9956, 0.99, 0.9937]",-0.0008
+pre-processing,with stemming (RSLP),full_text,word1,tokens+stem,linear_svm,"{""C"": 10.0}",0.9922,0.004,0.9956,1.19,"[0.9969, 0.9873, 0.9937, 0.9876, 0.9956]",-0.0013
+pre-processing,with lemmas (spaCy),full_text,word1,tokens+lemma,linear_svm,"{""C"": 10.0}",0.9925,0.0034,0.9958,1.45,"[0.9944, 0.9872, 0.9949, 0.99, 0.9961]",-0.001
+classifier,Majority class,full_text,word1,tokens,majority,{},0.2785,0.0001,0.7175,0.0,"[0.2784, 0.2786, 0.2784, 0.2785, 0.2785]",-0.715
+classifier,Complement NB,full_text,word1,tokens,complement_nb,"{""alpha"": 0.1}",0.9385,0.0064,0.9643,0.06,"[0.9465, 0.9361, 0.9457, 0.9312, 0.9329]",-0.055
+classifier,Logistic regression,full_text,word1,tokens,logreg,"{""C"": 100.0}",0.9886,0.0029,0.9937,2.38,"[0.9933, 0.9865, 0.9889, 0.9847, 0.9894]",-0.0049
+input,Summary,summary,word1,tokens,linear_svm,"{""C"": 1.0}",0.9386,0.0024,0.9649,0.15,"[0.9396, 0.9378, 0.9426, 0.9369, 0.9359]",-0.0549
+input,"Full text, first 1,000 words",head,word1,tokens,linear_svm,"{""C"": 10.0}",0.9847,0.0029,0.9915,0.51,"[0.989, 0.9806, 0.9863, 0.9846, 0.9827]",-0.0088

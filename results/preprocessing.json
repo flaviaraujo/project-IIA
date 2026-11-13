@@ -1,0 +1,346 @@
+{
+  "generated_at": "2026-11-12T18:34:10+00:00",
+  "rulings": 8043,
+  "spacy_model": "pt_core_news_sm",
+  "fields": {
+    "summary": {
+      "texts": 8041,
+      "tokenise_seconds": 2.7,
+      "steps": [
+        {
+          "pipeline": "tokens",
+          "types": 30489,
+          "tokens": 1445253,
+          "seconds": 0.0,
+          "types_vs_tokens_step": 1.0
+        },
+        {
+          "pipeline": "tokens+lower",
+          "types": 28154,
+          "tokens": 1445253,
+          "seconds": 0.0,
+          "types_vs_tokens_step": 0.9234
+        },
+        {
+          "pipeline": "tokens+lower+stop",
+          "types": 27998,
+          "tokens": 900008,
+          "seconds": 0.0,
+          "types_vs_tokens_step": 0.9183
+        },
+        {
+          "pipeline": "tokens+lower+stop+legal",
+          "types": 27952,
+          "tokens": 835809,
+          "seconds": 0.0,
+          "types_vs_tokens_step": 0.9168
+        },
+        {
+          "pipeline": "tokens+lower+stop+legal+stem",
+          "types": 11080,
+          "tokens": 835809,
+          "seconds": 0.5,
+          "types_vs_tokens_step": 0.3634
+        },
+        {
+          "pipeline": "tokens+lower+stop+legal+lemma",
+          "types": 17167,
+          "tokens": 823771,
+          "seconds": 7.8,
+          "types_vs_tokens_step": 0.5631
+        }
+      ]
+    },
+    "full_text": {
+      "texts": 8040,
+      "tokenise_seconds": 130.4,
+      "steps": [
+        {
+          "pipeline": "tokens",
+          "types": 179575,
+          "tokens": 68057402,
+          "seconds": 0.2,
+          "types_vs_tokens_step": 1.0
+        },
+        {
+          "pipeline": "tokens+lower",
+          "types": 138970,
+          "tokens": 68057402,
+          "seconds": 0.2,
+          "types_vs_tokens_step": 0.7739
+        },
+        {
+          "pipeline": "tokens+lower+stop",
+          "types": 138783,
+          "tokens": 42781544,
+          "seconds": 0.3,
+          "types_vs_tokens_step": 0.7728
+        },
+        {
+          "pipeline": "tokens+lower+stop+legal",
+          "types": 138736,
+          "tokens": 39862724,
+          "seconds": 0.3,
+          "types_vs_tokens_step": 0.7726
+        },
+        {
+          "pipeline": "tokens+lower+stop+legal+stem",
+          "types": 61673,
+          "tokens": 39862724,
+          "seconds": 3.1,
+          "types_vs_tokens_step": 0.3434
+        },
+        {
+          "pipeline": "tokens+lower+stop+legal+lemma",
+          "types": 94307,
+          "tokens": 39330528,
+          "seconds": 30.7,
+          "types_vs_tokens_step": 0.5252
+        }
+      ]
+    }
+  },
+  "examples_ids": {
+    "civil": "034ab5a7b4a93799802587f2002ff2f9",
+    "criminal": "2109af146331b87d802587f300365416",
+    "labour": "1c192ea6e17b4fe1802587fe0040cb02"
+  },
+  "legal_stopwords_document_share_full_text": {
+    "n.º": {
+      "civil": 0.999,
+      "criminal": 0.999,
+      "labour": 1.0
+    },
+    "porto": {
+      "civil": 0.998,
+      "criminal": 0.998,
+      "labour": 1.0
+    },
+    "termos": {
+      "civil": 0.997,
+      "criminal": 0.998,
+      "labour": 0.999
+    },
+    "processo": {
+      "civil": 0.996,
+      "criminal": 0.998,
+      "labour": 1.0
+    },
+    "tribunal": {
+      "civil": 0.996,
+      "criminal": 0.998,
+      "labour": 1.0
+    },
+    "decisão": {
+      "civil": 0.997,
+      "criminal": 0.992,
+      "labour": 1.0
+    },
+    "recurso": {
+      "civil": 0.998,
+      "criminal": 0.991,
+      "labour": 0.996
+    },
+    "autos": {
+      "civil": 0.986,
+      "criminal": 0.994,
+      "labour": 0.999
+    },
+    "relação": {
+      "civil": 0.979,
+      "criminal": 0.996,
+      "labour": 0.996
+    },
+    "artigo": {
+      "civil": 0.977,
+      "criminal": 0.99,
+      "labour": 0.994
+    },
+    "presente": {
+      "civil": 0.98,
+      "criminal": 0.959,
+      "labour": 0.997
+    },
+    "código": {
+      "civil": 0.967,
+      "criminal": 0.981,
+      "labour": 0.992
+    },
+    "art.º": {
+      "civil": 0.958,
+      "criminal": 0.983,
+      "labour": 0.987
+    },
+    "lei": {
+      "civil": 0.923,
+      "criminal": 0.978,
+      "labour": 0.991
+    },
+    "sentença": {
+      "civil": 0.916,
+      "criminal": 0.799,
+      "labour": 0.95
+    },
+    "referido": {
+      "civil": 0.894,
+      "criminal": 0.879,
+      "labour": 0.946
+    },
+    "artigos": {
+      "civil": 0.863,
+      "criminal": 0.91,
+      "labour": 0.913
+    },
+    "acórdão": {
+      "civil": 0.816,
+      "criminal": 0.929,
+      "labour": 0.962
+    },
+    "referida": {
+      "civil": 0.809,
+      "criminal": 0.76,
+      "labour": 0.863
+    },
+    "juiz": {
+      "civil": 0.769,
+      "criminal": 0.902,
+      "labour": 0.841
+    },
+    "cfr.": {
+      "civil": 0.764,
+      "criminal": 0.831,
+      "labour": 0.909
+    },
+    "alínea": {
+      "civil": 0.724,
+      "criminal": 0.791,
+      "labour": 0.904
+    },
+    "al.": {
+      "civil": 0.698,
+      "criminal": 0.873,
+      "labour": 0.859
+    },
+    "supra": {
+      "civil": 0.712,
+      "criminal": 0.814,
+      "labour": 0.823
+    },
+    "presentes": {
+      "civil": 0.7,
+      "criminal": 0.811,
+      "labour": 0.697
+    },
+    "pág.": {
+      "civil": 0.668,
+      "criminal": 0.756,
+      "labour": 0.787
+    },
+    "juízes": {
+      "civil": 0.653,
+      "criminal": 0.85,
+      "labour": 0.639
+    },
+    "citado": {
+      "civil": 0.667,
+      "criminal": 0.707,
+      "labour": 0.794
+    },
+    "acordam": {
+      "civil": 0.602,
+      "criminal": 0.871,
+      "labour": 0.627
+    },
+    "arts.º": {
+      "civil": 0.62,
+      "criminal": 0.67,
+      "labour": 0.607
+    },
+    "diploma": {
+      "civil": 0.492,
+      "criminal": 0.637,
+      "labour": 0.578
+    },
+    "recursos": {
+      "civil": 0.49,
+      "criminal": 0.415,
+      "labour": 0.652
+    },
+    "alíneas": {
+      "civil": 0.442,
+      "criminal": 0.553,
+      "labour": 0.635
+    },
+    "decisões": {
+      "civil": 0.471,
+      "criminal": 0.537,
+      "labour": 0.423
+    },
+    "citada": {
+      "civil": 0.451,
+      "criminal": 0.406,
+      "labour": 0.603
+    },
+    "tribunais": {
+      "civil": 0.399,
+      "criminal": 0.563,
+      "labour": 0.44
+    },
+    "acórdãos": {
+      "civil": 0.366,
+      "criminal": 0.545,
+      "labour": 0.649
+    },
+    "fls.": {
+      "civil": 0.271,
+      "criminal": 0.702,
+      "labour": 0.532
+    },
+    "processos": {
+      "civil": 0.32,
+      "criminal": 0.425,
+      "labour": 0.463
+    },
+    "ss.": {
+      "civil": 0.203,
+      "criminal": 0.325,
+      "labour": 0.251
+    },
+    "als.": {
+      "civil": 0.168,
+      "criminal": 0.345,
+      "labour": 0.288
+    },
+    "juíza": {
+      "civil": 0.157,
+      "criminal": 0.19,
+      "labour": 0.32
+    },
+    "acorda": {
+      "civil": 0.177,
+      "criminal": 0.013,
+      "labour": 0.361
+    },
+    "desembargador": {
+      "civil": 0.078,
+      "criminal": 0.196,
+      "labour": 0.389
+    },
+    "desembargadores": {
+      "civil": 0.091,
+      "criminal": 0.187,
+      "labour": 0.261
+    },
+    "desembargadora": {
+      "civil": 0.043,
+      "criminal": 0.156,
+      "labour": 0.352
+    },
+    "sentenças": {
+      "civil": 0.06,
+      "criminal": 0.145,
+      "labour": 0.071
+    }
+  },
+  "runtime_seconds": 422.8
+}

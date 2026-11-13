@@ -1,0 +1,13 @@
+input,rep,prep,model,params,cv_macro_f1,cv_macro_f1_std,cv_accuracy,fit_seconds_per_fold,fold_f1
+summary,word1,tokens,logreg,"{""C"": 10.0}",0.9404,0.0036,0.9663,0.51,"[0.9422, 0.9398, 0.9451, 0.9406, 0.9342]"
+summary,word1,tokens+lower+stop+legal,logreg,"{""C"": 10.0}",0.9395,0.0042,0.9654,0.39,"[0.9447, 0.9424, 0.9387, 0.9323, 0.9396]"
+summary,word1,tokens+lower+stop,logreg,"{""C"": 10.0}",0.9394,0.0051,0.9653,0.45,"[0.9446, 0.9401, 0.9452, 0.9343, 0.933]"
+summary,word1,tokens+lower,logreg,"{""C"": 10.0}",0.9393,0.0033,0.9654,0.49,"[0.9442, 0.9408, 0.94, 0.9368, 0.9347]"
+summary,word1,tokens+lower+stop+legal+lemma,linear_svm,"{""C"": 1.0}",0.9391,0.0031,0.9648,0.1,"[0.937, 0.9369, 0.9424, 0.9358, 0.9432]"
+summary,word1,tokens,linear_svm,"{""C"": 1.0}",0.9386,0.0024,0.9649,0.13,"[0.9396, 0.9378, 0.9426, 0.9369, 0.9359]"
+summary,word1,tokens+lower+stop+legal+lemma,logreg,"{""C"": 10.0}",0.9375,0.0038,0.9634,0.37,"[0.9373, 0.9322, 0.944, 0.936, 0.9377]"
+summary,word1,tokens+lower,linear_svm,"{""C"": 1.0}",0.9374,0.0052,0.9643,0.14,"[0.9401, 0.9374, 0.9455, 0.9309, 0.9329]"
+summary,word1,tokens+lower+stop,linear_svm,"{""C"": 1.0}",0.9356,0.0041,0.9636,0.11,"[0.9353, 0.9374, 0.9414, 0.9289, 0.9351]"
+summary,word1,tokens+lower+stop+legal,linear_svm,"{""C"": 1.0}",0.9351,0.0064,0.9634,0.11,"[0.9361, 0.9366, 0.9388, 0.9228, 0.9409]"
+summary,word1,tokens+lower+stop+legal+stem,linear_svm,"{""C"": 1.0}",0.9321,0.0062,0.9606,0.08,"[0.9314, 0.9289, 0.9429, 0.9239, 0.9333]"
+summary,word1,tokens+lower+stop+legal+stem,logreg,"{""C"": 10.0}",0.9307,0.006,0.96,0.41,"[0.929, 0.9267, 0.9412, 0.9238, 0.9328]"
