@@ -335,14 +335,36 @@ drew 100 rulings from the test set, because the extractor is developed on the
 development set: 71 civil, 19 criminal and 10 labour, in proportion to the
 test set. They hold 75\,555 words to read, with a median of 171 words per
 summary and about 530 per passage. The first 20 are annotated by two people
-working independently, for the agreement, and the other 80 by one. Before the
-main round, both annotators try the guidelines on five rulings of the
-development set, and the guidelines are refined. Whoever develops the
+working independently, for the agreement, and the other 80 by one. Both
+annotators also annotated five rulings of the development set as a pilot, to
+test the guidelines. Whoever develops the
 extractor does not annotate before the extractor is frozen.
+% TODO: one annotator is planned to develop the extractor (guidelines,
+% Section 7, rule 4); update this sentence once the group has decided.
 % All numbers in this paragraph: scripts/annotation_sample.py -> results/annotation_sample.json.
-TODO
-% annotators, number of provisions annotated, inter-annotator agreement
-% (kappa) and adjudication.
+
+Two of us annotated the pilot and the 20 double rulings. Both rounds were
+done in one pass, so the rules added to the guidelines after them did not
+influence the agreement we report. On the 40 parts of the 20 rulings, the
+two annotators agree in every case on whether a part cites at least one
+scored provision (26 yes, 14 no): Cohen's kappa~\cite{cohen1960kappa} is
+1.00, against a chance agreement of 0.545. This question is easy, and kappa
+is not defined on the citations themselves, because nobody writes down the
+articles a text does not cite. We, therefore, also report the positive
+specific agreement $2a/(2a+b+c)$, with $a$ the provisions written by both
+annotators and $b$, $c$ those written by one only, which is the F1 of one
+annotator against the other~\cite{hripcsak2005agreement}: 0.975 on articles
+(95\% bootstrap interval over rulings, 0.944--1.000) and 0.963 with number
+and letter (0.933--0.991). These intervals rest on 20 rulings only, and the
+interval of kappa, 1.00--1.00, only shows that no resample can hold a
+disagreement that never occurred, not that kappa is certain. The 10 rows
+written by one annotator only fall in four rulings. We discussed each and
+recorded the decision in \texttt{annotation/adjudication.csv} instead of
+correcting the files: 7 kept and 3 dropped (a slip in the article number, an
+act corrected by the annotator instead of written as cited, and a number
+read as an article).
+% Agreement: scripts/agreement.py -> results/agreement.json (pilot:
+% results/agreement_pilot.json); kept/dropped: annotation/adjudication.csv.
 
 \section{Methodology}
 \label{sec:method}
