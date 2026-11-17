@@ -24,7 +24,8 @@ cited just before or after the passage is not annotated.
 Each part is annotated on its own. We compare the **set of distinct
 provisions per part**: a provision cited five times in the passage is one
 row; a provision cited in the summary and in the passage is two rows, one
-per part.
+per part. Every distinct canonical form is a row: "art. 57.º" and "art.
+57.º, n.º 1" in the same part give `LAD:57` and `LAD:57/1`.
 
 ## 2. Canonical form
 
@@ -45,12 +46,15 @@ per part.
 - Write the number (*n.º*) and the letter (*alínea*) when the text gives
   them. The main score compares articles only (`CPP:410`); the finer level is
   scored separately.
+- A letter cited without a number ("art. 8.º, als. a) e b)") has no place in
+  the canonical form: write the article only (`DL446/1985:8`), with a `note`.
 - Ordinal signs, dots and spaces go: `483.º`, `483º`, `483°` are all `483`.
   Letters of an article number keep their case: `829.º-A` is `829-A`.
 - Acts without a code name: type + number + **four-digit** year, as in
   `L34/1987`, `DL135/1999`, `L41/2013`. Types: `L` (Lei), `LO` (Lei
   Orgânica), `DL` (Decreto-Lei), `DLR` (Decreto Legislativo Regional),
-  `DR` (Decreto Regulamentar), `P` (Portaria).
+  `DR` (Decreto Regulamentar), `P` (Portaria). The number of an act keeps
+  its letter: "Portaria n.º 350-A/2025" is `P350-A/2025`.
 
 ### Codes
 
@@ -117,7 +121,9 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
 2. **"todos do", "ambos do"**: "arts. 73.º, n.º 1, 74.º, n.º 1, e 78.º, n.º 5,
    todos do CSC" → `CSC:73/1`, `CSC:74/1`, `CSC:78/5`.
 3. **Ranges**: "artigos 34.º a 37.º do CPC" → `CPC:34`, `CPC:35`, `CPC:36`,
-   `CPC:37`. Write out every article of the range.
+   `CPC:37`. Write out every article of the range. Ranges of numbers and
+   letters likewise: "art. 71.º, n.º 2, als. a) a f), do CP" → `CP:71/2/a`,
+   `CP:71/2/b`, …, `CP:71/2/f`.
 4. **"ex vi"**: "art. 608.º, n.º 2, ex vi art. 663.º, n.º 2, ambos do CPC" →
    `CPC:608/2`, `CPC:663/2`.
 5. **"do mesmo diploma", "do mesmo Código", "do citado diploma"**: the act
@@ -126,7 +132,9 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
    in the same paragraph (e.g. the paragraph discusses "o CPC"); otherwise
    `?:<article>`.
 7. **Typos**: "artigos 34.ç a 37.º", "artigo 26., n.º 6" → the intended
-   article, with a `note`.
+   article, with a `note`. A typo is a misspelt form only: an act that
+   seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" →
+   `CPC:344/2`), with a `note`.
 8. **Annexes**: "artigo 3.º do anexo ao DL 268/99" → `DL268/1999:3`, note
    `annex`.
 9. **Cut at the passage boundary**: the passage holds whole paragraphs, so a
@@ -173,4 +181,8 @@ id,part,citation,note
 
 | Date | Change | Reason |
 |---|---|---|
-| | | |
+| 2026-11-17 | Section 5, rule 3: ranges of numbers and letters are written out like ranges of articles ("art. 71.º, n.º 2, als. a) a f), do CP" → `CP:71/2/a` … `CP:71/2/f`). | Pilot p5: one annotator wrote the range out, the other only `CP:71/2`; all 7 disagreements of the pilot. |
+| 2026-11-17 | Section 2: a letter cited without a number ("art. 8.º, als. a) e b)") → the article only (`DL446/1985:8`), with a `note`. | Pilot p1: both annotators did so, but no rule said it; the canonical form has no place for a letter without a number. |
+| 2026-11-17 | Section 2: the number of an act keeps its letter ("Portaria n.º 350-A/2025" → `P350-A/2025:17`). | Double set: both annotators wrote it so; `scripts/agreement.py` rejected the form and now accepts it. |
+| 2026-11-17 | Section 1: every distinct canonical form cited in a part is a row ("art. 57.º" and "art. 57.º, n.º 1" → `LAD:57`, `LAD:57/1`). | Double set 006, 012: one annotator also wrote the bare article, the other did not (3 of 7 scored disagreements, fine level only). |
+| 2026-11-17 | Section 5, rule 7: a typo is a misspelt form only; an act that seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" → `CPC:344/2`), with a `note`. | Double set 009: one annotator corrected the act to `CC`; correcting needs legal judgement that the extractor cannot have. |

@@ -59,8 +59,9 @@ PARTS = ("summary", "passage")
 GOLD_HEADER = ["id", "part", "citation", "note"]
 # Canonical form of a scored provision (guidelines, Section 2):
 # <ACT>:<article>[-<suffix>][/<number>[/<letter>]], e.g. CC:829-A,
-# CPP:410/2/c, L34/1987:11, DL135/1999:34.
-ACT = r"(?:(?:L|LO|DL|DLR|DR|P)\d+/\d{4}|[A-Z][A-Z0-9]*)"
+# CPP:410/2/c, L34/1987:11, DL135/1999:34, P350-A/2025:17 (the number of an
+# act may carry a letter).
+ACT = r"(?:(?:L|LO|DL|DLR|DR|P)\d+(?:-[A-Z])?/\d{4}|[A-Z][A-Z0-9]*)"
 CITATION_RE = re.compile(rf"{ACT}:\d+(?:-[A-Za-z]+)?(?:/\d+(?:-[A-Za-z]+)?(?:/[a-z]{{1,3}})?)?")
 # Not scored (guidelines, Section 4): EU law, e.g. EU:CEDH:6, and an article
 # whose act cannot be told, e.g. ?:615.

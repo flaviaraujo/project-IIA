@@ -1,0 +1,11 @@
+id,part,citation,annotator,decision,reason
+bba3c17743feabbc80258dd400335439,summary,LAD:57,matilda,keep,cited without number in point II of the summary; distinct form (Section 1)
+24cbb5165d88bfb280258df6003661ec,summary,CC:344/2,matilda,drop,"the text cites the CPC; act written as cited (Section 5, rule 7)"
+24cbb5165d88bfb280258df6003661ec,summary,CPC:344/2,flavia,keep,"act written as cited (Section 5, rule 7)"
+272763a1036d645180258d8f00389688,summary,EAJ:23,matilda,keep,cited without number; distinct form (Section 1)
+272763a1036d645180258d8f00389688,passage,EAJ:23,matilda,keep,cited without number as article 23 of Lei 22/2013; distinct form (Section 1)
+2edaa97fedbea05080258dd4003a59c1,passage,?:2,flavia,drop,"n.º 2 of an unnamed article, not article 2"
+2ca3449f65b6af0780258df60048f7cf,passage,?:351/3,flavia,keep,"in the quoted wording of art. 394 CT; act not named in the paragraph (Section 5, rule 6)"
+2ca3449f65b6af0780258df60048f7cf,passage,?:394/4,flavia,keep,"act not named in the paragraph (Section 5, rule 6)"
+2ca3449f65b6af0780258df60048f7cf,passage,CT:393/4,flavia,drop,"slip: the text cites n.º 4 of article 394, article 393 does not occur"
+2ca3449f65b6af0780258df60048f7cf,passage,CT:394/4,matilda,keep,the text cites n.º 4 of article 394 of the CT

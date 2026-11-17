@@ -1,0 +1,157 @@
+{
+  "generated_at": "2026-11-17T11:47:45+00:00",
+  "annotators": {
+    "a": "matilda",
+    "b": "flavia"
+  },
+  "set": "double",
+  "rulings": 20,
+  "parts": 40,
+  "rule": {
+    "kappa": "Cohen's kappa per part (summary, passage): cites at least one scored provision",
+    "specific_agreement": "2 * both / (2 * both + only_a + only_b) over the sets of distinct scored provisions per part, summed over all parts",
+    "levels": "article (CPA:200) and fine (CPA:200/2, with number and letter)",
+    "not_scored": "EU:..., ?:..., NONE (counted per annotator)",
+    "interval": "95% bootstrap over rulings (both parts together), 1000 resamples, seed 42"
+  },
+  "kappa": {
+    "table": {
+      "both_yes": 26,
+      "only_a": 0,
+      "only_b": 0,
+      "both_no": 14
+    },
+    "po": 1.0,
+    "pe": 0.545,
+    "kappa": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "undefined_resamples": 0
+  },
+  "specific_agreement": {
+    "article": {
+      "all": {
+        "both": 78,
+        "only_a": 2,
+        "only_b": 2,
+        "agreement": 0.975,
+        "ci95": [
+          0.9437,
+          1.0
+        ]
+      },
+      "summary": {
+        "both": 22,
+        "only_a": 1,
+        "only_b": 1,
+        "agreement": 0.9565
+      },
+      "passage": {
+        "both": 56,
+        "only_a": 1,
+        "only_b": 1,
+        "agreement": 0.9825
+      }
+    },
+    "fine": {
+      "all": {
+        "both": 92,
+        "only_a": 5,
+        "only_b": 2,
+        "agreement": 0.9634,
+        "ci95": [
+          0.9333,
+          0.9908
+        ]
+      },
+      "summary": {
+        "both": 24,
+        "only_a": 3,
+        "only_b": 1,
+        "agreement": 0.9231
+      },
+      "passage": {
+        "both": 68,
+        "only_a": 2,
+        "only_b": 1,
+        "agreement": 0.9784
+      }
+    }
+  },
+  "not_scored": {
+    "matilda": {
+      "eu": 0,
+      "unknown": 8,
+      "none": 12
+    },
+    "flavia": {
+      "eu": 0,
+      "unknown": 11,
+      "none": 12
+    }
+  },
+  "disagreements": [
+    {
+      "id": "bba3c17743feabbc80258dd400335439",
+      "part": "summary",
+      "citation": "LAD:57",
+      "annotator": "matilda"
+    },
+    {
+      "id": "24cbb5165d88bfb280258df6003661ec",
+      "part": "summary",
+      "citation": "CC:344/2",
+      "annotator": "matilda"
+    },
+    {
+      "id": "24cbb5165d88bfb280258df6003661ec",
+      "part": "summary",
+      "citation": "CPC:344/2",
+      "annotator": "flavia"
+    },
+    {
+      "id": "272763a1036d645180258d8f00389688",
+      "part": "summary",
+      "citation": "EAJ:23",
+      "annotator": "matilda"
+    },
+    {
+      "id": "272763a1036d645180258d8f00389688",
+      "part": "passage",
+      "citation": "EAJ:23",
+      "annotator": "matilda"
+    },
+    {
+      "id": "2edaa97fedbea05080258dd4003a59c1",
+      "part": "passage",
+      "citation": "?:2",
+      "annotator": "flavia"
+    },
+    {
+      "id": "2ca3449f65b6af0780258df60048f7cf",
+      "part": "passage",
+      "citation": "?:351/3",
+      "annotator": "flavia"
+    },
+    {
+      "id": "2ca3449f65b6af0780258df60048f7cf",
+      "part": "passage",
+      "citation": "?:394/4",
+      "annotator": "flavia"
+    },
+    {
+      "id": "2ca3449f65b6af0780258df60048f7cf",
+      "part": "passage",
+      "citation": "CT:393/4",
+      "annotator": "flavia"
+    },
+    {
+      "id": "2ca3449f65b6af0780258df60048f7cf",
+      "part": "passage",
+      "citation": "CT:394/4",
+      "annotator": "matilda"
+    }
+  ]
+}
