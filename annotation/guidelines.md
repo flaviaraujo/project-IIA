@@ -76,6 +76,13 @@ per part. Every distinct canonical form is a row: "art. 57.º" and "art.
 | `NRAU` | Novo Regime do Arrendamento Urbano | NRAU |
 | `RGPTC` | Regime Geral do Processo Tutelar Cível | RGPTC |
 | `RGCO` | Regime Geral das Contraordenações (DL 433/82) | RGCO, RGCOC |
+| `CCP` | Código dos Contratos Públicos | Código dos Contratos Públicos |
+| `LAD` | Lei Antidopagem no Desporto (Lei 81/2021) | LAD, Lei n.º 81/2021 |
+| `LCS` | Lei do Contrato de Seguro | LCS |
+| `EAJ` | Estatuto do Administrador Judicial (Lei 22/2013) | EAJ, Estatuto do Administrador Judicial, Lei n.º 22/2013 |
+| `RDSP` | Regulamento de Dispensa de Segredo Profissional (Ordem dos Advogados, Regulamento 94/2006) | Regulamento de Dispensa de Segredo Profissional |
+| `CEPMPL` | Código da Execução das Penas e Medidas Privativas da Liberdade | CEPMPL, Código de Execução das Penas e Medidas Privativas da Liberdade |
+| `LOSJ` | Lei da Organização do Sistema Judiciário (Lei 62/2013) | LOSJ |
 
 An act not in the table: if the text abbreviates it, write the abbreviation
 in capitals without dots (`C.R.Predial` → `CRPREDIAL`); if it gives only the
@@ -186,3 +193,4 @@ id,part,citation,note
 | 2026-11-17 | Section 2: the number of an act keeps its letter ("Portaria n.º 350-A/2025" → `P350-A/2025:17`). | Double set: both annotators wrote it so; `scripts/agreement.py` rejected the form and now accepts it. |
 | 2026-11-17 | Section 1: every distinct canonical form cited in a part is a row ("art. 57.º" and "art. 57.º, n.º 1" → `LAD:57`, `LAD:57/1`). | Double set 006, 012: one annotator also wrote the bare article, the other did not (3 of 7 scored disagreements, fine level only). |
 | 2026-11-17 | Section 5, rule 7: a typo is a misspelt form only; an act that seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" → `CPC:344/2`), with a `note`. | Double set 009: one annotator corrected the act to `CC`; correcting needs legal judgement that the extractor cannot have. |
+| 2026-11-18 | Section 2, codes table: added `CCP`, `LAD`, `LCS`, `EAJ`, `RDSP`, `CEPMPL` and `LOSJ`. | Pilot and double set: acts not in the table, coded by both annotators with the rule for new acts (abbreviation or initials).|
