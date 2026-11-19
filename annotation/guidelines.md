@@ -78,7 +78,7 @@ per part. Every distinct canonical form is a row: "art. 57.º" and "art.
 | `RGCO` | Regime Geral das Contraordenações (DL 433/82) | RGCO, RGCOC |
 | `CCP` | Código dos Contratos Públicos | Código dos Contratos Públicos |
 | `LAD` | Lei Antidopagem no Desporto (Lei 81/2021) | LAD, Lei n.º 81/2021 |
-| `LCS` | Lei do Contrato de Seguro | LCS |
+| `LCS` | Lei do Contrato de Seguro | LCS, Lei do Contrato de Seguro, Regime Jurídico do Contrato de Seguro, RJCS |
 | `EAJ` | Estatuto do Administrador Judicial (Lei 22/2013) | EAJ, Estatuto do Administrador Judicial, Lei n.º 22/2013 |
 | `RDSP` | Regulamento de Dispensa de Segredo Profissional (Ordem dos Advogados, Regulamento 94/2006) | Regulamento de Dispensa de Segredo Profissional |
 | `CEPMPL` | Código da Execução das Penas e Medidas Privativas da Liberdade | CEPMPL, Código de Execução das Penas e Medidas Privativas da Liberdade |
@@ -135,9 +135,14 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
    `CPC:608/2`, `CPC:663/2`.
 5. **"do mesmo diploma", "do mesmo Código", "do citado diploma"**: the act
    named last before it, in the same part. Not found in the part → `?:<article>`.
-6. **No act named**: "nos termos do art. 615.º" → the act only if it is named
-   in the same paragraph (e.g. the paragraph discusses "o CPC"); otherwise
-   `?:<article>`.
+6. **No act named**: "nos termos do art. 615.º" → the act named last before
+   it, in the same part (as in rule 5), even paragraphs earlier ("O artigo
+   131.º do Código Penal …" and later "O artigo 132.º, n.º 1 refere …" →
+   `CP:131`, `CP:132/1`). If the text makes clear that the article belongs to
+   another act, that act, with a `note`. No act named before it in the
+   part → `?:<article>`. Generic words ("a lei penal", "o legislador") and
+   book titles ("Comentário Conimbricense do Código Penal") do not name an
+   act.
 7. **Typos**: "artigos 34.ç a 37.º", "artigo 26., n.º 6" → the intended
    article, with a `note`. A typo is a misspelt form only: an act that
    seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" →
@@ -194,3 +199,4 @@ id,part,citation,note
 | 2026-11-17 | Section 1: every distinct canonical form cited in a part is a row ("art. 57.º" and "art. 57.º, n.º 1" → `LAD:57`, `LAD:57/1`). | Double set 006, 012: one annotator also wrote the bare article, the other did not (3 of 7 scored disagreements, fine level only). |
 | 2026-11-17 | Section 5, rule 7: a typo is a misspelt form only; an act that seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" → `CPC:344/2`), with a `note`. | Double set 009: one annotator corrected the act to `CC`; correcting needs legal judgement that the extractor cannot have. |
 | 2026-11-18 | Section 2, codes table: added `CCP`, `LAD`, `LCS`, `EAJ`, `RDSP`, `CEPMPL` and `LOSJ`. | Pilot and double set: acts not in the table, coded by both annotators with the rule for new acts (abbreviation or initials).|
+| 2026-11-18 | Section 5, rule 6: an article with no act takes the act named last before it in the same part (was: only an act named in the same paragraph); the text overrides it when it makes clear the article is from another act. | Single set (criminal rulings): the code is named once and its articles are then cited bare for pages; the old rule made them `?:`, unscored, and an extractor that resolved them would count as wrong. Rows of the pilot and double set written under the old rule are re-adjudicated. |
