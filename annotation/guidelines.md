@@ -81,13 +81,16 @@ per part. Every distinct canonical form is a row: "art. 57.º" and "art.
 | `LCS` | Lei do Contrato de Seguro | LCS, Lei do Contrato de Seguro, Regime Jurídico do Contrato de Seguro, RJCS |
 | `EAJ` | Estatuto do Administrador Judicial (Lei 22/2013) | EAJ, Estatuto do Administrador Judicial, Lei n.º 22/2013 |
 | `RDSP` | Regulamento de Dispensa de Segredo Profissional (Ordem dos Advogados, Regulamento 94/2006) | Regulamento de Dispensa de Segredo Profissional |
-| `CEPMPL` | Código da Execução das Penas e Medidas Privativas da Liberdade | CEPMPL, Código de Execução das Penas e Medidas Privativas da Liberdade |
+| `CEPMPL` | Código da Execução das Penas e Medidas Privativas da Liberdade | CEPMPL, CEP, Código de Execução das Penas e Medidas Privativas da Liberdade |
 | `LOSJ` | Lei da Organização do Sistema Judiciário (Lei 62/2013) | LOSJ |
-| `LDC` | Lei de Defesa do Consumidor (Lei 24/96) | Lei da Defesa do Consumidor |
+| `LDC` | Lei de Defesa do Consumidor (Lei 24/96) | Lei da Defesa do Consumidor, Lei n.º 24/96 |
 | `LAV` | Lei da Arbitragem Voluntária (Lei 63/2011) | LAV |
 | `CPPT` | Código de Procedimento e de Processo Tributário | CPPT |
 | `CRPREDIAL` | Código do Registo Predial (not `CRP`, the Constitution) | C.R.Predial, CRPredial, Código do Registo Predial |
 | `LAT` | Lei dos Acidentes de Trabalho (Lei 98/2009) | LAT, Lei dos Acidentes de Trabalho, Lei n.º 98/2009 |
+| `EMJ` | Estatuto dos Magistrados Judiciais | EMJ, Estatuto dos Magistrados Judiciais |
+| `LPCJP` | Lei de Protecção de Crianças e Jovens em Perigo (Lei 147/99) | LPCJP |
+| `NRFGS` | Novo Regime do Fundo de Garantia Salarial (DL 59/2015) | Novo Regime do Fundo de Garantia Salarial, with or without "(Decreto-Lei n.º 59/2015)" after it |
 
 An act not in the table: if the text abbreviates it, write the abbreviation
 in capitals without dots (`C.R.Predial` → `CRPREDIAL`); if it gives only the
@@ -116,7 +119,9 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
 
 1. **Articles of the parties' pleadings**: "artigo 1.º da petição inicial",
    "artigos 43.º a 48.º da PI", "art.º 5.º da contestação". These are
-   numbered paragraphs of a pleading, not law.
+   numbered paragraphs of a pleading, not law. Likewise the *artigos
+   matriciais* of a property ("inscrito na matriz sob o artigo ...88") and
+   other numbers of the case file (*fls.*, *documento n.º*, *apenso*).
 2. **Numbered facts and paragraphs of the ruling itself**: "3.º – A 1.ª ré
    não realizou …".
 3. **Case law and legal writing**: "Ac. do STJ de 10.03.2022", "Antunes
@@ -124,8 +129,24 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
 4. **EU law and international conventions** (TFUE, CEDH, Diretiva,
    Regulamento (UE), Convenção …): not scored. Write them with the prefix
    `EU:` and the act as written (`EU:CEDH:6`), so that we can count them.
+   A paragraph sign is a number ("artigo 6.º, §1º, da CEDH" →
+   `EU:CEDH:6/1`); an act cited only by number is written with it
+   ("artigo 7.º do Regulamento (UE) n.º 1215/2012" → `EU:Reg1215/2012:7`
+   — the act, then the article). The act named without an article ("o
+   Regulamento (UE) n.º 1215/2012 é diretamente aplicável") gives no row.
 5. **An article whose act cannot be told** (Section 5, rules 4 and 5):
    write `?:<article>` (`?:615`). Not scored.
+6. **A number without an article**: "o n.º 4 prevê …", "(no seu n.º 1)",
+   "ex vi n.º 4". No article is cited, so there is no row, even if the
+   article is clear from the sentence before. "O n.º 2 do mesmo artigo 5.º"
+   does cite the article and is annotated (`NRFGS:5/2`).
+7. **Texts that are not legislation**: a clause of a collective agreement
+   ("cláusula 15.ª do contrato coletivo …"), the regulation of an
+   arbitration centre, a contract or its general conditions. They are not
+   articles of a legislative act. A part with nothing else gets `NONE`,
+   with a `note`.
+8. **An act only named**: "o Regulamento (UE) n.º 1215/2012", "o
+   Decreto-Lei n.º 257/95" with no article cited give no row.
 
 ## 5. Hard cases
 
@@ -135,11 +156,18 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
 3. **Ranges**: "artigos 34.º a 37.º do CPC" → `CPC:34`, `CPC:35`, `CPC:36`,
    `CPC:37`. Write out every article of the range. Ranges of numbers and
    letters likewise: "art. 71.º, n.º 2, als. a) a f), do CP" → `CP:71/2/a`,
-   `CP:71/2/b`, …, `CP:71/2/f`.
+   `CP:71/2/b`, …, `CP:71/2/f`, and numbers: "art. 34.º, n.ºs 1 a 3, da Lei
+   n.º 34/2004" → `L34/2004:34/1`, `L34/2004:34/2`, `L34/2004:34/3`.
 4. **"ex vi"**: "art. 608.º, n.º 2, ex vi art. 663.º, n.º 2, ambos do CPC" →
    `CPC:608/2`, `CPC:663/2`.
 5. **"do mesmo diploma", "do mesmo Código", "do citado diploma"**: the act
    named last before it, in the same part. Not found in the part → `?:<article>`.
+   Exception: an act that is named only inside a quotation of another act
+   (a quoted article that says "artigo 24.º do Código da Insolvência …")
+   does not count as the act named last, when the sentences around the
+   quotation are all about another act ("Lê-se ainda, no art.º 5.º, n.º 1,
+   do mesmo diploma" after quotations of the NRFGS → `NRFGS:5/1`). Write a
+   `note`.
 6. **No act named**: "nos termos do art. 615.º" → the act named last before
    it, in the same part (as in rule 5), even paragraphs earlier ("O artigo
    131.º do Código Penal …" and later "O artigo 132.º, n.º 1 refere …" →
@@ -166,6 +194,23 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
     `note` ("arts. 120.º e segs. do CIRE" → `CIRE:120`). The text does not
     say where the articles end, so they are not written out as a range
     (rule 3).
+11. **Numbers and letters in a list**: a letter belongs to the number just
+    before it; a number without a letter after it is a row on its own.
+    "arts. 131.º e 132.º, n.ºs 1 e 2, als. c) e d), do CP" → `CP:131`,
+    `CP:132/1`, `CP:132/2/c`, `CP:132/2/d`. Numbers belong to the article
+    just before them, not to the whole list. Write a `note` when the text
+    could be read otherwise.
+12. **One act, one code**: an act cited sometimes by its name and sometimes
+    by its number in the same ruling has one code (the one of the table:
+    "Lei n.º 98/2009" and "LAT" → `LAT`; "Lei n.º 24/96" and "Lei da Defesa
+    do Consumidor" → `LDC`). A decree-law that only *approves* a code is a
+    different act (Section 2): "artigo 128.º do Decreto-Lei n.º 72/2008" is
+    `DL72/2008:128`, even if "artigo 128.º da LCS" is `LCS:128` in the same
+    ruling.
+13. **An act that is not in the table and cannot be**: a code revoked
+    before the current one with other numbers, other than the old CPC (e.g.
+    the *Código Civil de Seabra*, 1867), is written `?:<article>` with a
+    `note` that names it.
 
 When a case is not covered, choose, write a `note`, and raise it at the next
 discussion; the rule is then added here (Section 7).
@@ -220,3 +265,12 @@ id,part,citation,note
 | 2026-11-19 | Section 2, codes table: added `LAV` and `CPPT`. | Single set: "artigo 30.º, n.º 2 da LAV" and an article of the CPPT, both cited by their abbreviation. |
 | 2026-11-19 | Section 2, codes table: added `CRPREDIAL`. | Single set: cited as "CRPredial"; the code was only an example in the rule for new acts, and `CRP` is the Constitution. |
 | 2026-11-19 | Section 2, codes table: added `LAT`. | Single set: act not in the table, coded by its abbreviation (rule for new acts). |
+| 2026-11-19 | Section 2, codes table: `LDC` also for "Lei n.º 24/96" (as `LAT` for Lei n.º 98/2009). | Single set: the same ruling cites the act by name and by number; one act, one code. |
+| 2026-11-19 | Section 2, codes table: added `EMJ`. | Single set: "artigos 4.º e 7.º, do EMJ", cited by its abbreviation only; coded as cited (rule for new acts). |
+| 2026-11-19 | Section 2, codes table: added `LPCJP` and `NRFGS`; `CEP` as a variant of `CEPMPL`. | Single set: "art. 70º, LPCJP"; "Novo Regime do Fundo de Garantia Salarial", cited by name with the DL number; "artigo 138º do CEP" and "do CEPMPL" in the same ruling. |
+| 2026-11-19 | Section 4, rule 1: *artigos matriciais* and other numbers of the case file are not law. | Single set: "inscrito na matriz sob o artigo ...88"; one annotator asked. |
+| 2026-11-19 | Section 4, rule 4: paragraph sign (§) is a number; an act cited by number only is written with it; an act named without an article gives no row. | Single set: "artigo 6.º, §1º, da CEDH"; "o Regulamento (UE) n.º 1215/2012 é diretamente aplicável". |
+| 2026-11-19 | Section 4, rules 6 to 8 (new): a number without an article; texts that are not legislation (collective agreements); an act only named. | Single set: "o n.º 4 …"; "cláusula 15.ª do contrato coletivo …"; "o DL n.º 257/95" without article. |
+| 2026-11-19 | Section 5, rule 3: ranges of numbers are written out like ranges of articles and letters. | Single set: "art. 34.º, n.ºs 1 a 3, da Lei n.º 34/2004"; rows had 34/2 and 34/3 only. |
+| 2026-11-19 | Section 5, rule 5: an act named only inside a quotation of another act is not "the act named last". | Single set: "do mesmo diploma" after quotations of the NRFGS, with the CIRE named inside one of them. |
+| 2026-11-19 | Section 5, rules 11 to 13 (new): numbers and letters in a list; one act, one code; revoked codes other than the old CPC. | Single set: "arts. 131.º e 132.º, n.ºs 1 e 2, als. c) e d), do CP"; `L98/2009` and `LAT` for one act; "art. 2279º do Código Civil de Seabra". |
