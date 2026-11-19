@@ -83,6 +83,10 @@ per part. Every distinct canonical form is a row: "art. 57.º" and "art.
 | `RDSP` | Regulamento de Dispensa de Segredo Profissional (Ordem dos Advogados, Regulamento 94/2006) | Regulamento de Dispensa de Segredo Profissional |
 | `CEPMPL` | Código da Execução das Penas e Medidas Privativas da Liberdade | CEPMPL, Código de Execução das Penas e Medidas Privativas da Liberdade |
 | `LOSJ` | Lei da Organização do Sistema Judiciário (Lei 62/2013) | LOSJ |
+| `LDC` | Lei de Defesa do Consumidor (Lei 24/96) | Lei da Defesa do Consumidor |
+| `LAV` | Lei da Arbitragem Voluntária (Lei 63/2011) | LAV |
+| `CPPT` | Código de Procedimento e de Processo Tributário | CPPT |
+| `CRPREDIAL` | Código do Registo Predial (not `CRP`, the Constitution) | C.R.Predial, CRPredial, Código do Registo Predial |
 
 An act not in the table: if the text abbreviates it, write the abbreviation
 in capitals without dots (`C.R.Predial` → `CRPREDIAL`); if it gives only the
@@ -157,6 +161,10 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
 9. **Cut at the passage boundary**: the passage holds whole paragraphs, so a
    citation is never cut. If the act is named only in a paragraph outside
    the passage, rule 5 or 6 applies (`?:<article>`).
+10. **"e seguintes", "e segs.", "ss"**: the first article only, with a
+    `note` ("arts. 120.º e segs. do CIRE" → `CIRE:120`). The text does not
+    say where the articles end, so they are not written out as a range
+    (rule 3).
 
 When a case is not covered, choose, write a `note`, and raise it at the next
 discussion; the rule is then added here (Section 7).
@@ -206,3 +214,7 @@ id,part,citation,note
 | 2026-11-18 | Section 2, codes table: added `CCP`, `LAD`, `LCS`, `EAJ`, `RDSP`, `CEPMPL` and `LOSJ`. | Pilot and double set: acts not in the table, coded by both annotators with the rule for new acts (abbreviation or initials).|
 | 2026-11-18 | Section 5, rule 6: an article with no act takes the act named last before it in the same part (was: only an act named in the same paragraph); the text overrides it when it makes clear the article is from another act. | Single set (criminal rulings): the code is named once and its articles are then cited bare for pages; the old rule made them `?:`, unscored, and an extractor that resolved them would count as wrong. Rows of the pilot and double set written under the old rule are re-adjudicated. |
 | 2026-11-19 | Section 5, rule 6: when the act named last is clearly implausible for the article, `?:<article>` with a `note` (which act the rule gives and why it was not used). | Single set: "art. 374.º, n.º 1" after "Portaria n.º 212/2022" in a paragraph on documentary evidence; the rule gave the Portaria, and only legal knowledge points to the Código Civil, named after it. |
+| 2026-11-19 | Section 5, rule 10 (new): "e seguintes", "e segs.", "ss" → the first article only, with a `note`. | Single set: "arts. 120.º e segs. do CIRE"; the end of the articles is not in the text, and writing a range would need legal knowledge. |
+| 2026-11-19 | Section 2, codes table: added `LDC`. | Single set: "n.º 1 do artigo 2º do Lei da Defesa do Consumidor", cited by its full name only; coded by its initials (rule for new acts). |
+| 2026-11-19 | Section 2, codes table: added `LAV` and `CPPT`. | Single set: "artigo 30.º, n.º 2 da LAV" and an article of the CPPT, both cited by their abbreviation. |
+| 2026-11-19 | Section 2, codes table: added `CRPREDIAL`. | Single set: cited as "CRPredial"; the code was only an example in the rule for new acts, and `CRP` is the Constitution. |
