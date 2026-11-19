@@ -87,6 +87,7 @@ per part. Every distinct canonical form is a row: "art. 57.º" and "art.
 | `LAV` | Lei da Arbitragem Voluntária (Lei 63/2011) | LAV |
 | `CPPT` | Código de Procedimento e de Processo Tributário | CPPT |
 | `CRPREDIAL` | Código do Registo Predial (not `CRP`, the Constitution) | C.R.Predial, CRPredial, Código do Registo Predial |
+| `LAT` | Lei dos Acidentes de Trabalho (Lei 98/2009) | LAT, Lei dos Acidentes de Trabalho, Lei n.º 98/2009 |
 
 An act not in the table: if the text abbreviates it, write the abbreviation
 in capitals without dots (`C.R.Predial` → `CRPREDIAL`); if it gives only the
@@ -218,3 +219,4 @@ id,part,citation,note
 | 2026-11-19 | Section 2, codes table: added `LDC`. | Single set: "n.º 1 do artigo 2º do Lei da Defesa do Consumidor", cited by its full name only; coded by its initials (rule for new acts). |
 | 2026-11-19 | Section 2, codes table: added `LAV` and `CPPT`. | Single set: "artigo 30.º, n.º 2 da LAV" and an article of the CPPT, both cited by their abbreviation. |
 | 2026-11-19 | Section 2, codes table: added `CRPREDIAL`. | Single set: cited as "CRPredial"; the code was only an example in the rule for new acts, and `CRP` is the Constitution. |
+| 2026-11-19 | Section 2, codes table: added `LAT`. | Single set: act not in the table, coded by its abbreviation (rule for new acts). |
