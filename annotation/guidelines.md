@@ -142,7 +142,12 @@ it: "artigo 17.º do CIRE" is `CIRE:17`. "artigo 1.º do Decreto-Lei n.º
    another act, that act, with a `note`. No act named before it in the
    part → `?:<article>`. Generic words ("a lei penal", "o legislador") and
    book titles ("Comentário Conimbricense do Código Penal") do not name an
-   act.
+   act. If the act named last is clearly implausible for that article (e.g.
+   a Portaria mentioned in passing, before "art. 374.º, n.º 1" in a paragraph
+   on documentary evidence), write `?:<article>` with a `note` that says
+   which act the rule gives and why it was not used. Do not replace it with
+   the act you know is right: that is legal judgement (see rule 7). This is
+   a rare, note-based exception.
 7. **Typos**: "artigos 34.ç a 37.º", "artigo 26., n.º 6" → the intended
    article, with a `note`. A typo is a misspelt form only: an act that
    seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" →
@@ -200,3 +205,4 @@ id,part,citation,note
 | 2026-11-17 | Section 5, rule 7: a typo is a misspelt form only; an act that seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" → `CPC:344/2`), with a `note`. | Double set 009: one annotator corrected the act to `CC`; correcting needs legal judgement that the extractor cannot have. |
 | 2026-11-18 | Section 2, codes table: added `CCP`, `LAD`, `LCS`, `EAJ`, `RDSP`, `CEPMPL` and `LOSJ`. | Pilot and double set: acts not in the table, coded by both annotators with the rule for new acts (abbreviation or initials).|
 | 2026-11-18 | Section 5, rule 6: an article with no act takes the act named last before it in the same part (was: only an act named in the same paragraph); the text overrides it when it makes clear the article is from another act. | Single set (criminal rulings): the code is named once and its articles are then cited bare for pages; the old rule made them `?:`, unscored, and an extractor that resolved them would count as wrong. Rows of the pilot and double set written under the old rule are re-adjudicated. |
+| 2026-11-19 | Section 5, rule 6: when the act named last is clearly implausible for the article, `?:<article>` with a `note` (which act the rule gives and why it was not used). | Single set: "art. 374.º, n.º 1" after "Portaria n.º 212/2022" in a paragraph on documentary evidence; the rule gave the Portaria, and only legal knowledge points to the Código Civil, named after it. |
