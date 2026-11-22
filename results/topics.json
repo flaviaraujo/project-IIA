@@ -1,0 +1,470 @@
+{
+  "development": 5770,
+  "civil_summaries": 6848,
+  "unassigned": 0,
+  "candidate_mean_cv": {
+    "5": 0.7325106623576209,
+    "8": 0.7996738387289473,
+    "12": 0.8341100301091849,
+    "16": 0.8262511066612297
+  },
+  "selected_k": 12,
+  "topics": [
+    {
+      "name": "Review of factual findings",
+      "interpretation": "The appeals ask when the court may expand the findings of fact and reassess recorded evidence.",
+      "terms": [
+        "prova",
+        "matéria",
+        "factos",
+        "meios",
+        "ónus",
+        "impugnação",
+        "cpc",
+        "apreciação"
+      ],
+      "cv": 0.7175891601062864,
+      "examples": [
+        {
+          "id": "f79d2642db92b8b680258c57003a4b17",
+          "case_number": "4280/21.0T8PRT.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/f79d2642db92b8b680258c57003a4b17?OpenDocument"
+        },
+        {
+          "id": "3d4d065c00b3ef4580258bf1004b5c4f",
+          "case_number": "2046/21.6T8PNF.P2",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/3d4d065c00b3ef4580258bf1004b5c4f?OpenDocument"
+        },
+        {
+          "id": "887a39092c4c819780258cc4002cb340",
+          "case_number": "1004/20.2T8PNF.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/887a39092c4c819780258cc4002cb340?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Compensation for personal injury",
+      "interpretation": "The examples value functional impairment and distinguish economic loss from non-pecuniary harm.",
+      "terms": [
+        "dano",
+        "lesado",
+        "danos",
+        "indemnização",
+        "biológico",
+        "patrimoniais",
+        "acidente",
+        "equidade"
+      ],
+      "cv": 0.9558541197061474,
+      "examples": [
+        {
+          "id": "690d2536f8812e1b802587f200504034",
+          "case_number": "2393/08.2TBVLG.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/690d2536f8812e1b802587f200504034?OpenDocument"
+        },
+        {
+          "id": "1b2723b3fae5dc81802589160050b064",
+          "case_number": "1522/19.5T8VNG.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/1b2723b3fae5dc81802589160050b064?OpenDocument"
+        },
+        {
+          "id": "eb203956fe48bb8980258b320047a7c0",
+          "case_number": "988/22.0T8PNF.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/eb203956fe48bb8980258b320047a7c0?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Insolvency estates and liability",
+      "interpretation": "The rulings distinguish estate debts from pre-insolvency claims and consider responsibility for insolvency.",
+      "terms": [
+        "insolvência",
+        "cire",
+        "insolvente",
+        "administrador",
+        "créditos",
+        "massa",
+        "credores",
+        "qualificação"
+      ],
+      "cv": 0.9043952121707345,
+      "examples": [
+        {
+          "id": "e48e2f8405d0270b80258c96002e5984",
+          "case_number": "3002/18.7T8VNG-F.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/e48e2f8405d0270b80258c96002e5984?OpenDocument"
+        },
+        {
+          "id": "60bec7ac03966d6a80258af20032e9e1",
+          "case_number": "293/23.5T8AMT-A.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/60bec7ac03966d6a80258af20032e9e1?OpenDocument"
+        },
+        {
+          "id": "b4313a021621910a802588db003c51a2",
+          "case_number": "2325/21.2T8VNG-D.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/b4313a021621910a802588db003c51a2?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Personal debt discharge",
+      "interpretation": "The cases ask how much income an insolvent debtor can retain for living expenses.",
+      "terms": [
+        "exoneração",
+        "passivo",
+        "restante",
+        "rendimento",
+        "devedor",
+        "cessão",
+        "disponível",
+        "digno"
+      ],
+      "cv": 0.8636496297432537,
+      "examples": [
+        {
+          "id": "06d818a0c5247d3780258b34003d9dcc",
+          "case_number": "1424/23.0T8OAZ-B.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/06d818a0c5247d3780258b34003d9dcc?OpenDocument"
+        },
+        {
+          "id": "fed15313b27c539a80258b5b003289ab",
+          "case_number": "2741/23.5T8STS.P2",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/fed15313b27c539a80258b5b003289ab?OpenDocument"
+        },
+        {
+          "id": "712aefbeb19500c680258b9d00394775",
+          "case_number": "1264/24.0T8VNG.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/712aefbeb19500c680258b9d00394775?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Enforcement and debtor defences",
+      "interpretation": "The examples concern enforceable titles, attachment of debts and set-off in opposition proceedings.",
+      "terms": [
+        "execução",
+        "executivo",
+        "executado",
+        "título",
+        "crédito",
+        "embargos",
+        "exequente",
+        "obrigação"
+      ],
+      "cv": 0.8581145172356572,
+      "examples": [
+        {
+          "id": "648a0244597b19a180258add004c3df0",
+          "case_number": "19628/22.1T8PRT-A.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/648a0244597b19a180258add004c3df0?OpenDocument"
+        },
+        {
+          "id": "789f4fbb82ff4517802588bb0036fb96",
+          "case_number": "533/20.2T8VLG-A.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/789f4fbb82ff4517802588bb0036fb96?OpenDocument"
+        },
+        {
+          "id": "39592ea9ef4c5b3580258bcc003ba6e1",
+          "case_number": "845/22.0T8VLG-A.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/39592ea9ef4c5b3580258bcc003ba6e1?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Division of marital assets",
+      "interpretation": "The cases trace which spouse or common estate paid a debt and what compensation follows on division.",
+      "terms": [
+        "bens",
+        "inventário",
+        "casal",
+        "partilha",
+        "cônjuges",
+        "cabeça",
+        "herança",
+        "cônjuge"
+      ],
+      "cv": 0.918449882482478,
+      "examples": [
+        {
+          "id": "2046cbf27e8ab54d80258cc0004ef737",
+          "case_number": "3838/23.7T8AVR.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/2046cbf27e8ab54d80258cc0004ef737?OpenDocument"
+        },
+        {
+          "id": "84febab53a177fb480258ae50056e4f8",
+          "case_number": "3039/22.1T8STS.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/84febab53a177fb480258ae50056e4f8?OpenDocument"
+        },
+        {
+          "id": "8141094036e0fdfd8025885a0047dcd1",
+          "case_number": "1232/20.0T8PNF.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/8141094036e0fdfd8025885a0047dcd1?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Parental responsibility and residence",
+      "interpretation": "The examples concern residence arrangements and provisional decisions in the child's best interests.",
+      "terms": [
+        "criança",
+        "parentais",
+        "interesse",
+        "responsabilidades",
+        "menor",
+        "progenitores",
+        "progenitor",
+        "pais"
+      ],
+      "cv": 0.9572917712668075,
+      "examples": [
+        {
+          "id": "7c023f6c30bc2b7f80258b57003d0147",
+          "case_number": "11836/16.0T8PRT-D.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/7c023f6c30bc2b7f80258b57003d0147?OpenDocument"
+        },
+        {
+          "id": "05673700d869a58b802588b7003c44a0",
+          "case_number": "682/18.7T8VCD.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/05673700d869a58b802588b7003c44a0?OpenDocument"
+        },
+        {
+          "id": "44216d022a94e31a80258bc7004b57a4",
+          "case_number": "101/21.1T8VFR-E.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/44216d022a94e31a80258bc7004b57a4?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Admissibility of civil claims",
+      "interpretation": "This broad procedural topic covers res judicata, counterclaims and standing.",
+      "terms": [
+        "pedido",
+        "causa",
+        "julgado",
+        "ação",
+        "pedir",
+        "processual",
+        "cpc",
+        "autor"
+      ],
+      "cv": 0.6705814886601866,
+      "examples": [
+        {
+          "id": "e875ec386c84a46780258c60003c55bc",
+          "case_number": "2985/22.7T8AVR.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/e875ec386c84a46780258c60003c55bc?OpenDocument"
+        },
+        {
+          "id": "2d4d80ab983f2f2080258b1700579b53",
+          "case_number": "347/23.8T8ILH-A.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/2d4d80ab983f2f2080258b1700579b53?OpenDocument"
+        },
+        {
+          "id": "7f07ae3380fade9480258d48003881b3",
+          "case_number": "126/24.5T8VLC.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/7f07ae3380fade9480258d48003881b3?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Leases and renewal notices",
+      "interpretation": "The cases consider whether a landlord's communication effectively ends, renews or changes a lease.",
+      "terms": [
+        "arrendamento",
+        "contrato",
+        "senhorio",
+        "arrendatário",
+        "renovação",
+        "locado",
+        "nrau",
+        "renda"
+      ],
+      "cv": 0.9309814386820822,
+      "examples": [
+        {
+          "id": "622da665f5e3549c80258b4800355df0",
+          "case_number": "1818/23.1YLPRT.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/622da665f5e3549c80258b4800355df0?OpenDocument"
+        },
+        {
+          "id": "5f05dd5f763eb5cb80258d4d0053aae5",
+          "case_number": "545/24.7T8PRT.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/5f05dd5f763eb5cb80258d4d0053aae5?OpenDocument"
+        },
+        {
+          "id": "d5152b43eb82371480258d5d0033b0b2",
+          "case_number": "760/22.8T8ESP.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/d5152b43eb82371480258d5d0033b0b2?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Limitation of loan instalments",
+      "interpretation": "All three examples consider the five-year limitation period for repayments of principal with interest.",
+      "terms": [
+        "prazo",
+        "prescrição",
+        "vencimento",
+        "anos",
+        "juros",
+        "prestações",
+        "capital",
+        "cinco"
+      ],
+      "cv": 0.8688907302068681,
+      "examples": [
+        {
+          "id": "63824440121e565f80258ba40037b702",
+          "case_number": "402/23.4T8MAI-B.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/63824440121e565f80258ba40037b702?OpenDocument"
+        },
+        {
+          "id": "237af0819c234d6680258bdc003414c2",
+          "case_number": "19416/23.8T8PRT.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/237af0819c234d6680258bdc003414c2?OpenDocument"
+        },
+        {
+          "id": "7e1281a8a5cac71680258b39003b136f",
+          "case_number": "16296/20.9T8PRT-A.P2",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/7e1281a8a5cac71680258b39003b136f?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Condominium ownership and governance",
+      "interpretation": "The examples concern acquisition of a unit, the administrator's powers and owners' assemblies.",
+      "terms": [
+        "propriedade",
+        "prédio",
+        "condomínio",
+        "condóminos",
+        "assembleia",
+        "deliberação",
+        "horizontal",
+        "sociedade"
+      ],
+      "cv": 0.7800935913886586,
+      "examples": [
+        {
+          "id": "e79ed59a9166f11f8025891e003c4cc2",
+          "case_number": "1/21.5T8PVZ.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/e79ed59a9166f11f8025891e003c4cc2?OpenDocument"
+        },
+        {
+          "id": "203b80a1b34621de80258b3a004a7e0b",
+          "case_number": "20440/22.3T8PRT.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/203b80a1b34621de80258b3a004a7e0b?OpenDocument"
+        },
+        {
+          "id": "9887e6863644b59180258b1f0045e26b",
+          "case_number": "7517/22.4T8VNG.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/9887e6863644b59180258b1f0045e26b?OpenDocument"
+        }
+      ]
+    },
+    {
+      "name": "Contract performance and remedies",
+      "interpretation": "The examples concern contractor delay, breach of a promise to sell and entitlement to a brokerage fee.",
+      "terms": [
+        "contrato",
+        "incumprimento",
+        "cumprimento",
+        "obra",
+        "seguro",
+        "obrigação",
+        "resolução",
+        "venda"
+      ],
+      "cv": 0.5834288196610597,
+      "examples": [
+        {
+          "id": "ee0e8dc6100a57f480258b12002e5363",
+          "case_number": "1904/22.5T8VNG.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/ee0e8dc6100a57f480258b12002e5363?OpenDocument"
+        },
+        {
+          "id": "931bc32d46d5e5ae80258b19003da20f",
+          "case_number": "1671/23.5T8MTS.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/931bc32d46d5e5ae80258b19003da20f?OpenDocument"
+        },
+        {
+          "id": "a2de6eb49c4d819380258c8a004d4663",
+          "case_number": "7286/23.0T8VNG.P1",
+          "url": "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/a2de6eb49c4d819380258c8a004d4663?OpenDocument"
+        }
+      ]
+    }
+  ],
+  "yearly_mean_share": {
+    "2022": [
+      0.13156651044207576,
+      0.07879463174408649,
+      0.06702422556386822,
+      0.03390541904681257,
+      0.09079454638396804,
+      0.07644677372243482,
+      0.0704735724825681,
+      0.141363348678323,
+      0.044976244704077115,
+      0.06433958895410229,
+      0.08932643911265903,
+      0.11098869916502456
+    ],
+    "2023": [
+      0.12452661230927922,
+      0.08904110546880101,
+      0.05844740010148302,
+      0.027553310334527722,
+      0.0712528520640686,
+      0.06598725495507497,
+      0.07237296790615644,
+      0.11765202454986441,
+      0.06719091058827596,
+      0.05337000712650911,
+      0.10435896354947974,
+      0.1482465910464801
+    ],
+    "2024": [
+      0.18192843043243645,
+      0.07393868918524663,
+      0.05869572457131487,
+      0.03710142337454035,
+      0.07534537239768449,
+      0.06041475936087692,
+      0.06623199029513188,
+      0.14616658261591178,
+      0.05295599681859751,
+      0.05758186383307398,
+      0.07905073607014772,
+      0.11058843104503764
+    ],
+    "2025": [
+      0.16164611296814108,
+      0.07476521243766825,
+      0.0558567697077441,
+      0.03536860255596003,
+      0.0765209509160003,
+      0.06957768410418344,
+      0.06977719047380662,
+      0.15021647437837984,
+      0.04610247524414767,
+      0.06260430606428449,
+      0.08812999923272789,
+      0.10943422191695626
+    ],
+    "2026": [
+      0.14655473539849415,
+      0.06806681322099946,
+      0.06004664405234272,
+      0.03046449790891522,
+      0.08596896162777763,
+      0.06980400839943213,
+      0.0691886350016198,
+      0.14942087763103815,
+      0.053539069583322,
+      0.06264972308733514,
+      0.09409088496603388,
+      0.11020514912268987
+    ]
+  }
+}

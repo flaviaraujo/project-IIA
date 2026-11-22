@@ -120,6 +120,59 @@ provision written by only one annotator, for the annotators to decide
 together (`keep` or `drop`, with a reason); a file with decisions is never
 overwritten.
 
+## Topics in civil rulings
+
+```bash
+python scripts/topics.py
+```
+
+The NMF models use TF-IDF on cleaned civil summaries. Vocabulary, model
+fitting, selection by sliding-window coherence (`c_v`) and representative
+case selection use the development split. The selected model also transforms
+the held-out summaries for the yearly plot. [Topic results](results/topics.json)
+give all four candidate scores and, for each of the 12 selected topics, a
+name, interpretation, eight terms and three linked rulings. The
+[prevalence plot](report/figures/civil_topics.pdf) shows mean normalised
+topic weight per year. The final year ends in October.
+
+## Citation, date and amount extraction
+
+```bash
+python scripts/extract.py --text "art. 410.º, n.º 2, al. c), do CPP"
+python scripts/extract.py --ruling 6d54fee105aa031e80258e99003732a1
+python scripts/extract.py --corpus
+python scripts/extract.py --evaluate
+```
+
+The corpus command writes distinct canonical articles, ISO dates and decimal
+EUR amounts separately for each summary and full text to
+`dataset/raw/extraction/rulings.jsonl`. The evaluation command uses the exact
+summary and sampled passage seen by annotators. It merges the two gold files
+using recorded adjudications, excludes the pilot and scores Portuguese
+provisions at article and full-citation level. [Extraction results](results/extraction.json)
+include micro-precision, recall and document-bootstrap intervals. Per-part
+predictions are available locally in `dataset/raw/extraction/sample.json`.
+Dates and amounts have no manual gold labels in this sample.
+
+## Similar rulings
+
+```bash
+python scripts/similarity.py --query dc6e6d60d353b5c480258d9d0070c628 -k 5
+python scripts/similarity.py --prepare
+python scripts/similarity.py --evaluate annotation/similarity_judged.csv
+```
+
+The search demo ranks earlier development rulings from different proceedings
+using cosine similarity of TF-IDF summary unigrams and bigrams.
+The [judging sheet](results/similarity_queries.csv) freezes five results for
+each of 20 seeded test queries. Copy it to `annotation/similarity_judged.csv`
+and divide the queries among group members. Read the linked query and result.
+Record a judge identifier and `1` if both rulings address the same legal
+question, or `0` otherwise. A shared area of law alone is insufficient.
+For independent ratings of the same pair, add a row per judge. The scorer
+requires every pair, takes the majority where ratings overlap, flags ties
+for a deciding vote, and prints per-query and mean precision@5.
+
 ## Zipf's law
 
 ```bash

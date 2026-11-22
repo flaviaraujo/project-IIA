@@ -411,10 +411,23 @@ TODO
 % baseline and at least two classifiers.
 
 \subsection{Topic Modelling and Clustering}
-TODO
+We fit non-negative matrix factorisation (NMF) to TF--IDF unigrams from
+5\,770 civil development summaries. We remove Portuguese function words
+and common legal boilerplate, and retain words appearing in at least five
+summaries and at most 75\% of them. For each candidate model we take the
+eight highest-weight terms per component and compute $c_v$ on development
+summaries using 110-token Boolean windows, normalised pointwise mutual
+information and cosine similarity. We select the highest mean $c_v$.
+For interpretation we inspect the three development rulings with the largest
+component contributions among those dominated by that component.
 
 \subsection{Information Extraction}
-TODO
+The extractor reads the original wording. Regular expressions recognise
+article markers, lists, ranges, paragraph numbers and letters. A dictionary
+maps act names, abbreviations and numbered statutes to canonical identifiers.
+An explicit act following a citation takes priority. A bare article inherits
+the last recognised act in the same part, or receives an unknown-act marker.
+Separate expressions normalise complete calendar dates and euro amounts.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -459,11 +472,61 @@ TODO
 TODO
 
 \subsection{Topics and Clusters}
-TODO
+Mean $c_v$ for 5, 8, 12 and 16 components was 0.733, 0.800, 0.834 and
+0.826 respectively. The selected 12-topic model distinguishes personal debt
+discharge (how much income a debtor may retain) from disputes over claims
+against an insolvency estate. It also recovers a narrow topic on limitation
+periods for loan instalments. The component led by \emph{pedido} and
+\emph{causa} is broader: its examples concern res judicata, counterclaims
+and standing. The repository lists eight terms and three case references for
+each interpretation. Table~\ref{tab:civil-topics} gives two examples per
+topic. Independent naming agreement by two group members
+remains to be measured.
+
+\begin{table}
+\caption{Civil topics, their three highest-weight terms and two linked representative rulings.}
+\label{tab:civil-topics}
+\centering\small
+\begin{tabular}{@{}p{.30\linewidth}p{.29\linewidth}p{.32\linewidth}@{}}
+\hline
+Topic & Terms & Proceedings\\
+\hline
+\input{generated/civil_topics.tex}
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:civil-topics} shows average topic contributions after
+scaling each component to unit norm and normalising each ruling's weights
+to sum to one. Review of factual findings had the largest mean share in
+2024 (18.2\%) and 2025 (16.2\%).
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{figures/civil_topics.pdf}
+\caption{Mean topic weight across civil summaries in each decision year.
+The 2026 snapshot ends in October.}
+\label{fig:civil-topics}
+\Description{Twelve series show changes in average topic weight from 2022 to 2026. Review of factual findings peaks in 2024.}
+\end{figure}
 
 \subsection{Information Extraction}
-TODO
-% precision and recall on >= 100 manually annotated documents.
+We compared distinct citations separately in the summary and sampled passage
+of each of the 100 annotated test rulings, after adjudicating the double-coded
+set. At article level the extractor recovered 396 of 442 gold citations and
+returned 37 false positives. Micro-precision was 91.5\% (95\% interval
+88.1--94.5\%) and recall was 89.6\% (84.9--93.7\%). Both point estimates
+meet the RQ3 targets. Requiring the exact paragraph and letter lowered
+precision to 79.7\% and recall to 72.5\% (384 matches, 98 false positives,
+146 misses). Intervals resample whole rulings with replacement 2\,000 times.
+The gold annotations cover legislative provisions only. None of the 100
+records supplied national-legislation metadata for a silver comparison.
+
+\subsection{Similarity Search}
+We rank cleaned development summaries by cosine similarity to a query
+summary using TF--IDF unigrams and bigrams. Candidates must predate the query
+and belong to different proceedings. The evaluation sheet contains the top
+five for each of 20 randomly sampled test queries (seed 42). Group members
+judge whether each result addresses the same legal question. Mean precision
+at five awaits their judgements.
 
 \section{Discussion}
 \label{sec:discussion}

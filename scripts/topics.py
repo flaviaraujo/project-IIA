@@ -1,0 +1,122 @@
+"""Select civil-summary NMF topics by development-set sliding-window c_v."""
+import json
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.sparse import csr_matrix
+from sklearn.decomposition import NMF
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.preprocessing import normalize
+from threadpoolctl import threadpool_limits
+
+from rulings import ROOT, STOP, summaries
+
+# Descriptions from inspection of the three representative development rulings.
+# Key by terms so a new fit cannot silently inherit names by component number.
+REVIEW = {
+    ("prova", "matéria"): ("Review of factual findings", "The appeals ask when the court may expand the findings of fact and reassess recorded evidence."),
+    ("dano", "lesado"): ("Compensation for personal injury", "The examples value functional impairment and distinguish economic loss from non-pecuniary harm."),
+    ("insolvência", "cire"): ("Insolvency estates and liability", "The rulings distinguish estate debts from pre-insolvency claims and consider responsibility for insolvency."),
+    ("exoneração", "passivo"): ("Personal debt discharge", "The cases ask how much income an insolvent debtor can retain for living expenses."),
+    ("execução", "executivo"): ("Enforcement and debtor defences", "The examples concern enforceable titles, attachment of debts and set-off in opposition proceedings."),
+    ("bens", "inventário"): ("Division of marital assets", "The cases trace which spouse or common estate paid a debt and what compensation follows on division."),
+    ("criança", "parentais"): ("Parental responsibility and residence", "The examples concern residence arrangements and provisional decisions in the child's best interests."),
+    ("pedido", "causa"): ("Admissibility of civil claims", "This broad procedural topic covers res judicata, counterclaims and standing."),
+    ("arrendamento", "contrato"): ("Leases and renewal notices", "The cases consider whether a landlord's communication effectively ends, renews or changes a lease."),
+    ("prazo", "prescrição"): ("Limitation of loan instalments", "All three examples consider the five-year limitation period for repayments of principal with interest."),
+    ("propriedade", "prédio"): ("Condominium ownership and governance", "The examples concern acquisition of a unit, the administrator's powers and owners' assemblies."),
+    ("contrato", "incumprimento"): ("Contract performance and remedies", "The examples concern contractor delay, breach of a promise to sell and entitlement to a brokerage fee."),
+}
+
+def window_counts(texts, vocabulary, width=110):
+    """Boolean co-occurrences in all windows, including one per short document."""
+    lookup = {w: i for i, w in enumerate(vocabulary)}
+    counts = np.zeros((len(lookup), len(lookup)), dtype=np.int64)
+    total = 0
+    for words in texts:
+        n = max(1, len(words) - width + 1)
+        total += n
+        events = np.zeros((n + 1, len(lookup)), dtype=np.int32)
+        for i, word in enumerate(words):
+            if word in lookup:
+                col = lookup[word]
+                events[max(0, i - width + 1), col] += 1
+                events[min(n, i + 1), col] -= 1
+        windows = csr_matrix((events[:-1].cumsum(axis=0) > 0).astype(np.int32))
+        counts += (windows.T @ windows).toarray()
+    return counts / total, lookup
+
+
+def coherence(words, probabilities, lookup):
+    idx = [lookup[w] for w in words]
+    joint = probabilities[np.ix_(idx, idx)]
+    marginal = joint.diagonal()
+    # NPMI context vectors, gamma=1, one-set segmentation and cosine.
+    safe = np.maximum(joint, 1e-12)
+    vectors = np.log(safe / np.outer(marginal, marginal)) / -np.log(np.minimum(safe, 1-1e-12))
+    np.fill_diagonal(vectors, 1)
+    centre = vectors.sum(axis=0)
+    return float(np.mean(normalize(vectors) @ centre / max(np.linalg.norm(centre), 1e-12)))
+
+
+def main():
+    docs = [r for r in summaries() if r["label"] == "civil"]
+    dev = np.array([r["split"] == "dev" for r in docs])
+    tfidf = TfidfVectorizer(stop_words=STOP, token_pattern=r"(?u)\b[^\W\d_]{3,}\b",
+                            min_df=5, max_df=.75, sublinear_tf=True)
+    train = tfidf.fit_transform(r["summary"] for r, use in zip(docs, dev) if use)
+    terms = tfidf.get_feature_names_out()
+    models, rankings = {}, {}
+    for k in (5, 8, 12, 16):
+        model = NMF(n_components=k, init="nndsvda", random_state=42, max_iter=500)
+        model.fit(train)
+        models[k] = model
+        rankings[k] = [terms[v.argsort()[::-1][:8]].tolist() for v in model.components_]
+    words = sorted({w for topics in rankings.values() for topic in topics for w in topic})
+    analyse = tfidf.build_analyzer()
+    probs, lookup = window_counts((analyse(r["summary"]) for r, use in zip(docs, dev) if use), words)
+    scores = {k: [coherence(topic, probs, lookup) for topic in topics] for k, topics in rankings.items()}
+    means = {k: float(np.mean(s)) for k, s in scores.items()}
+    k = max(means, key=means.get)
+    weights = models[k].transform(tfidf.transform(r["summary"] for r in docs))
+    weights *= np.linalg.norm(models[k].components_, axis=1)
+    shares = normalize(weights, norm="l1")
+    labels = np.where(weights.sum(axis=1) > 0, weights.argmax(axis=1), -1)
+    topics = []
+    for i, words in enumerate(rankings[k]):
+        ids = np.flatnonzero((labels == i) & dev)
+        best = sorted(ids, key=lambda j: (-weights[j, i], docs[j]["id"]))[:3]
+        name, interpretation = REVIEW.get(tuple(words[:2]), ("Awaiting review", ""))
+        topics.append(dict(name=name, interpretation=interpretation, terms=words, cv=scores[k][i], examples=[
+            {key: docs[j][key] for key in ("id", "case_number", "url")} for j in best]))
+    years = sorted({r["decision_date"][:4] for r in docs})
+    yearly = {}
+    for year in years:
+        selected = [j for j, r in enumerate(docs) if r["decision_date"].startswith(year) and labels[j] >= 0]
+        yearly[year] = shares[selected].mean(axis=0).tolist()
+    out = dict(development=int(dev.sum()), civil_summaries=len(docs), unassigned=int((labels < 0).sum()),
+               candidate_mean_cv=means, selected_k=k, topics=topics, yearly_mean_share=yearly)
+    (ROOT / "results/topics.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    table = []
+    for topic in topics:
+        links = [r"\href{" + e["url"] + "}{" + e["case_number"] + "}"
+                 for e in topic["examples"][:2]]
+        table.append(topic["name"] + " & " + ", ".join(topic["terms"][:3]) + " & "
+                     + r"\newline ".join(links) + r" \\[2pt]")
+    (ROOT / "report/generated/civil_topics.tex").write_text("\n".join(table) + "\n", encoding="utf-8")
+    fig, ax = plt.subplots(figsize=(9, 5))
+    for i, topic in enumerate(topics):
+        ax.plot(years, [100 * yearly[y][i] for y in years], marker=".", label=topic["name"])
+    ax.set(xlabel="Decision year (2026 through October)", ylabel="Mean topic weight (%)")
+    ax.legend(loc="upper left", bbox_to_anchor=(1, 1), fontsize=8)
+    fig.tight_layout()
+    fig.savefig(ROOT / "report/figures/civil_topics.pdf")
+    print(k, means)
+
+
+if __name__ == "__main__":
+    with threadpool_limits(limits=1):
+        main()
+
