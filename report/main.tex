@@ -166,7 +166,11 @@ The main contributions of this work are:
   metadata, summaries, full texts and area-of-law labels, distributed as a
   scraper plus an index of URLs and content hashes, so that no raw data is
   redistributed;
-\item TODO
+\item a comparison of pre-processing pipelines, TF-IDF and sentence-embedding
+  representations and three linear classifiers for area-of-law
+  classification of Portuguese case law, with an ablation and a check that
+  the classifier relies on legal content rather than on traces of the court
+  section;
 \end{itemize}
 
 
@@ -398,17 +402,115 @@ numbers in 43, court names in 71). Three rulings have no full text and four no
 summary; they are left out only of the experiments on that text.
 % All numbers in this paragraph: scripts/clean_text.py -> results/cleaning.json.
 
-TODO
-% tokenisation, normalisation, stopwords, stemming or lemmatisation,
-% each justified with examples and with its effect on vocabulary size.
+\paragraph{Tokenisation and normalisation.}
+Our tokeniser keeps the references that matter in legal text as single
+tokens: abbreviations such as \emph{art.º}, \emph{n.º} and \emph{al.}, and
+ordinals such as \emph{483.º} or \emph{1.ª}, whose variants (\emph{483º},
+\emph{nº}, \emph{n°}) it writes in one form. Hyphenated words stay whole
+(\emph{contra-ordenação}) unless the second part is a clitic pronoun
+(\emph{verifica-se} $\to$ \emph{verifica}, \emph{se}), and other numbers, such
+as amounts and dates, are dropped. On top of the tokens we compare four
+optional steps, applied in this order: lower case; the Portuguese stopwords of
+NLTK~\cite{bird2009nltk}; a list of 47 procedural words that we call legal
+stopwords (e.g.\ \emph{tribunal}, \emph{recurso}, \emph{acórdão},
+\emph{autos}); and either the RSLP stemmer, designed for
+Portuguese~\cite{orengo2001rslp}, or the lemmas of spaCy's
+\texttt{pt\_core\_news\_sm} model~\cite{spacy}. We chose the legal stopwords by
+hand, as words of any ruling rather than of one area, and checked this
+afterwards on the development set: 14 of them appear in at least 90\% of the
+rulings of every area (e.g.\ \emph{tribunal}, \emph{processo},
+\emph{recurso}), but some rarer ones are not neutral (\emph{desembargador}
+appears in 8\% of the civil and 39\% of the labour rulings). spaCy lemmatises
+in context; to make the 68 million tokens of the development full texts
+tractable, we lemmatise each distinct word form once, out of context, and
+reuse its lemma (about 137\,000 word forms in under a minute). This loses the disambiguation of
+forms such as \emph{casa} (noun or verb).
+% Legal stopwords: preprocess.LEGAL_STOPWORDS; shares per area:
+% results/preprocessing.json (legal_stopwords_document_share_full_text).
+
+Table~\ref{tab:vocabulary} shows the effect of each step on the development
+set. For example, the start of one summary, \emph{``As questões a que se
+refere a alínea d) do nº1 do art. 615º do CPC são apenas as questões de
+direito''}, becomes \emph{questões refere 615.º cpc apenas questões direito}
+after the legal stopwords, \emph{quest ref 615.º cpc apen quest direit} with
+stems and \emph{questão referir 615.º cpc apenas questão direito} with lemmas;
+the article and the code survive every step. Lower case removes 7.7\% of the
+distinct terms of the summaries and 22.6\% of those of the full texts. The
+NLTK stopwords remove 38\% of the tokens of both, and the legal stopwords a
+further 7\%, with almost no effect on the vocabulary. Stemming is the most
+aggressive step: it cuts the vocabulary by 60\% on the summaries and 56\% on
+the full texts, against 39\% and 32\% for lemmas.
+% scripts/preprocess.py -> results/preprocessing.json; example: ruling
+% 034ab5a7 (dataset/raw/preprocessing_examples.json, not in git).
+
+\input{generated/tab_vocabulary}
+
+To choose the pipeline, we compared all of them on the summaries by
+cross-validation, with TF-IDF of words and two fixed linear models
+(Table~\ref{tab:cv-preprocessing}). The five pipelines without stemming are
+within 0.003 of each other (mean macro-F1 of the two models from 0.937 to
+0.940), less than the standard deviation over the folds; stemming is the only
+step with a clear loss (0.931). We therefore keep the simplest pipeline, the
+tokens alone, and test each step again on the best configuration in the
+ablation (Section~\ref{sec:results}).
+% scripts/classify.py cv -> results/classification/cv.json (preprocessing).
+
+\input{generated/tab_cv_preprocessing}
 
 \subsection{Document Representations}
-TODO
-% TF-IDF and at least one alternative representation.
+We compare three TF-IDF representations~\cite{manning2008ir} and one dense
+alternative. The TF-IDF vectorisers of scikit-learn~\cite{pedregosa2011sklearn}
+use a sublinear term frequency, ignore terms found in fewer than two or in
+more than 95\% of the training rulings, keep at most 200\,000 terms, and are
+fitted on the training part of each cross-validation fold only. The variants
+are word unigrams; word unigrams and bigrams, to capture expressions such as
+\emph{justa causa} or \emph{matéria de facto}; and character 2--5-grams within
+word boundaries, which share pieces between inflected forms
+(\emph{despedido}, \emph{despedimento}) without a stemmer and tolerate typos.
+Bigrams and character n-grams of the full texts would need tens of gigabytes
+of memory, so the full texts get word unigrams only, and character n-grams are
+computed on the summaries only.
+
+\begin{sloppypar}
+As the alternative representation, we use sentence embeddings from
+\texttt{paraphrase-multilingual-}\allowbreak\texttt{mpnet-base-v2}, a multilingual Sentence-BERT
+model~\cite{reimers2019sbert,reimers2020multilingual} that covers Portuguese,
+runs on a laptop without a GPU and is released under the Apache 2.0 licence.
+The encoder reads at most 128 sub-word tokens and ignores the rest, so we cut
+each text with the encoder's own tokeniser into pieces of at most 124 tokens,
+encode up to 16 pieces per ruling (enough for the first 1\,000 words), and
+average them into one normalised 768-dimensional vector. The encoder is not
+trained on our labels, so encoding all rulings at once leaks nothing into the
+cross-validation. Encoding the first 1\,000 words already took almost two
+hours on our laptop, so we did not embed the whole full texts. A Portuguese
+legal encoder, such as the Legal-BERTimbau models, is left for future work, as
+adapting it to our task would need a GPU.
+\end{sloppypar}
+% Licence: model card of sentence-transformers/paraphrase-multilingual-mpnet-base-v2.
+% Encoding times: console output of classify.py cv (summaries: 23 783 pieces
+% in 1 324 s; first 1 000 words: 105 033 pieces in 6 794 s).
 
 \subsection{Supervised Classification}
-TODO
-% baseline and at least two classifiers.
+The task is to assign each ruling one of three areas of law (civil, criminal,
+labour) from its text alone; the metadata fields that give the area away
+(type of procedure, descriptors, case number, reporting judge and court
+section) are never used. We try three inputs: the summary, the first
+1\,000 words of the cleaned full text (the report of the case and the decision
+under appeal), and the whole full text, which answers RQ5. The baseline
+predicts the majority class, civil, for every ruling. We compare three linear
+classifiers, which suit sparse, high-dimensional text and whose weights can be
+read term by term, which we use to check for leakage
+(Section~\ref{sec:results}): Complement Naive Bayes, a variant of multinomial
+Naive Bayes designed for imbalanced classes~\cite{rennie2003tackling};
+logistic regression; and a linear support vector machine, long a strong
+choice for text categorisation~\cite{joachims1998svm}. Logistic regression and
+the SVM weight each class inversely to its frequency, since the target metric
+is macro-F1. The hyperparameters are $\alpha \in \{0.1, 0.3, 1\}$ for Naive
+Bayes, $C \in \{1, 10, 100\}$ for logistic regression and
+$C \in \{0.1, 1, 10\}$ for the SVM; on the embeddings we use logistic
+regression with $C \in \{0.1, 1, 10\}$. We discarded tree ensembles and
+$k$-nearest neighbours, which scale poorly to hundreds of thousands of sparse
+features, and fine-tuning a transformer, which needs a GPU.
 
 \subsection{Topic Modelling and Clustering}
 We fit non-negative matrix factorisation (NMF) to TF--IDF unigrams from
@@ -431,9 +533,7 @@ Separate expressions normalise complete calendar dates and euro amounts.
 
 \section{Experimental Setup}
 \label{sec:setup}
-TODO
-% development/test split, cross-validation, baseline, metrics,
-% hyperparameters, seeds and library versions.
+
 
 \paragraph{Development and test sets.}
 We set the test set aside before building any model and use it only for the
@@ -457,6 +557,36 @@ ruling, so that cross-validation folds can keep them together, and the script
 refuses to write a different split once the file exists.
 % All numbers in this paragraph: scripts/split.py -> results/split.json.
 
+\paragraph{Cross-validation and model selection.}
+All choices are made by 5-fold cross-validation on the development set. The
+folds are stratified by area and keep each proceedings in one fold
+(\texttt{StratifiedGroupKFold}, seed 42), and every TF-IDF vocabulary is
+fitted on the training folds only. We select in three stages: first the
+pre-processing pipeline, on the summaries, with TF-IDF of words and two fixed
+models (logistic regression with $C=10$, SVM with $C=1$), keeping the simpler
+pipeline in a tie at three decimals; then, for every input, representation,
+classifier and hyperparameter, the highest mean macro-F1 over the folds; and
+finally an ablation of the best configuration, changing one component at a
+time. Before reading the test set, we fixed the configurations to evaluate on
+it: the best one, the best of each other classifier on the same input and
+representation, the best of each other input, the best with embeddings, and
+the baseline.
+
+\paragraph{Metrics and uncertainty.}
+The main metric is macro-F1, the unweighted mean of the F1 of the three areas,
+because the classes are imbalanced: answering ``civil'' for every ruling is
+right 71.7\% of the time but has a macro-F1 of only 0.279. We also report the
+per-class precision, recall and F1 and the confusion matrix. On the test set,
+95\% intervals are the percentiles of 1\,000 bootstrap resamples of the test
+rulings, and the difference between two configurations is resampled in pairs,
+on the same rulings.
+
+\paragraph{Software and hardware.}
+We used Python 3.13 with scikit-learn 1.9.1, NumPy 2.3.5, NLTK 3.10.4,
+spaCy 3.8.18 and sentence-transformers, with every version pinned in
+\texttt{requirements.txt} and every seed fixed at 42. All runs used one
+Windows~11 laptop with an AMD processor (16 logical cores) and no GPU.
+% Hardware: results/classification/cv.json (hardware).
 
 \section{Results}
 \label{sec:results}
@@ -469,7 +599,74 @@ TODO
 TODO
 
 \subsection{Ablation Study}
-TODO
+All figures in this subsection are cross-validation results on the
+development set. Table~\ref{tab:cv-inputs} compares inputs and
+representations. TF-IDF of words is the best or within 0.002 of the best for
+every input: bigrams and character n-grams add nothing on the summaries
+(0.942 and 0.939 against 0.940), and sentence embeddings are clearly worse
+(0.837 against 0.940 on the summaries and 0.945 against 0.985 on the first
+1\,000 words), as well as far slower to compute. The area of a ruling is
+signalled by specific words, such as the code it applies or the role of the
+parties, which TF-IDF keeps and a general-purpose sentence encoder blurs. The
+best configuration is the linear SVM ($C=10$) on word unigrams of the full
+text, with a macro-F1 of $0.994 \pm 0.002$.
+
+\begin{table}
+\centering
+\caption{Inputs and representations: 5-fold CV macro-F1 on the development
+set (mean $\pm$ standard deviation over the folds) of the best classifier and
+hyperparameters in each cell ($^{L}$: logistic regression, $^{S}$: linear
+SVM). Empty cells were not computed, because of their memory or time cost.}
+\label{tab:cv-inputs}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|c|c|}
+\hline
+Representation & Summary & First 1\,000 words & Full text\\
+\hline
+TF-IDF words & $0.940 \pm 0.004^{L}$ & $0.985 \pm 0.003^{S}$ & $\mathbf{0.994 \pm 0.002}^{S}$\\
+TF-IDF words + bigrams & $0.942 \pm 0.007^{L}$ & $0.984 \pm 0.003^{S}$ & --\\
+TF-IDF char.\ 2--5-grams & $0.939 \pm 0.008^{S}$ & -- & --\\
+Sentence embeddings & $0.837 \pm 0.008^{L}$ & $0.945 \pm 0.007^{L}$ & --\\
+\hline
+\end{tabular}
+\end{table}
+% Numbers: results/classification/cv_results.csv (best row of each input and
+% representation).
+
+Table~\ref{tab:ablation} changes one component of the best configuration at a
+time. No pre-processing step changes its macro-F1 by more than 0.0013, less
+than one standard deviation over the folds (0.002): the vectoriser already ignores the
+words found in more than 95\% of the rulings, so removing stopwords has little
+left to do, and merging inflected forms does not help. The classifier matters
+more: logistic regression is 0.005 lower and Complement Naive Bayes 0.055
+lower. The input matters most: the first 1\,000 words lose 0.009 and the
+summary 0.055.
+
+\input{generated/tab_ablation}
+
+\paragraph{What the classifier relies on.}
+A court header or a judge's name left in the text would give the area away,
+so we inspected the 20 terms with the largest weight for each area in the best
+model, fitted on the whole development set. They are legal content: codes
+(\emph{CPC}, \emph{CP}, \emph{CPP}, \emph{CPT}, \emph{CT}), parties and roles
+(\emph{apelante}, \emph{arguido}, \emph{assistente}, \emph{trabalhador},
+\emph{empregador}) and subjects (\emph{seguro}, \emph{insolvência},
+\emph{crime}, \emph{despedimento}, \emph{retribuição}), with no section or
+judge names. A few labour terms reflect procedure or writing style rather
+than law. \emph{Adjunto}, \emph{parecer} and \emph{87.º} come from the opinion
+that the public prosecutor (\emph{Procurador-Geral Adjunto}) gives in labour
+appeals, under article~87(3) of the Labour Procedure Code, and in criminal
+appeals: \emph{parecer} appears in 93.3\% of the labour and 88.5\% of the
+criminal development rulings, but in 16.2\% of the civil ones. \emph{Fim}, as
+in \emph{Fim da transcrição} after a quotation, and \emph{Mª}, as in
+\emph{Mª Juíza}, are writing habits: they appear in 11.0\% and 13.1\% of the
+labour rulings and in at most 1.5\% of the others. These words belong to the
+text a lawyer reads, so they are not leakage, but they are habits of the
+judges of one court, and a model trained on Porto may transfer less well to
+other courts (Section~\ref{sec:ethics}).
+% Top terms: results/classification/cv.json (top_terms). Shares per area:
+% python scripts/term_contexts.py Fim Mª Adjunto Dispositivo parecer
+% (development set; printed on screen, not saved).
 
 \subsection{Topics and Clusters}
 Mean $c_v$ for 5, 8, 12 and 16 components was 0.733, 0.800, 0.834 and

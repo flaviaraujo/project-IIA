@@ -89,6 +89,67 @@ proceedings stay on one side. It writes `dataset/jtrp_split.csv` and
 frozen: use the test set only for the final results, and the `group` column
 to keep proceedings together in cross-validation folds.
 
+## Pre-processing
+
+```bash
+python -m nltk.downloader stopwords rslp      # once
+python -m spacy download pt_core_news_sm      # once
+python scripts/preprocess.py                  # offline, ~7 min, ~5.5 GB of RAM
+python scripts/preprocess.py --show 034ab5a7  # one ruling through every step
+```
+
+Tokenises the texts cleaned by `scripts/clean_text.py`, keeping `art.º`,
+`n.º`, `al.` and ordinals such as `483.º` as single tokens, and measures the
+vocabulary of the development set after each optional step: lower case, NLTK
+Portuguese stopwords, our list of legal stopwords (`LEGAL_STOPWORDS`), and RSLP
+stemming or spaCy lemmas. It writes `results/preprocessing.json` and the table
+`report/generated/tab_vocabulary.tex`. The first run cleans every labelled
+ruling once and caches the result in `dataset/raw/cache/`; the cache is rebuilt
+automatically when `clean_text.py`, the labels or the split change, and
+`classify.py` reuses it.
+
+## Area-of-law classification
+
+```bash
+python scripts/classify.py cv     # development set only, ~40 min
+python scripts/classify.py cv --embeddings sentence-transformers/paraphrase-multilingual-mpnet-base-v2   # ~3 h on a CPU
+python scripts/classify.py test   # the test set, ONCE, ~40 min
+```
+
+`cv` does every choice on the development set, with 5-fold cross-validation
+(stratified by label, each proceedings in one fold, seed 42): the
+pre-processing pipeline; the input (summary, first 1,000 words of the full
+text, full text), the representation (TF-IDF of words, of words and bigrams,
+of character n-grams, and optionally sentence embeddings) and the classifier
+(majority class, Complement Naive Bayes, logistic regression, linear SVM) with
+its hyperparameters; and an ablation of the best configuration. It writes
+`results/classification/` (`cv.json`, `cv_results.csv`, `ablation.csv`, folds
+and out-of-fold predictions) and the tables `tab_cv_preprocessing.tex` and
+`tab_ablation.tex` in `report/generated/`. `cv.json` also lists the 20 most
+informative terms per area, to check that no section or judge name gives the
+label away.
+
+`test` refits the configurations chosen by `cv` on the whole development set
+and evaluates them once on the test set: macro-F1 with a 95% bootstrap
+interval, per-class precision, recall and F1, the confusion matrix
+(`report/figures/confusion.pdf`), training and inference time and peak memory.
+It writes `results/classification/test.json`, the misclassified rulings for
+the error analysis (`errors.csv`, ids only) and
+`report/generated/tab_classification.tex`. It refuses to run a second time;
+`--force` overrides this, and the paper must then say so.
+
+The fields `procedural_type`, `descriptors`, `case_number`,
+`judge_rapporteur` and `notes` are never used, as they give the label away.
+
+```bash
+python scripts/term_contexts.py Fim Adjunto parecer   # development set only
+```
+
+Shows, for each word, the share of development rulings of each area that
+contain it and a few passages around it, to check whether an informative term
+is legal content or a trace of a court section's template.
+
+
 ## Annotation sample
 
 ```bash
@@ -198,6 +259,10 @@ Inside `dataset/`:
 | `jtrp_split.csv` | id, `dev` or `test`, proceedings number (see `scripts/split.py`) | yes |
 | `jtrp_annotation.csv` | order, id, label and set (`double`, `single`, `pilot`) of the annotation sample (see `scripts/annotation_sample.py`) | yes |
 | `raw/annotation/` | summary and passage of each sampled ruling, for the annotators | no |
+| `raw/cache/` | cleaned labelled rulings and spaCy lemmas, reused by `preprocess.py` and `classify.py` | no |
+| `raw/embeddings/` | sentence embeddings of the summaries and of the first 1,000 words | no |
+| `raw/models/area_best.joblib` | the fitted classifier chosen by `classify.py cv` (written by `test`) | no |
+| `raw/errors_with_text.csv` | misclassified rulings with the start of their summary, for the error analysis | no |
 
 Fields of each ruling in `jtrp.json`: `id`, `database`, `url`, `case_number`,
 `conventional_number`, `judge_rapporteur`, `descriptors` (list),
