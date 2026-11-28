@@ -26,10 +26,10 @@ The scraper runs in three steps:
 
 Usage (from the repository root):
 
-  python scripts/scrape_dgsi.py                       # 2022-01-01 .. 2026-10-31
-  python scripts/scrape_dgsi.py --limit 20            # quick test run
-  python scripts/scrape_dgsi.py --parse-only          # rebuild the JSON offline
-  python scripts/scrape_dgsi.py --date-from 2024-01-01 --delay 2
+  python scripts/data/scrape_dgsi.py                       # 2022-01-01 .. 2026-10-31
+  python scripts/data/scrape_dgsi.py --limit 20            # quick test run
+  python scripts/data/scrape_dgsi.py --parse-only          # rebuild the JSON offline
+  python scripts/data/scrape_dgsi.py --date-from 2024-01-01 --delay 2
 
 Everything is written to dataset/ at the repository root (see --out-dir).
 
@@ -383,7 +383,8 @@ def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dic
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
-    dataset_dir = Path(__file__).resolve().parent.parent / "dataset"
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/
+    from paths import DATASET as dataset_dir
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp", help="DGSI database code (default: jtrp)")
     ap.add_argument("--view", help="list view id (default: known id for --db)")

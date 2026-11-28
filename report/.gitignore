@@ -8,3 +8,6 @@
 *.fdb_latexmk
 *.synctex.gz
 /DescriptionTexts.txt
+
+# Built PDF: commit it only for the submission (git add -f main.pdf)
+/main.pdf

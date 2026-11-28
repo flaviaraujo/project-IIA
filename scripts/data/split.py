@@ -8,16 +8,16 @@ on one side: it goes to the test set only if its first ruling is on or after
 the cut date. There is no randomness, hence no seed. It reads only local
 files (no network):
 
-  dataset/jtrp.json          the parsed corpus (see scripts/scrape_dgsi.py)
-  dataset/jtrp_labels.csv    area-of-law labels (see scripts/labels.py)
+  dataset/jtrp.json          the parsed corpus (see scripts/data/scrape_dgsi.py)
+  dataset/jtrp_labels.csv    area-of-law labels (see scripts/data/labels.py)
 
 and writes dataset/jtrp_split.csv (id, split, group; no text) and
-results/split.json, plus a readable summary on screen. Once the split file
+results/corpus/split.json, plus a readable summary on screen. Once the split file
 exists it is frozen: the script stops instead of writing a different split.
 
 Usage (from the repository root):
 
-  python scripts/split.py                  # offline, ~10 s, ~5.5 GB of RAM
+  python scripts/data/split.py                  # offline, ~10 s, ~5.5 GB of RAM
 """
 
 from __future__ import annotations
@@ -32,7 +32,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import DATASET, RESULTS_CORPUS, ROOT
 
 # First day of the test set. Chosen from counts only, before any model: the
 # rulings of 2026 are 17% of the labelled ones (16% once earlier proceedings
@@ -72,17 +73,17 @@ def read_rows(path: Path) -> list[list[str]] | None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
-    ap.add_argument("--dataset-dir", type=Path, default=ROOT / "dataset")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "split.json")
+    ap.add_argument("--dataset-dir", type=Path, default=DATASET)
+    ap.add_argument("--out", type=Path, default=RESULTS_CORPUS / "split.json")
     args = ap.parse_args()
 
     corpus_path = args.dataset_dir / f"{args.db}.json"
     labels_path = args.dataset_dir / f"{args.db}_labels.csv"
     split_path = args.dataset_dir / f"{args.db}_split.csv"
     if not corpus_path.exists():
-        sys.exit(f"{corpus_path} not found: run scripts/scrape_dgsi.py first")
+        sys.exit(f"{corpus_path} not found: run scripts/data/scrape_dgsi.py first")
     if not labels_path.exists():
-        sys.exit(f"{labels_path} not found: run scripts/labels.py first")
+        sys.exit(f"{labels_path} not found: run scripts/data/labels.py first")
 
     t0 = time.monotonic()
     stats: dict = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
@@ -123,7 +124,7 @@ def main() -> None:
         raise RuntimeError(f"{len(ids) - len(set(ids))} repeated ids in {corpus_path}")
     if set(labels) - set(ids):
         raise RuntimeError(f"{len(set(labels) - set(ids))} labelled ids not in the corpus: "
-                           f"run scripts/labels.py again")
+                           f"run scripts/data/labels.py again")
     both = [g for g, m in members.items() if len({split_of[i] for i, _ in m}) > 1]
     if both:
         raise RuntimeError(f"{len(both)} proceedings on both sides, e.g. {both[:3]}")

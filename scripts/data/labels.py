@@ -8,14 +8,14 @@ to an area of law (civil, criminal, labour). Rulings whose area cannot be
 told without guessing are excluded and listed with the reason. It reads only
 local files (no network):
 
-  dataset/jtrp.json          the parsed corpus (see scripts/scrape_dgsi.py)
+  dataset/jtrp.json          the parsed corpus (see scripts/data/scrape_dgsi.py)
 
 and writes dataset/jtrp_labels.csv (id, label, label source; no text) and
-results/labels.json, plus a readable summary on screen.
+results/corpus/labels.json, plus a readable summary on screen.
 
 Usage (from the repository root):
 
-  python scripts/labels.py                 # offline, ~15 s, ~5.5 GB of RAM
+  python scripts/data/labels.py                 # offline, ~15 s, ~5.5 GB of RAM
 """
 
 from __future__ import annotations
@@ -30,7 +30,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import DATASET, RESULTS_CORPUS, ROOT
 
 # Section number at the start of the field, after any stray punctuation:
 # '5ª', '3. ª', '2 . ª', '.5ª', '1^', '4º', '3,ª'.
@@ -120,14 +121,14 @@ def label_ruling(ruling: dict) -> tuple[str | None, str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
-    ap.add_argument("--dataset-dir", type=Path, default=ROOT / "dataset")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "labels.json")
+    ap.add_argument("--dataset-dir", type=Path, default=DATASET)
+    ap.add_argument("--out", type=Path, default=RESULTS_CORPUS / "labels.json")
     args = ap.parse_args()
 
     corpus_path = args.dataset_dir / f"{args.db}.json"
     labels_path = args.dataset_dir / f"{args.db}_labels.csv"
     if not corpus_path.exists():
-        sys.exit(f"{corpus_path} not found: run scripts/scrape_dgsi.py first")
+        sys.exit(f"{corpus_path} not found: run scripts/data/scrape_dgsi.py first")
 
     t0 = time.monotonic()
     stats: dict = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}

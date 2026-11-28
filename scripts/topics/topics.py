@@ -11,7 +11,12 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import normalize
 from threadpoolctl import threadpool_limits
 
-from rulings import ROOT, STOP, summaries
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import FIG_DIR, GEN_DIR, RESULTS_TOPICS
+from text.rulings import STOP, summaries
 
 # Descriptions from inspection of the three representative development rulings.
 # Key by terms so a new fit cannot silently inherit names by component number.
@@ -98,21 +103,21 @@ def main():
         yearly[year] = shares[selected].mean(axis=0).tolist()
     out = dict(development=int(dev.sum()), civil_summaries=len(docs), unassigned=int((labels < 0).sum()),
                candidate_mean_cv=means, selected_k=k, topics=topics, yearly_mean_share=yearly)
-    (ROOT / "results/topics.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    (RESULTS_TOPICS / "topics.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     table = []
     for topic in topics:
         links = [r"\href{" + e["url"] + "}{" + e["case_number"] + "}"
                  for e in topic["examples"][:2]]
         table.append(topic["name"] + " & " + ", ".join(topic["terms"][:3]) + " & "
                      + r"\newline ".join(links) + r" \\[2pt]")
-    (ROOT / "report/generated/civil_topics.tex").write_text("\n".join(table) + "\n", encoding="utf-8")
+    (GEN_DIR / "civil_topics.tex").write_text("\n".join(table) + "\n", encoding="utf-8")
     fig, ax = plt.subplots(figsize=(9, 5))
     for i, topic in enumerate(topics):
         ax.plot(years, [100 * yearly[y][i] for y in years], marker=".", label=topic["name"])
     ax.set(xlabel="Decision year (2026 through October)", ylabel="Mean topic weight (%)")
     ax.legend(loc="upper left", bbox_to_anchor=(1, 1), fontsize=8)
     fig.tight_layout()
-    fig.savefig(ROOT / "report/figures/civil_topics.pdf")
+    fig.savefig(FIG_DIR / "civil_topics.pdf")
     print(k, means)
 
 

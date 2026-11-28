@@ -4,21 +4,21 @@
 Zipf's law says that the frequency of a word is roughly inversely
 proportional to its rank, f(r) ~ f(1) / r: on a log-log plot of frequency
 against rank, a straight line with slope -1. We count the words of the
-cleaned summaries and full texts (see scripts/clean_text.py) of all rulings,
+cleaned summaries and full texts (see scripts/text/clean_text.py) of all rulings,
 fit the slope over a middle range of ranks and list the most frequent words.
 The tokeniser is deliberately simple (lower case, letters only) and is not
 the pre-processing used by the models. It reads only local files (no
 network):
 
-  dataset/jtrp.json          the parsed corpus (see scripts/scrape_dgsi.py)
+  dataset/jtrp.json          the parsed corpus (see scripts/data/scrape_dgsi.py)
 
-and writes results/zipf.json (counts, slope, most frequent words; no text)
+and writes results/corpus/zipf.json (counts, slope, most frequent words; no text)
 and report/figures/zipf.pdf (the log-log plot), plus a readable summary on
 screen.
 
 Usage (from the repository root):
 
-  python scripts/zipf.py                   # offline, ~2 min, ~5.5 GB of RAM
+  python scripts/data/zipf.py                   # offline, ~2 min, ~5.5 GB of RAM
 """
 
 from __future__ import annotations
@@ -40,9 +40,9 @@ matplotlib.use("Agg")   # write files only, no window
 matplotlib.rcParams["pdf.fonttype"] = 42
 import matplotlib.pyplot as plt
 
-from clean_text import clean_full_text, clean_summary, judge_names_re
-
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import DATASET, FIG_DIR, RESULTS_CORPUS, ROOT
+from text.clean_text import clean_full_text, clean_summary, judge_names_re
 
 # Lower-case words of letters only, as word_tokenize + isalpha() in the
 # practical classes: numbers ("483", "2024") and punctuation are dropped, so
@@ -126,14 +126,14 @@ def plot(counts: dict[str, Counter], stats: dict, out_path: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
-    ap.add_argument("--dataset-dir", type=Path, default=ROOT / "dataset")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "zipf.json")
-    ap.add_argument("--figure", type=Path, default=ROOT / "report" / "figures" / "zipf.pdf")
+    ap.add_argument("--dataset-dir", type=Path, default=DATASET)
+    ap.add_argument("--out", type=Path, default=RESULTS_CORPUS / "zipf.json")
+    ap.add_argument("--figure", type=Path, default=FIG_DIR / "zipf.pdf")
     args = ap.parse_args()
 
     corpus_path = args.dataset_dir / f"{args.db}.json"
     if not corpus_path.exists():
-        sys.exit(f"{corpus_path} not found: run scripts/scrape_dgsi.py first")
+        sys.exit(f"{corpus_path} not found: run scripts/data/scrape_dgsi.py first")
 
     t0 = time.monotonic()
     stats: dict = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}

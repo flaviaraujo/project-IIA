@@ -10,22 +10,22 @@ and the signatures, and mask case numbers, section names, court names and judges
 whole text. Words that describe the case ("registo criminal", "acidente de
 trabalho") are kept. Other scripts import the functions:
 
-  from clean_text import clean_full_text, clean_summary, judge_names_re
+  from text.clean_text import clean_full_text, clean_summary, judge_names_re
 
 Run on its own, it checks the cleaning on the whole corpus. It reads only
 local files (no network):
 
-  dataset/jtrp.json          the parsed corpus (see scripts/scrape_dgsi.py)
-  dataset/jtrp_labels.csv    area-of-law labels (see scripts/labels.py)
+  dataset/jtrp.json          the parsed corpus (see scripts/data/scrape_dgsi.py)
+  dataset/jtrp_labels.csv    area-of-law labels (see scripts/data/labels.py)
 
-and writes results/cleaning.json (how often each rule applies, leak words
+and writes results/corpus/cleaning.json (how often each rule applies, leak words
 before and after cleaning per label, empty texts; no text), plus a readable
 summary on screen.
 
 Usage (from the repository root):
 
-  python scripts/clean_text.py                       # offline, ~5.5 GB of RAM
-  python scripts/clean_text.py --show 277a8cf0       # print a ruling before/after
+  python scripts/text/clean_text.py                       # offline, ~5.5 GB of RAM
+  python scripts/text/clean_text.py --show 277a8cf0       # print a ruling before/after
 """
 
 from __future__ import annotations
@@ -42,7 +42,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import DATASET, RESULTS_CORPUS, ROOT
 
 # ---- Header --------------------------------------------------------------- #
 # The opening formula and the "Relatório" heading are always near the top;
@@ -116,7 +117,7 @@ ACCENTS = {"a": "[aáàâãä]", "e": "[eéèêë]", "i": "[iíìîï]", "o": "[
 
 # ---- Checks --------------------------------------------------------------- #
 # The header is short compared with the ruling (median full text 7,508 words,
-# results/corpus_stats.json); losing more than this means a rule cut content.
+# results/corpus/corpus_stats.json); losing more than this means a rule cut content.
 MAX_REMOVED_SHARE = 0.5
 # Leak words counted in the first characters, where the header used to be.
 HEAD_CHECK = 1000
@@ -286,8 +287,8 @@ def share(n: int, total: int) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
-    ap.add_argument("--dataset-dir", type=Path, default=ROOT / "dataset")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "cleaning.json")
+    ap.add_argument("--dataset-dir", type=Path, default=DATASET)
+    ap.add_argument("--out", type=Path, default=RESULTS_CORPUS / "cleaning.json")
     ap.add_argument("--show", nargs="+", metavar="ID",
                     help="print these rulings (id prefix) before and after cleaning, write nothing")
     args = ap.parse_args()
@@ -295,9 +296,9 @@ def main() -> None:
     corpus_path = args.dataset_dir / f"{args.db}.json"
     labels_path = args.dataset_dir / f"{args.db}_labels.csv"
     if not corpus_path.exists():
-        sys.exit(f"{corpus_path} not found: run scripts/scrape_dgsi.py first")
+        sys.exit(f"{corpus_path} not found: run scripts/data/scrape_dgsi.py first")
     if not labels_path.exists():
-        sys.exit(f"{labels_path} not found: run scripts/labels.py first")
+        sys.exit(f"{labels_path} not found: run scripts/data/labels.py first")
 
     t0 = time.monotonic()
     print(f"loading {corpus_path} ...", file=sys.stderr)

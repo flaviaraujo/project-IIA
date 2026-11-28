@@ -6,21 +6,25 @@ from multiprocessing import Pool
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+import sys
+
 import numpy as np
 
-from agreement import PARTS, read_gold, scored
-from annotation_sample import annotation_passage
-from entities import entities
-from rulings import DATASET, ROOT, rows, rulings
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import CITATIONS, EXTRACTION_DIR, RESULTS_EXTRACTION
+from annotation.agreement import PARTS, read_gold, scored
+from annotation.annotation_sample import annotation_passage
+from extraction.entities import entities
+from text.rulings import rows, rulings
 
 
 def gold_standard():
-    sample = rows(DATASET / "jtrp_annotation.csv")
+    sample = rows(CITATIONS / "jtrp_sample.csv")
     ids = {r["id"] for r in sample if r["set"] in {"double", "single"}}
     double = {r["id"] for r in sample if r["set"] == "double"}
     if len(ids) != 100:
         raise ValueError("Expected the frozen 100-document evaluation set")
-    folder = ROOT / "annotation"
+    folder = CITATIONS
     gold = read_gold(folder / "gold_flavia.csv", ids)
     other = read_gold(folder / "gold_matilda.csv", double)
     decisions = {(r["id"], r["part"], r["citation"]): r["decision"]
@@ -69,11 +73,11 @@ def evaluate():
         result[level] = dict(tp=tp, fp=fp, fn=fn, precision=tp/(tp+fp), recall=tp/(tp+fn),
                              precision_ci95=np.quantile(t/(t+f), [.025,.975]).tolist(),
                              recall_ci95=np.quantile(t/(t+n), [.025,.975]).tolist())
-    local = DATASET / "raw" / "extraction"
+    local = EXTRACTION_DIR
     local.mkdir(parents=True, exist_ok=True)
     (local / "sample.json").write_text(json.dumps(predictions, indent=2), encoding="utf-8")
     output = json.dumps(result, indent=2)
-    (ROOT / "results/extraction.json").write_text(output, encoding="utf-8")
+    (RESULTS_EXTRACTION / "extraction.json").write_text(output, encoding="utf-8")
     print(output)
 
 
@@ -83,7 +87,7 @@ def extract_record(record):
 
 
 def extract_corpus():
-    folder = DATASET / "raw" / "extraction"
+    folder = EXTRACTION_DIR
     folder.mkdir(parents=True, exist_ok=True)
     destination = folder / "rulings.jsonl"
     with NamedTemporaryFile(dir=folder, mode="w", encoding="utf-8", delete=False) as stream:

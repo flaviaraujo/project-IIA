@@ -123,7 +123,7 @@ test set of the most recent rulings, used only once at the end
 %   labour) and before any model was trained: kept at 0.80. Criminal should
 %   be easy, but civil and labour are both mostly appeals (APELACAO) on
 %   overlapping matters, and labour has only 9.7% of the rulings
-%   (results/labels.json). The floor of 0.60 per class is, therefore, the
+%   (results/corpus/labels.json). The floor of 0.60 per class is, therefore, the
 %   real test; a higher macro-F1 bar would be a guess without data.
 RQ1 & Area-of-law classification
     & macro-F1 $\geq 0.80$ on the test set, with the 95\% confidence interval
@@ -149,7 +149,7 @@ RQ4 & Similarity search
     & precision at 5 $\geq 0.6$ on 20 query rulings; a result is relevant
       if it deals with the same legal question, as judged by group members\\
 % RQ5: summaries are ~40x shorter than full texts (median 175 vs 7508 words,
-%   results/corpus_stats.json). A gap under 0.02 is about the noise of a
+%   results/corpus/corpus_stats.json). A gap under 0.02 is about the noise of a
 %   test set of 1.5-2k rulings. 10% of the time leaves room for fixed
 %   costs (loading data and models) on top of the shorter input.
 RQ5 & Summary vs.\ full text
@@ -214,8 +214,8 @@ ruling's document number, leaving 9\,579. In 14 rulings, the full text had
 been stored in the complaints field and we moved it back; only three have no
 full text. We had first tried a third-party scraping service, but it returned
 no full texts and about 20\% of its results were duplicates.
-% All numbers in this paragraph: scripts/corpus_stats.py
-% -> results/corpus_stats.json.
+% All numbers in this paragraph: scripts/data/corpus_stats.py
+% -> results/corpus/corpus_stats.json.
 
 \paragraph{Terms of use.}
 dgsi.pt has no licence, terms of use or \texttt{robots.txt}, so we rely on
@@ -253,8 +253,8 @@ over the period. The criminal class also includes appeals on regulatory offences
 (\emph{contra-ordena\c{c}\~oes}) other than labour ones. This leaves 9\,553
 rulings: 6\,848 civil (71.7\%), 1\,779 criminal (18.6\%) and 926 labour
 (9.7\%), with all three classes in every year.
-% All numbers in this paragraph: scripts/labels.py -> results/labels.json,
-% except the 104 variants: scripts/corpus_stats.py -> results/corpus_stats.json (section_raw).
+% All numbers in this paragraph: scripts/data/labels.py -> results/corpus/labels.json,
+% except the 104 variants: scripts/data/corpus_stats.py -> results/corpus/corpus_stats.json (section_raw).
 
 \paragraph{Length.}
 We measure length in words, i.e.\ tokens separated by white space, which does
@@ -273,8 +273,8 @@ BERT-type models such as BERTimbau~\cite{souza2020bertimbau}, and so are 3.1\%
 of the civil, 5.9\% of the criminal and 4.0\% of the labour summaries. As a word
 is at least one subword token, these shares are lower bounds: such a model would
 read only the beginning of every full text.
-% All numbers in this paragraph: scripts/corpus_stats.py
-% -> results/corpus_stats.json (corpus, labels).
+% All numbers in this paragraph: scripts/data/corpus_stats.py
+% -> results/corpus/corpus_stats.json (corpus, labels).
 
 \paragraph{Language.}
 The rulings are written in European Portuguese, as decisions of a Portuguese
@@ -306,7 +306,7 @@ occur only once. The full texts have 47 times as many tokens as the summaries
 (90.8 million against 1.9 million), but only 4.8 times as many distinct words.
 Both ends matter for the pre-processing: stop-word lists remove the head, and
 a minimum document frequency removes the tail.
-% All numbers in this paragraph: scripts/zipf.py -> results/zipf.json
+% All numbers in this paragraph: scripts/data/zipf.py -> results/corpus/zipf.json
 % (the ratios 47 and 4.8 are tokens and types of full_text / summary).
 
 \begin{figure}
@@ -320,12 +320,12 @@ cleaned summaries and full texts of all 9\,579 rulings. The dotted lines show
 $f(1)/r$; the slopes are fitted between ranks 10 and 10\,000.}
 \label{fig:zipf}
 \end{figure}
-% Figure: scripts/zipf.py -> report/figures/zipf.pdf.
+% Figure: scripts/data/zipf.py -> report/figures/zipf.pdf.
 
 \subsection{Manual Annotation}
 We annotated by hand the legal provisions cited in a sample of rulings, as the
 gold standard for the extraction (RQ3). The guidelines
-(\texttt{annotation/guidelines.md} in the repository) define the canonical
+(\texttt{annotation/citations/guidelines.md} in the repository) define the canonical
 form (e.g.\ \texttt{CPP:410/2/c}), what counts and what does not (articles of
 the parties' pleadings, case law, EU law), and a rule for each hard case, such
 as ``todos do CPC'', ranges of articles and ``do mesmo diploma''. A full text
@@ -344,7 +344,7 @@ three annotators who do not develop the extractor. Both annotators also
 annotated five rulings of the development set as a pilot, to test the
 guidelines. Whoever develops the extractor does not annotate before the
 extractor is frozen.
-% All numbers in this paragraph: scripts/annotation_sample.py -> results/annotation_sample.json.
+% All numbers in this paragraph: scripts/annotation/annotation_sample.py -> results/annotation/annotation_sample.json.
 
 Two of us annotated the pilot and the 20 double rulings. Both rounds were
 done in one pass, so the rules added to the guidelines after them did not
@@ -362,12 +362,12 @@ and letter (0.933--0.991). These intervals rest on 20 rulings only, and the
 interval of kappa, 1.00--1.00, only shows that no resample can hold a
 disagreement that never occurred, not that kappa is certain. The 10 rows
 written by one annotator only fall in four rulings. We discussed each and
-recorded the decision in \texttt{annotation/adjudication.csv} instead of
+recorded the decision in \texttt{annotation/citations/adjudication.csv} instead of
 correcting the files: 7 kept and 3 dropped (a slip in the article number, an
 act corrected by the annotator instead of written as cited, and a number
 read as an article).
-% Agreement: scripts/agreement.py -> results/agreement.json (pilot:
-% results/agreement_pilot.json); kept/dropped: annotation/adjudication.csv.
+% Agreement: scripts/annotation/agreement.py -> results/annotation/agreement.json (pilot:
+% results/annotation/agreement_pilot.json); kept/dropped: annotation/citations/adjudication.csv.
 
 \section{Methodology}
 \label{sec:method}
@@ -400,7 +400,7 @@ rulings, for example in \emph{juiz de instru\c{c}\~ao criminal} (investigating
 judge), which belongs to the case. The summaries need almost no cleaning (case
 numbers in 43, court names in 71). Three rulings have no full text and four no
 summary; they are left out only of the experiments on that text.
-% All numbers in this paragraph: scripts/clean_text.py -> results/cleaning.json.
+% All numbers in this paragraph: scripts/text/clean_text.py -> results/corpus/cleaning.json.
 
 \paragraph{Tokenisation and normalisation.}
 Our tokeniser keeps the references that matter in legal text as single
@@ -426,7 +426,7 @@ tractable, we lemmatise each distinct word form once, out of context, and
 reuse its lemma (about 137\,000 word forms in under a minute). This loses the disambiguation of
 forms such as \emph{casa} (noun or verb).
 % Legal stopwords: preprocess.LEGAL_STOPWORDS; shares per area:
-% results/preprocessing.json (legal_stopwords_document_share_full_text).
+% results/corpus/preprocessing.json (legal_stopwords_document_share_full_text).
 
 Table~\ref{tab:vocabulary} shows the effect of each step on the development
 set. For example, the start of one summary, \emph{``As questões a que se
@@ -440,7 +440,7 @@ NLTK stopwords remove 38\% of the tokens of both, and the legal stopwords a
 further 7\%, with almost no effect on the vocabulary. Stemming is the most
 aggressive step: it cuts the vocabulary by 60\% on the summaries and 56\% on
 the full texts, against 39\% and 32\% for lemmas.
-% scripts/preprocess.py -> results/preprocessing.json; example: ruling
+% scripts/text/preprocess.py -> results/corpus/preprocessing.json; example: ruling
 % 034ab5a7 (dataset/raw/preprocessing_examples.json, not in git).
 
 \input{generated/tab_vocabulary}
@@ -453,7 +453,7 @@ within 0.003 of each other (mean macro-F1 of the two models from 0.937 to
 step with a clear loss (0.931). We therefore keep the simplest pipeline, the
 tokens alone, and test each step again on the best configuration in the
 ablation (Section~\ref{sec:results}).
-% scripts/classify.py cv -> results/classification/cv.json (preprocessing).
+% scripts/classification/classify.py cv -> results/classification/cv.json (preprocessing).
 
 \input{generated/tab_cv_preprocessing}
 
@@ -555,7 +555,7 @@ civil, 18.6\% criminal and 9.6\% labour in development, and 71.4\%, 18.5\% and
 10.1\% (153 rulings) in test. The split file also gives the proceedings of each
 ruling, so that cross-validation folds can keep them together, and the script
 refuses to write a different split once the file exists.
-% All numbers in this paragraph: scripts/split.py -> results/split.json.
+% All numbers in this paragraph: scripts/data/split.py -> results/corpus/split.json.
 
 \paragraph{Cross-validation and model selection.}
 All choices are made by 5-fold cross-validation on the development set. The
@@ -665,7 +665,7 @@ text a lawyer reads, so they are not leakage, but they are habits of the
 judges of one court, and a model trained on Porto may transfer less well to
 other courts (Section~\ref{sec:ethics}).
 % Top terms: results/classification/cv.json (top_terms). Shares per area:
-% python scripts/term_contexts.py Fim Mª Adjunto Dispositivo parecer
+% python scripts/text/term_contexts.py Fim Mª Adjunto Dispositivo parecer
 % (development set; printed on screen, not saved).
 
 \subsection{Topics and Clusters}

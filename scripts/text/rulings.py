@@ -1,9 +1,13 @@
 """Stream the DGSI JSON array and prepare cleaned, labelled ruling summaries."""
 import csv
 import json
+import sys
+from pathlib import Path
 
-from clean_text import clean_summary, judge_names_re
-from preprocess import DATASET, LABELS, LEGAL_STOPWORDS, ROOT
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import DATASET
+from text.clean_text import clean_summary, judge_names_re
+from text.preprocess import LABELS, LEGAL_STOPWORDS
 
 
 def rulings():

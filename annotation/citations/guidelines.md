@@ -5,7 +5,7 @@ ruling. The annotations are the gold standard against which the extractor of
 cited provisions is measured with precision and recall (RQ3 in the paper).
 Two annotators who follow them on the same ruling should write the same rows.
 
-Sample and texts: `python scripts/annotation_sample.py` (see the README).
+Sample and texts: `python scripts/annotation/annotation_sample.py` (see the README).
 
 ## 1. Task
 
@@ -217,7 +217,7 @@ discussion; the rule is then added here (Section 7).
 
 ## 6. Format
 
-One CSV per annotator, `annotation/gold_<name>.csv`, UTF-8, one row per
+One CSV per annotator, `annotation/citations/gold_<name>.csv`, UTF-8, one row per
 distinct provision and part:
 
 ```
@@ -240,7 +240,7 @@ id,part,citation,note
 1. **Pilot**: both annotators annotate the five pilot rulings (`order` p1 to
    p5, from the development set) alone, then compare and update these
    guidelines. Pilot rows are not part of the gold standard.
-2. **Main round**: the 100 rulings of `dataset/jtrp_annotation.csv`, in the
+2. **Main round**: the 100 rulings of `annotation/citations/jtrp_sample.csv`, in the
    order given. The 20 with `set = double` are annotated by both annotators
    alone, without talking about them; the rest by one annotator.
 3. **Agreement and adjudication**: Cohen's kappa on the double set; each
@@ -254,7 +254,7 @@ id,part,citation,note
 |---|---|---|
 | 2026-11-17 | Section 5, rule 3: ranges of numbers and letters are written out like ranges of articles ("art. 71.º, n.º 2, als. a) a f), do CP" → `CP:71/2/a` … `CP:71/2/f`). | Pilot p5: one annotator wrote the range out, the other only `CP:71/2`; all 7 disagreements of the pilot. |
 | 2026-11-17 | Section 2: a letter cited without a number ("art. 8.º, als. a) e b)") → the article only (`DL446/1985:8`), with a `note`. | Pilot p1: both annotators did so, but no rule said it; the canonical form has no place for a letter without a number. |
-| 2026-11-17 | Section 2: the number of an act keeps its letter ("Portaria n.º 350-A/2025" → `P350-A/2025:17`). | Double set: both annotators wrote it so; `scripts/agreement.py` rejected the form and now accepts it. |
+| 2026-11-17 | Section 2: the number of an act keeps its letter ("Portaria n.º 350-A/2025" → `P350-A/2025:17`). | Double set: both annotators wrote it so; `scripts/annotation/agreement.py` rejected the form and now accepts it. |
 | 2026-11-17 | Section 1: every distinct canonical form cited in a part is a row ("art. 57.º" and "art. 57.º, n.º 1" → `LAD:57`, `LAD:57/1`). | Double set 006, 012: one annotator also wrote the bare article, the other did not (3 of 7 scored disagreements, fine level only). |
 | 2026-11-17 | Section 5, rule 7: a typo is a misspelt form only; an act that seems wrong is written as cited ("art. 344.º, n.º 2 do CPC" → `CPC:344/2`), with a `note`. | Double set 009: one annotator corrected the act to `CC`; correcting needs legal judgement that the extractor cannot have. |
 | 2026-11-18 | Section 2, codes table: added `CCP`, `LAD`, `LCS`, `EAJ`, `RDSP`, `CEPMPL` and `LOSJ`. | Pilot and double set: acts not in the table, coded by both annotators with the rule for new acts (abbreviation or initials).|

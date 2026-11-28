@@ -9,8 +9,8 @@ leak of the label that clean_text.py did not remove.
 
 Usage (from the repository root):
 
-  python scripts/term_contexts.py Fim Mª Adjunto Dispositivo
-  python scripts/term_contexts.py parecer --examples 5 --field summary
+  python scripts/text/term_contexts.py Fim Mª Adjunto Dispositivo
+  python scripts/text/term_contexts.py parecer --examples 5 --field summary
 """
 
 from __future__ import annotations
@@ -18,9 +18,12 @@ from __future__ import annotations
 import argparse
 import random
 import re
+import sys
 from collections import Counter
+from pathlib import Path
 
-from preprocess import LABELS, load_corpus
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from text.preprocess import LABELS, load_corpus
 
 
 def main() -> None:

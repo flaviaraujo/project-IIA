@@ -7,9 +7,13 @@ from pathlib import Path
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from rulings import ROOT, STOP, rows, summaries
+import sys
 
-MANIFEST = ROOT / "results/similarity_queries.csv"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import SIMILARITY
+from text.rulings import STOP, rows, summaries
+
+MANIFEST = SIMILARITY / "queries.csv"
 FIELDS = ["query_id", "query_url", "rank", "result_id", "result_url", "cosine"]
 
 

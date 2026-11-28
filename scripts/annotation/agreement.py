@@ -2,8 +2,8 @@
 """Measure the agreement of two annotators on the cited legal provisions.
 
 Two annotators annotate the same rulings of the annotation sample alone (set
-"double" of dataset/jtrp_annotation.csv, or the pilot rulings), following
-annotation/guidelines.md. Each writes, per ruling and part (summary or
+"double" of annotation/citations/jtrp_sample.csv, or the pilot rulings), following
+annotation/citations/guidelines.md. Each writes, per ruling and part (summary or
 passage), the set of distinct provisions cited, e.g. CC:483.
 
 Cohen's kappa needs units that both annotators judge yes or no. A set of
@@ -22,19 +22,19 @@ imagines, and kappa with it. We, therefore, report two measures:
 Both come with a 95% bootstrap interval over the rulings. It reads only local
 files (no network):
 
-  dataset/jtrp_annotation.csv     the sample (see scripts/annotation_sample.py)
-  annotation/gold_<name>.csv      one file per annotator (guidelines, Section 6)
+  annotation/citations/jtrp_sample.csv     the sample (see scripts/annotation/annotation_sample.py)
+  annotation/citations/gold_<name>.csv      one file per annotator (guidelines, Section 6)
 
-and writes results/agreement.json (results/agreement_pilot.json for the
-pilot) and annotation/adjudication.csv (adjudication_pilot.csv): one row per
+and writes results/annotation/agreement.json (results/annotation/agreement_pilot.json for the
+pilot) and annotation/citations/adjudication.csv (adjudication_pilot.csv): one row per
 citation written by only one annotator, with empty columns decision (keep or
 drop) and reason, for the annotators to fill in together. A file that already
 has a decision is never overwritten.
 
 Usage (from the repository root):
 
-  python scripts/agreement.py --annotators matilda diogo        # offline, ~1 s
-  python scripts/agreement.py --annotators matilda diogo --set pilot
+  python scripts/annotation/agreement.py --annotators matilda diogo        # offline, ~1 s
+  python scripts/annotation/agreement.py --annotators matilda diogo --set pilot
 """
 
 from __future__ import annotations
@@ -49,7 +49,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import CITATIONS, RESULTS_ANNOTATION, ROOT
 
 SEED = 42
 # Resamples of the rulings for the 95% intervals; more change the third
@@ -187,28 +188,27 @@ def has_decision(path: Path) -> bool:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--annotators", nargs=2, required=True, metavar=("A", "B"),
-                    help="names in annotation/gold_<name>.csv")
+                    help="names in annotation/citations/gold_<name>.csv")
     ap.add_argument("--set", choices=("double", "pilot"), default="double")
     ap.add_argument("--db", default="jtrp")
-    ap.add_argument("--dataset-dir", type=Path, default=ROOT / "dataset")
-    ap.add_argument("--annotation-dir", type=Path, default=ROOT / "annotation")
+    ap.add_argument("--annotation-dir", type=Path, default=CITATIONS)
     ap.add_argument("--out", type=Path, default=None,
-                    help="default results/agreement.json (agreement_pilot.json for the pilot)")
+                    help="default results/annotation/agreement.json (agreement_pilot.json for the pilot)")
     args = ap.parse_args()
 
     suffix = "" if args.set == "double" else "_pilot"
-    out_path = args.out or ROOT / "results" / f"agreement{suffix}.json"
+    out_path = args.out or RESULTS_ANNOTATION / f"agreement{suffix}.json"
     adjudication_path = args.annotation_dir / f"adjudication{suffix}.csv"
-    sample_path = args.dataset_dir / f"{args.db}_annotation.csv"
+    sample_path = args.annotation_dir / f"{args.db}_sample.csv"
     if not sample_path.exists():
-        sys.exit(f"{sample_path} not found: run scripts/annotation_sample.py first")
+        sys.exit(f"{sample_path} not found: run scripts/annotation/annotation_sample.py first")
     name_a, name_b = args.annotators
     if name_a == name_b:
         sys.exit("give two different annotators")
     gold_paths = [args.annotation_dir / f"gold_{name}.csv" for name in (name_a, name_b)]
     for p in gold_paths:
         if not p.exists():
-            sys.exit(f"{p} not found: one file per annotator (annotation/guidelines.md, Section 6)")
+            sys.exit(f"{p} not found: one file per annotator (annotation/citations/guidelines.md, Section 6)")
 
     t0 = time.monotonic()
     stats: dict = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}

@@ -11,14 +11,14 @@ files (no network):
   dataset/jtrp_results.json.bak the earlier Apify export (optional; only used
                                 for the duplicate rate of that service)
   dataset/jtrp_labels.csv       the area-of-law labels (optional; see
-                                scripts/labels.py)
+                                scripts/data/labels.py)
 
-and writes results/corpus_stats.json, plus a readable summary on screen.
+and writes results/corpus/corpus_stats.json, plus a readable summary on screen.
 
 Usage (from the repository root):
 
-  python scripts/corpus_stats.py
-  python scripts/corpus_stats.py --db-total 64375   # size of the TRP database
+  python scripts/data/corpus_stats.py
+  python scripts/data/corpus_stats.py --db-total 64375   # size of the TRP database
 """
 
 from __future__ import annotations
@@ -32,7 +32,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import DATASET, RESULTS_CORPUS, ROOT
 
 # Number of rulings in the whole TRP database, as shown on www.dgsi.pt on the
 # snapshot date (November 2026). Used only to say what share of it we took.
@@ -70,8 +71,8 @@ def n_words(text: str | None) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
-    ap.add_argument("--dataset-dir", type=Path, default=ROOT / "dataset")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "corpus_stats.json")
+    ap.add_argument("--dataset-dir", type=Path, default=DATASET)
+    ap.add_argument("--out", type=Path, default=RESULTS_CORPUS / "corpus_stats.json")
     ap.add_argument("--db-total", type=int, default=DB_TOTAL_DEFAULT,
                     help=f"rulings in the whole database (default: {DB_TOTAL_DEFAULT})")
     args = ap.parse_args()
@@ -83,7 +84,7 @@ def main() -> None:
     apify_path = ds / f"{args.db}_results.json.bak"
     for p in (index_path, corpus_path):
         if not p.exists():
-            sys.exit(f"{p} not found: run scripts/scrape_dgsi.py first")
+            sys.exit(f"{p} not found: run scripts/data/scrape_dgsi.py first")
 
     stats: dict = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
@@ -170,7 +171,7 @@ def main() -> None:
         stats["apify_export"] = None
 
     # ---- 5. Labels: lengths per area of law ------------------------------- #
-    # Counts per label and year are in results/labels.json (scripts/labels.py)
+    # Counts per label and year are in results/corpus/labels.json (scripts/data/labels.py)
     # and are not repeated here. Lengths per label show whether length alone
     # would tell the classes apart, and how much a length limit cuts per class.
     labels_path = ds / f"{args.db}_labels.csv"
@@ -183,7 +184,7 @@ def main() -> None:
                 by_label.setdefault(label_of[r["id"]], []).append(r)
         if sum(len(v) for v in by_label.values()) != len(label_of):
             raise RuntimeError(f"{labels_path.name} has ids that are not in the corpus: "
-                               "rerun scripts/labels.py on this corpus")
+                               "rerun scripts/data/labels.py on this corpus")
         per_label = {}
         for label, rulings in sorted(by_label.items()):
             summary = [n_words(r.get("summary")) for r in rulings]

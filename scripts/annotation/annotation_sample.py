@@ -2,14 +2,14 @@
 """Select the rulings for the manual annotation of cited legal provisions.
 
 The information extraction (cited articles, e.g. CC:483) is evaluated against
-a gold standard annotated by hand (see annotation/guidelines.md). A full text
+a gold standard annotated by hand (see annotation/citations/guidelines.md). A full text
 cites dozens of articles, too many to annotate 100 rulings by hand, so each
 ruling is annotated on two parts: its summary, and a passage of whole
 paragraphs of the full text (at least PASSAGE_WORDS words) starting at a
 random paragraph. Other scripts import the passage, so that the extractor
 reads exactly the text that was annotated:
 
-  from annotation_sample import annotation_passage
+  from annotation.annotation_sample import annotation_passage
 
 The 100 rulings come from the test set, because the extractor is developed on
 the development set and the test set is not used before the end. They are
@@ -18,19 +18,19 @@ annotated by two people, for the inter-annotator agreement. A few pilot
 rulings from the development set are used to try out the guidelines. It reads
 only local files (no network):
 
-  dataset/jtrp.json          the parsed corpus (see scripts/scrape_dgsi.py)
-  dataset/jtrp_labels.csv    area-of-law labels (see scripts/labels.py)
-  dataset/jtrp_split.csv     development/test split (see scripts/split.py)
+  dataset/jtrp.json          the parsed corpus (see scripts/data/scrape_dgsi.py)
+  dataset/jtrp_labels.csv    area-of-law labels (see scripts/data/labels.py)
+  dataset/jtrp_split.csv     development/test split (see scripts/data/split.py)
 
-and writes dataset/jtrp_annotation.csv (order, id, label, set; no text) and
-results/annotation_sample.json, plus one text file per ruling for the
+and writes annotation/citations/jtrp_sample.csv (order, id, label, set; no text) and
+results/annotation/annotation_sample.json, plus one text file per ruling for the
 annotators in dataset/raw/annotation/ (not in the repository). Once the
 sample file exists it is frozen: the script stops instead of drawing a
 different sample.
 
 Usage (from the repository root):
 
-  python scripts/annotation_sample.py      # offline, ~10 s, ~5.5 GB of RAM
+  python scripts/annotation/annotation_sample.py      # offline, ~10 s, ~5.5 GB of RAM
 """
 
 from __future__ import annotations
@@ -46,7 +46,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
+from paths import CITATIONS, DATASET, RESULTS_ANNOTATION, ROOT
 
 SEED = 42
 # The assignment asks for at least 100 annotated documents.
@@ -122,14 +123,14 @@ def describe(values: list[int]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
-    ap.add_argument("--dataset-dir", type=Path, default=ROOT / "dataset")
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "annotation_sample.json")
+    ap.add_argument("--dataset-dir", type=Path, default=DATASET)
+    ap.add_argument("--out", type=Path, default=RESULTS_ANNOTATION / "annotation_sample.json")
     args = ap.parse_args()
 
     corpus_path = args.dataset_dir / f"{args.db}.json"
     labels_path = args.dataset_dir / f"{args.db}_labels.csv"
     split_path = args.dataset_dir / f"{args.db}_split.csv"
-    sample_path = args.dataset_dir / f"{args.db}_annotation.csv"
+    sample_path = CITATIONS / f"{args.db}_sample.csv"
     texts_dir = args.dataset_dir / "raw" / "annotation"
     for p, script in ((corpus_path, "scrape_dgsi.py"), (labels_path, "labels.py"),
                       (split_path, "split.py")):
