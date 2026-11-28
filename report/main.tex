@@ -582,11 +582,14 @@ rulings, and the difference between two configurations is resampled in pairs,
 on the same rulings.
 
 \paragraph{Software and hardware.}
-We used Python 3.13 with scikit-learn 1.9.1, NumPy 2.3.5, NLTK 3.10.4,
-spaCy 3.8.18 and sentence-transformers, with every version pinned in
-\texttt{requirements.txt} and every seed fixed at 42. All runs used one
-Windows~11 laptop with an AMD processor (16 logical cores) and no GPU.
-% Hardware: results/classification/cv.json (hardware).
+Every package version is pinned in \texttt{requirements.txt} (among them
+scikit-learn 1.9.1, NumPy 2.3.5, NLTK 3.10.4, spaCy 3.8.18 and
+sentence-transformers 6.3.0), and every seed is fixed at 42.
+Cross-validation ran with Python 3.13 on a Windows~11 laptop with an AMD
+processor (16 logical cores), and the final test with Python 3.14 on a Linux
+computer (16 logical cores, 15\,GB of RAM); neither has a GPU. Times measured
+on the two computers are not directly comparable.
+% Hardware: results/classification/cv.json and test.json (hardware).
 
 \section{Results}
 \label{sec:results}
@@ -596,7 +599,53 @@ TODO
 % the measurements.
 
 \subsection{Classification}
-TODO
+\input{generated/classification_macros}
+Table~\ref{tab:classification} gives the test results of the configurations
+fixed before the test set was read (Section~\ref{sec:setup}). The
+configuration chosen by cross-validation, a linear SVM ($C=10$) on TF-IDF
+word unigrams of the full text, reaches a macro-F1 of \clsBestTest{} on the
+\clsTestRulings{} test rulings (95\% interval \clsBestLow--\clsBestHigh) and an
+accuracy of \clsBestAcc, against \clsMajorityTest{} for the majority-class
+baseline. Its cross-validation estimate, \clsBestCV, lies inside this
+interval: neither the newer rulings of 2026 nor the choice among many
+configurations on the development set made the estimate optimistic. Every
+configuration scores within 0.008 of its cross-validation estimate, and the
+three best keep their order; only the three around 0.94--0.95 change places,
+with overlapping intervals.
+
+Paired differences on the same test rulings confirm the ablation. Logistic
+regression on the same features is 0.005 lower, but the 95\% interval of the
+difference includes zero ($-0.002$ to $0.012$), so the two classifiers cannot
+be told apart on the test set. Every other configuration is worse than the
+chosen one, with an interval above zero: the first 1\,000 words by 0.010
+(0.002 to 0.019), the summary by 0.043 (0.031 to 0.058), Complement Naive
+Bayes by 0.047 (0.031 to 0.064) and the sentence embeddings by 0.049 (0.035 to
+0.064).
+% Numbers: results/classification/test.json (macro_f1_ci95, difference_to_best).
+
+\input{generated/tab_classification}
+
+Table~\ref{tab:perclass} and Fig.~\ref{fig:confusion} give the results per
+area. The model misclassifies 7 of the \clsTestRulings{} test rulings.
+Criminal law is the easiest area: one criminal ruling is predicted civil, and
+no ruling of another area is predicted criminal. Labour law is the hardest, as
+expected from its small share and its overlap with civil law: 5 of its 153
+rulings are predicted civil (recall 0.967), and one civil ruling is predicted
+labour. Its F1, \clsFoneLabour, is still far above the floor of 0.60 set for
+RQ1. Section~\ref{sec:discussion} analyses these errors together with those
+made in cross-validation.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.45\linewidth]{figures/confusion.pdf}
+\caption{Confusion matrix of the configuration chosen by cross-validation, on
+the test set. Each cell gives the number of rulings and the share of its row.}
+\label{fig:confusion}
+\Description{A three-by-three matrix with the true area in rows and the
+predicted area in columns. Almost every ruling is on the diagonal: 1077 civil,
+278 criminal and 148 labour rulings are right. Five labour rulings are
+predicted civil, one criminal ruling civil, and one civil ruling labour.}
+\end{figure}
 
 \subsection{Ablation Study}
 All figures in this subsection are cross-validation results on the
@@ -730,18 +779,130 @@ at five awaits their judgements.
 TODO
 
 \subsection{Error Analysis}
-TODO
-% at least 30 misclassified cases, grouped into categories with
-% counts, and one example per category.
+\label{sec:errors}
+% Categories and a note per ruling: results/classification/errors.csv,
+% read by hand with scripts/classification/error_texts.py (texts not in git).
+We read every error of the chosen configuration, 36 rulings in all: the 7 of
+the test set and the 29 out-of-fold errors of cross-validation. For each, we
+read the summary, the start and end of the full text, and the metadata that
+the classifier does not see (court section, type of procedure, descriptors).
+Table~\ref{tab:errors} groups them by cause.
+
+\begin{table}
+\centering
+\caption{Errors of the chosen configuration, grouped by cause: all 7 on the
+test set and all 29 out-of-fold errors of cross-validation (CV).}
+\label{tab:errors}
+\small
+\begin{tabular}{|l|l|r|r|r|}
+\hline
+Cause & True $\to$ predicted & Test & CV & Total\\
+\hline
+Wrong label (metadata against text) & mixed & 2 & 4 & 6\\
+Labour: question of civil procedure & labour $\to$ civil & 3 & 9 & 12\\
+Labour: question of civil law & labour $\to$ civil & 1 & 4 & 5\\
+Civil: work accident or labour claim & civil $\to$ labour & 1 & 4 & 5\\
+Civil: facts that are a crime & civil $\to$ criminal & 0 & 3 & 3\\
+Criminal: civil question of the case & criminal $\to$ civil & 0 & 3 & 3\\
+Administrative offence & criminal $\leftrightarrow$ labour & 0 & 2 & 2\\
+\hline
+Total & & 7 & 29 & 36\\
+\hline
+\end{tabular}
+\end{table}
+
+Six errors, two of them on the test set, are errors of the label rather than
+of the model: the court section from which we derive the label contradicts
+the ruling's own text. For example, a ruling on the eviction of a tenant is
+recorded as decided by the criminal section, but ends ``acordam os Juízes da
+Secção Cível''. In all six, the model predicted the area of the text. Without
+them, the test set has 5 errors in 1\,510 rulings. We kept these labels, since
+correcting the test set after seeing the results would bias it.
+
+The other 30 errors have a correct label, but the question decided belongs to
+another area. The section that hears an appeal follows the court the case
+comes from, whatever the question of the appeal, and the cleaning removes the
+names of courts and sections, since they would give the label away. The model
+therefore predicts the area of the question rather than that of the section.
+Seventeen labour rulings were predicted civil because they decide a question
+of civil procedure, such as an opposition to the enforcement of a labour
+judgment under articles 358--361 of the Code of Civil Procedure, or of civil
+law, such as the requirements of the candidate lists in a trade-union
+election. This is why the recall of labour law is the lowest. In the other
+direction, five civil rulings concern labour matters, such as the claim of an
+insurer that paid for a work accident against the company where it happened,
+and three concern facts that are crimes, such as a juvenile-justice case for
+an assault, which the civil sections hear. Three criminal rulings
+decide a civil question of the criminal case, such as an opposition to an
+enforcement before a criminal court. Finally, two administrative offences, which the
+labour and criminal sections both hear under rules close to criminal
+procedure, were confused between those two areas: a fine imposed by the labour
+inspectorate, reviewed under the Code of Criminal Procedure, was predicted
+criminal.
+
+Two conclusions follow. First, most errors are borderline cases rather than
+failures: a lawyer searching for case law on the enforcement of judgments
+would want the labour rulings above, so for search the area of the question
+may be the more useful label. Second, the court of origin, a published field
+that we did not use, would separate most of these cases, but it almost
+determines the section, so it would turn the classifier into a lookup; a
+simpler improvement is to check the label against the section named in the
+text, which would have caught five of the six label errors.
 
 \subsection{Answer to the Research Question}
-TODO
-% at least three actionable conclusions for the organisation.
+% RQ1 and RQ5: results/classification/test.json.
+% TODO: RQ2 (topics), RQ3 (extraction), RQ4 (similarity) and the overall answer.
+\paragraph{RQ1 (classification).} Yes, the area of law can be predicted from
+the text of a ruling. On the test set the chosen model reaches a macro-F1 of
+\clsBestTest{} (95\% interval \clsBestLow--\clsBestHigh), well above the 0.80
+of Table~\ref{tab:criteria}; the whole interval is far above the
+majority-class baseline (\clsMajorityTest); and the weakest area, labour law,
+has an F1 of \clsFoneLabour, against a floor of 0.60.
+
+\paragraph{RQ5 (summary vs.\ full text).} The full text is worth its cost. The
+summary needs only 3\% of the time per ruling (0.57\,ms against 19.6\,ms), but
+its macro-F1 is 0.949, 0.043 below the full text (0.031 to 0.058), more than
+the 0.02 allowed by Table~\ref{tab:criteria}, so it is not sufficient. The
+first 1\,000 words of the full text, which the criterion does not cover, lie
+in between: 0.010 below the full text, at 13\% of its time per ruling.
+
+\paragraph{What the firm can do.}
+\begin{itemize}
+\item Assign the area of every new ruling automatically, from its full text.
+  The model is wrong on about one ruling in 200, mostly labour rulings taken
+  for civil ones, and retraining it on new rulings takes under three minutes.
+\item Do not rely on the official summary to sort rulings by area: it costs
+  less but loses 0.043 of macro-F1. When time matters, for instance to
+  re-classify the whole archive, the first 1\,000 words lose only 0.010.
+\item Check the model on rulings of another court before using it there: some
+  of its cues are writing habits of the Porto judges
+  (Section~\ref{sec:results}).
+\end{itemize}
 
 \subsection{Computational Cost}
-TODO
-% training and inference time, memory, and cost/tokens of any
-% language model or external service.
+% Numbers: results/classification/test.json (cost, runtime_minutes,
+% peak_memory_mb, hardware) and cv.json (runtime_minutes); encoding times in
+% the console output of classify.py cv.
+The classification uses no language model behind an API and no paid service:
+everything runs on a CPU, at no cost beyond the computer, and no ruling leaves
+it. The times below are from the test run on the Linux computer and include
+pre-processing, but not the cleaning by \texttt{clean\_text.py}, done once for
+the whole corpus. The chosen model trains in \clsTrainSeconds\,s on the
+8\,043 development rulings, classifies a ruling in \clsMsPerRuling\,ms and
+takes 6\,MB on disk (107\,117 features). Almost all of this time goes into
+tokenising the long full texts: on the same input, the three classifiers
+differ by less than 0.3\,ms per ruling (Table~\ref{tab:classification}). At
+this speed, the roughly 2\,000 rulings added to the database each year
+(9\,579 in 2022--2026) are classified in under a minute, and the whole
+database of 64\,375 rulings in about 21 minutes. The first 1\,000 words take
+2.6\,ms per ruling and the summary 0.6\,ms. Sentence embeddings are the
+expensive option: 187\,ms per ruling, ten times the full-text model and 70
+times TF-IDF on the same 1\,000 words, for a lower macro-F1; encoding the
+9\,553 development and test rulings took about 30 minutes. The whole test run
+took 37 minutes, most of them for these embeddings, with a peak of about
+5\,GB of memory. Cross-validation, run once to choose the configuration, took
+175 minutes on the Windows laptop, 135 of them to encode the summaries and the
+first 1\,000 words with the sentence encoder.
 
 \section{Ethical Considerations and Limitations}
 \label{sec:ethics}
