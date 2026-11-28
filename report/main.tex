@@ -906,15 +906,65 @@ first 1\,000 words with the sentence encoder.
 
 \section{Ethical Considerations and Limitations}
 \label{sec:ethics}
-TODO
-% GDPR/anonymisation, biases, misuse risks, risk level under the
-% EU AI Act (Regulation (EU) 2024/1689).
-% TODO (moved from Data > Terms of use): rulings are published ``with
-% respect for the rules on the protection of personal data''
-% \cite{ejustice_pt}; parties are referred to by letters (AA, BB, ...), but
-% places, dates and events are kept, so the texts may still allow
-% re-identification and remain personal data under the GDPR
-% \cite{eu2016gdpr}. This is why the corpus is not redistributed.
+% GDPR: Art. 4(1), Art. 10 and Recital 26 of \cite{eu2016gdpr}. AI Act:
+% Art. 4, Art. 6(3), Art. 50 and Annex III, point 8(a), of \cite{eu2024aiact};
+% the date for Annex III systems (2 December 2027) is the one set by
+% \cite{eu2026omnibus}.
+
+\paragraph{Personal data.}
+The rulings are published ``with respect for the rules on the protection of
+personal data''~\cite{ejustice_pt}: the parties are referred to by letters
+(AA, BB, \ldots), but places, dates, companies and events are kept, so a
+ruling can often be linked to the people involved. Pseudonymised data that
+can still be attributed to a person are personal data under the
+GDPR~\cite{eu2016gdpr} (Article~4(1) and Recital~26), and the criminal
+rulings also hold data on criminal offences, which Article~10 allows to be
+processed only under the control of an official authority or where the law
+authorises it. We keep the texts on our own computers, use them only for this
+study and publish none of them: the repository holds an index of URLs and
+content hashes (Section~\ref{sec:data-origin}), the list of misclassified
+rulings gives only their identifiers and the legal question, and the examples
+in this paper describe the question, not the people. A firm that adopts the
+pipeline needs its own legal basis for this processing.
+
+\paragraph{Bias and limitations.}
+The corpus is a selection: dgsi.pt publishes only the rulings that the court
+finds important~\cite{ejustice_pt}, and we use one court and five years.
+Labour law is a tenth of the rulings, so it has the fewest examples and the
+lowest recall. The labels come from the court section in the metadata, which
+is sometimes wrong (six of the 36 errors of Section~\ref{sec:errors}), and
+they name the section that decided, not the legal question. The classifier
+also relies on writing habits of the Porto judges (Section~\ref{sec:results}),
+so it may transfer less well to other courts, and the stability between the
+development years and 2026 may not last. The citations of RQ3 were annotated,
+and the relevance of the similar rulings of RQ4 judged, by students rather
+than lawyers, and 20 queries give only a rough estimate of precision.
+
+\paragraph{Misuse.}
+The same data could serve purposes we do not support. The reporting judge is
+a published field, and a model that links judges to their decisions would
+profile them; our classifier never uses the judge, and the cleaning removes
+the judges' names from the texts. Predicting the outcome of a case, or
+steering a court's decision, would be a different and riskier use. The
+classifier errs on about one ruling in 200, mostly in borderline cases, so
+its output must stay a suggestion that a lawyer checks, not a decision.
+
+\paragraph{Risk under the AI Act.}
+Annex~III of the AI Act~\cite{eu2024aiact} classifies as high-risk the AI
+systems ``intended to be used by a judicial authority or on their behalf to
+assist a judicial authority in researching and interpreting facts and the law
+and in applying the law to a concrete set of facts'' (point~8(a)). Our
+pipeline is meant for a law firm, to sort and search published rulings, not
+for a court, so it falls outside that point. As it neither interacts with
+people nor generates content, it has no transparency obligations
+(Article~50) either; the firm must only help the staff who use it to
+understand it (AI literacy, Article~4). Used by a court, the same system
+would fall under point~8(a). It could then avoid the high-risk class only
+under Article~6(3), if it performed a narrow procedural or preparatory task
+without materially influencing the decision, which its provider would have to
+document; otherwise it would have to meet the obligations for high-risk
+systems, which apply to Annex~III systems from 2 December
+2027~\cite{eu2026omnibus}.
 
 
 \section{Conclusions and Future Work}
