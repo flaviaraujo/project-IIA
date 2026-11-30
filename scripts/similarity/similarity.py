@@ -1,20 +1,26 @@
 """Retrieve earlier rulings from the development collection and evaluate human P@5."""
 import argparse
 import csv
+import json
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
+
+import numpy as np
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/: paths and the stage packages
-from paths import SIMILARITY
+from paths import RESULTS_SIMILARITY, SIMILARITY
 from text.rulings import STOP, rows, summaries
 
 MANIFEST = SIMILARITY / "queries.csv"
 FIELDS = ["query_id", "query_url", "rank", "result_id", "result_url", "cosine"]
+SEED = 42
+BOOTSTRAP = 2000
 
 
 class Search:
@@ -55,9 +61,24 @@ def prepare(engine):
     print(MANIFEST)
 
 
+def agreement(votes):
+    """Cohen's kappa on the pairs judged independently by two judges (first round only)."""
+    pairs = [(r[min(r)], r[max(r)]) for r in votes.values() if len(r) == 2]
+    if not pairs:
+        return None
+    observed = sum(a == b for a, b in pairs) / len(pairs)
+    p_a = sum(a for a, _ in pairs) / len(pairs)
+    p_b = sum(b for _, b in pairs) / len(pairs)
+    chance = p_a * p_b + (1 - p_a) * (1 - p_b)
+    kappa = (observed - chance) / (1 - chance) if chance < 1 else None
+    return {"pairs": len(pairs), "observed": round(observed, 3), "chance": round(chance, 3),
+            "kappa": None if kappa is None else round(kappa, 3),
+            "disagreements": sum(a != b for a, b in pairs)}
+
+
 def evaluate(path):
     expected = {(r["query_id"], r["rank"]): r["result_id"] for r in rows(MANIFEST)}
-    votes = defaultdict(dict)
+    votes, first_round = defaultdict(dict), defaultdict(dict)
     for r in rows(path):
         key = r["query_id"], r["rank"]
         judge = r["judge"].strip()
@@ -66,17 +87,46 @@ def evaluate(path):
         if judge in votes[key]:
             raise ValueError(f"Duplicate judgement by {judge} at {key}")
         votes[key][judge] = int(r["relevant"])
+        if (r.get("round") or "1") == "1":
+            first_round[key][judge] = int(r["relevant"])
     if votes.keys() != expected.keys() or len(expected) != 100:
         raise ValueError("All 100 frozen query-result pairs need judgements")
     scores = defaultdict(list)
     for (qid, rank), ratings in votes.items():
         yes = sum(ratings.values())
         if 2 * yes == len(ratings):
-            raise ValueError(f"Tied judgements for {qid} rank {rank}: obtain a deciding vote")
+            raise ValueError(f"Tied judgements for {qid} rank {rank}: "
+                             "obtain a deciding vote (scripts/similarity/judging.py tiebreak)")
         scores[qid].append(int(2 * yes > len(ratings)))
-    for qid, values in sorted(scores.items()):
-        print(qid, f"P@5={sum(values)/5:.2f}")
-    print(f"Mean precision@5 = {sum(map(sum, scores.values())) / len(expected):.3f}")
+    per_query = {qid: sum(v) / len(v) for qid, v in sorted(scores.items())}
+    for qid, p in per_query.items():
+        print(qid, f"P@5={p:.2f}")
+    values = np.array(list(per_query.values()))
+    boot = np.random.default_rng(SEED).choice(values, (BOOTSTRAP, len(values))).mean(axis=1)
+    low, high = np.percentile(boot, [2.5, 97.5])
+    mean = float(values.mean())
+    print(f"Mean precision@5 = {mean:.3f} (95% bootstrap interval over queries {low:.3f}-{high:.3f})")
+    agree = agreement(first_round)
+    if agree:
+        print(f"Agreement on {agree['pairs']} pairs judged twice: {agree['observed']:.3f} observed, "
+              f"Cohen's kappa {agree['kappa']} (chance {agree['chance']:.3f})")
+    judges = Counter(j for ratings in votes.values() for j in ratings)
+    result = {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "judgements_file": str(Path(path).as_posix()),
+        "queries": len(per_query), "pairs": len(expected),
+        "judgements_per_judge": dict(sorted(judges.items())),
+        "mean_precision_at_5": round(mean, 3),
+        "precision_at_5_ci95": [round(float(low), 3), round(float(high), 3)],
+        "bootstrap_resamples": BOOTSTRAP,
+        "criterion_rq4": {"threshold": 0.6, "met": mean >= 0.6},
+        "agreement": agree,
+        "per_query": {q: round(p, 2) for q, p in per_query.items()},
+    }
+    RESULTS_SIMILARITY.mkdir(parents=True, exist_ok=True)
+    out = RESULTS_SIMILARITY / "precision_at_5.json"
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(out)
 
 
 def main():

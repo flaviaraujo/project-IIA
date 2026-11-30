@@ -22,11 +22,13 @@ EMB_DIR = RAW / "embeddings"               # sentence embeddings
 MODELS_DIR = RAW / "models"                # fitted classifier
 ANNOTATION_TEXTS = RAW / "annotation"      # texts shown to the annotators
 EXTRACTION_DIR = RAW / "extraction"        # per-ruling extraction output
+SIMILARITY_SHEETS = RAW / "similarity"     # judging pages (hold ruling texts)
 
 # Manual annotation (in git).
 ANNOTATION = ROOT / "annotation"
 CITATIONS = ANNOTATION / "citations"       # sample, gold files, adjudication, guidelines
 SIMILARITY = ANNOTATION / "similarity"     # frozen queries and relevance judgements
+SIMILARITY_JUDGEMENTS = SIMILARITY / "judgements"  # one CSV per judge
 
 # Machine output (in git), one folder per task.
 RESULTS = ROOT / "results"
@@ -35,6 +37,7 @@ RESULTS_ANNOTATION = RESULTS / "annotation"
 RESULTS_CLASSIFICATION = RESULTS / "classification"
 RESULTS_TOPICS = RESULTS / "topics"
 RESULTS_EXTRACTION = RESULTS / "extraction"
+RESULTS_SIMILARITY = RESULTS / "similarity"
 
 # Paper: tables and figures written by the scripts.
 REPORT = ROOT / "report"
