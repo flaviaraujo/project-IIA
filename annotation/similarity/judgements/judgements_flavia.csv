@@ -7,7 +7,7 @@ query_id,rank,result_id,judge,relevant,round,note
 "2e2b83efd2d5530d80258dfd003815fe","1","1b20438865487c9480258c3500551120","flavia","1","1",""
 "2e2b83efd2d5530d80258dfd003815fe","2","d8e0480094b7910b80258b0f003ac809","flavia","1","1",""
 "2e2b83efd2d5530d80258dfd003815fe","3","497803cec696417a80258bb6004bebb0","flavia","1","1",""
-"2e2b83efd2d5530d80258dfd003815fe","4","743ad6daf270f64d80258d2c0034787a","flavia","0","1","matches query II (art. 640 CPC) and III (reversal of the burden of proof)"
+"2e2b83efd2d5530d80258dfd003815fe","4","743ad6daf270f64d80258d2c0034787a","flavia","1","1","matches query II (art. 640 CPC) and III (reversal of the burden of proof)"
 "2e2b83efd2d5530d80258dfd003815fe","5","c8529fc2aa33277380258a30004e785d","flavia","1","1",""
 "ffe47e3874b41c2680258e0a0050a3e2","1","472ea1501a37d2db80258d3300398a5b","flavia","1","1",""
 "ffe47e3874b41c2680258e0a0050a3e2","2","b63ad33d342b0f5580258d80004084dd","flavia","0","1","art. 781 CC"

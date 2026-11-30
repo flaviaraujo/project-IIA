@@ -300,13 +300,27 @@ python scripts/similarity/similarity.py --evaluate annotation/similarity/judged.
 The search demo ranks earlier development rulings from different proceedings
 using cosine similarity of TF-IDF summary unigrams and bigrams.
 The [judging sheet](annotation/similarity/queries.csv) freezes five results for
-each of 20 seeded test queries. Copy it to `annotation/similarity/judged.csv`
-and divide the queries among group members. Read the linked query and result.
-Record a judge identifier and `1` if both rulings address the same legal
-question, or `0` otherwise. A shared area of law alone is insufficient.
-For independent ratings of the same pair, add a row per judge. The scorer
-requires every pair, takes the majority where ratings overlap, flags ties
-for a deciding vote, and prints per-query and mean precision@5.
+each of 20 seeded test queries. They are judged by the four group members
+following the [guidelines](annotation/similarity/guidelines.md):
+
+```bash
+python scripts/similarity/judging.py sheets     # one page per judge in dataset/raw/similarity/
+python scripts/similarity/judging.py collect    # judgements/*.csv -> annotation/similarity/judged.csv
+python scripts/similarity/judging.py tiebreak   # deciding vote where two judges disagree
+python scripts/similarity/similarity.py --evaluate annotation/similarity/judged.csv
+```
+
+Each judge gets five queries plus the first query of the next judge's block, so
+four queries (20 pairs) are judged twice. The pages show the five results in a
+shuffled order without their scores, save the answers in the browser and
+download them as `judgements_<judge>.csv`, which goes into
+`annotation/similarity/judgements/`. The pages hold ruling texts and are not in
+git; the CSVs hold only IDs. A result is relevant (`1`) if it decides the same
+legal question as the query; a shared area of law alone is insufficient. The
+scorer requires every pair, takes the majority where ratings overlap, refuses
+ties until a third judge votes, and writes the per-query and mean precision@5,
+its 95% bootstrap interval over queries and Cohen's kappa on the pairs judged
+twice to `results/similarity/precision_at_5.json`.
 
 ## Zipf's law
 
