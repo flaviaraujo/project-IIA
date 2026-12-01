@@ -135,11 +135,15 @@ def main():
     ax.legend(loc="upper left", bbox_to_anchor=(1, 1), fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "civil_topics.pdf")
+    # LDA column from lda.py (run first by `make topics`); "--" when missing.
+    lda_path = RESULTS_TOPICS / "lda.json"
+    lda = json.loads(lda_path.read_text(encoding="utf-8"))["mean_cv"] if lda_path.exists() else {}
     selection_rows = []
     for candidate in means:
         silhouette = silhouettes[candidate]
         separation = f"{silhouette:.4f}" if silhouette is not None else "undefined"
-        selection_rows.append(f"{candidate} & {means[candidate]:.4f} & {separation}" + r" \\")
+        lda_cv = f"{lda[str(candidate)]:.4f}" if str(candidate) in lda else "--"
+        selection_rows.append(f"{candidate} & {means[candidate]:.4f} & {separation} & {lda_cv}" + r" \\")
         print(f"k={candidate:2d}  mean c_v={means[candidate]:.4f}  cosine silhouette={separation}"
               f"  assigned={assigned_counts[candidate]}")
     (GEN_DIR / "tab_topic_selection.tex").write_text("\n".join(selection_rows) + "\n", encoding="utf-8")

@@ -29,6 +29,7 @@ ANNOTATION = ROOT / "annotation"
 CITATIONS = ANNOTATION / "citations"       # sample, gold files, adjudication, guidelines
 SIMILARITY = ANNOTATION / "similarity"     # frozen queries and relevance judgements
 SIMILARITY_JUDGEMENTS = SIMILARITY / "judgements"  # one CSV per judge
+TOPIC_NAMING = ANNOTATION / "topics"     # independent names for the civil topics (RQ2)
 
 # Machine output (in git), one folder per task.
 RESULTS = ROOT / "results"
