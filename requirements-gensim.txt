@@ -1,0 +1,9 @@
+# Separate environment for the optional c_v check only
+# (scripts/topics/check_cv_gensim.py check). gensim has no build for the
+# project's Python 3.14, so this needs Python 3.12:
+#   conda create -n gensim-check python=3.12
+#   conda activate gensim-check
+#   pip install -r requirements-gensim.txt
+gensim==4.4.0
+numpy==2.5.4
+scipy==1.18.1
