@@ -2,6 +2,8 @@ requests==2.34.2
 matplotlib==3.11.2
 scikit-learn==1.9.1
 numpy==2.3.5
+scipy==1.18.1
+threadpoolctl==3.7.0
 nltk==3.10.4
 spacy==3.8.18
 joblib==1.6.0

@@ -38,7 +38,7 @@ project-IIA/
 │   ├── classification/         classify
 │   ├── annotation/             annotation_sample, agreement
 │   ├── extraction/             entities (rules), extract
-│   ├── topics/                 topics
+│   ├── topics/                 topics, lda, check_cv_gensim
 │   └── similarity/             similarity
 │
 ├── dataset/                    corpus metadata (in git)
@@ -274,6 +274,30 @@ give both scores for every candidate and, for each selected topic, a
 name, interpretation, eight terms and three linked rulings. The
 [prevalence plot](report/figures/civil_topics.pdf) shows mean normalised
 topic weight per year. The final year ends in October.
+
+`make topics` first runs `scripts/topics/lda.py`, which fits LDA on word
+counts with the same vocabulary, numbers of topics, top terms and `c_v` code,
+for the LDA column of the topic-selection table
+([results](results/topics/lda.json)). NMF has the higher mean `c_v` for every
+number of topics.
+
+### Optional: checking our `c_v` against gensim
+
+```bash
+make check-cv    # or, by hand:
+python scripts/topics/check_cv_gensim.py export                       # project environment
+conda run -n gensim-check python scripts/topics/check_cv_gensim.py check
+```
+
+`c_v` is computed by our own code in `topics.py`. This check compares it with
+gensim's `CoherenceModel`, on the same tokens and top terms. gensim has no
+build for Python 3.14, so it needs a separate environment
+(`requirements-gensim.txt`, Python 3.12); it is not part of `make results`.
+With exact window counts gensim gives our values (largest difference
+5e-10 over 53 topics). gensim 4.4.0 as released gives lower values (0.811
+instead of 0.834 for the 12 NMF topics): when its window slides, it marks the
+word that leaves the window as absent even if the same word occurs again
+inside it. [Results](results/topics/cv_gensim.json).
 
 ## Citation, date and amount extraction
 

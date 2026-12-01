@@ -12,19 +12,23 @@
 #
 # One step at a time:
 #   make labels | split | cv | test         (test reruns the frozen test set)
-#   make stats | zipf | cleaning | preprocess | extraction | topics
+#   make stats | zipf | cleaning | preprocess | extraction | lda | topics
 #   make agreement    recompute inter-annotator agreement; NOT in `make results`:
 #                     the committed values were measured before adjudication
+#   make check-cv     optional: compare our c_v with gensim's; NOT in `make results`,
+#                     needs a separate Python 3.12 environment (requirements-gensim.txt)
 #
-# Another Python: make table PY=/path/to/python. Seeds fixed (42), versions
+# Another Python: make table PY=/path/to/python; the gensim environment for
+# check-cv: make check-cv PYG=/path/to/gensim-env/bin/python. Seeds fixed (42), versions
 # pinned in requirements.txt, so a rerun gives the same numbers.
 
 PY       ?= python
+PYG      ?= $(shell conda run -n gensim-check which python 2>/dev/null || echo python)
 EMB      := sentence-transformers/paraphrase-multilingual-mpnet-base-v2
 CORPUS   := dataset/jtrp.json
 
 .PHONY: help setup check-env corpus labels split table cv test results stats \
-        zipf cleaning preprocess agreement extraction topics paper
+        zipf cleaning preprocess agreement extraction lda topics check-cv paper
 
 help:
 	@sed -n '1,21p' Makefile | sed 's/^# \{0,1\}//'
@@ -98,8 +102,19 @@ agreement: check-env
 extraction: split
 	$(PY) scripts/extraction/extract.py --evaluate
 
-topics: split
+# LDA first: topics.py reads results/topics/lda.json for the LDA column of
+# report/generated/tab_topic_selection.tex.
+lda: split
+	$(PY) scripts/topics/lda.py
+
+topics: lda
 	$(PY) scripts/topics/topics.py
+
+# Optional check of our c_v code against gensim (not in `make results`):
+# export runs in the project environment, check in the gensim one.
+check-cv: check-env
+	$(PY) scripts/topics/check_cv_gensim.py export
+	$(PYG) scripts/topics/check_cv_gensim.py check
 
 results: stats zipf cleaning preprocess extraction topics
 
