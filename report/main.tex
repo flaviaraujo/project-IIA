@@ -182,8 +182,56 @@ The code needed to reproduce all results is available at
 
 \section{Related Work}
 \label{sec:related}
-TODO
-% At least 8 scientific references, discussed critically.
+Our pipeline touches four lines of research: the classification of legal
+texts, natural language processing for Portuguese legal documents, topic
+modelling, and the extraction and retrieval of legal information.
+The first line of research, classifying legal text, is supported by Şulea et
+al.~\cite{sulea2017exploring}, with an SVM ensemble on the French Supreme Court
+rulings. They got 96.5\% F1 for the area of law (labels from the court chamber,
+labels masked), however, the split is random. This is the project closest to
+ours -- same labels and leakage control, but we test on newer rulings, thanks
+to our temporal split, reaching $\approx$0.99.
+In the case of Aletras et al.~\cite{aletras2016echr}, they used n-grams and SVM
+to predict European Court of Human Rights violations with a 79\% accuracy, but
+from the text of the final judgement only, written after the decision, so it is
+closer to classifying published rulings than to predicting them, just like our
+task.
+LEGAL-BERT \cite{chalkidis2020legalbert} and LexGLUE \cite{chalkidis2022lexglue}
+have legal transformers that beat TF-IDF with SVM on English tasks, but read
+only 512 tokens, and need GPUs, whereas, in our case, our full texts have a
+median of 7,508 words, and TF-IDF with linear models already reach $\approx$0.99
+using a CPU.
+
+Regarding our second line of research -- Portuguese legal NLP --, VICTOR
+\cite{araujo2020victor} classifies Brazilian Supreme Court documents, and got to
+the conclusion that using all pages beat using expert-selected pages, against
+the experts' expectations, just like our RQ5 explores with summaries and full
+texts. LeNER-Br \cite{araujo2018lener} is NER of legislation in Brazilian legal
+text, with an F1 of 97\%, but it needs annotated training data and doesn't
+normalise to articles, whereas our rules and dictionary need no training and
+give canonical forms.
+
+As for our third line of research (topics), Röder et
+al.~\cite{roder2015coherence} are behind the exploration of $c_v$, the
+coherence measure closest to human ratings, but still only an approximation,
+which is why we combined it with manual inspection. O'Callaghan et
+al.~\cite{ocallaghan2015coherence} compared NMF and LDA on six corpora, and NMF
+gave more coherent and less generic topics in specialised domains, which
+supports our choice of NMF.
+
+For our final line of research, similarity, Melo et al.~\cite{melo2023stj}
+researched a semantic search over the Portuguese Supreme Court with
+Legal-BERTimbau compared with BM25 -- the closest to ours in language and legal
+system --, but needing GPU-trained models, whereas ours is a TF-IDF search with
+no comparison system. We also found da Silva Junior
+et al.~\cite{silvajunior2024sts}, a Brazilian legal similarity dataset, where
+two experts agreed on only 32 of 100 pairs on a 0--4 scale, which shows that
+legal similarity is hard even for experts, so we decided to use a 0/1 criterion
+for ours and measure the agreement with Cohen's kappa.
+
+To our knowledge, no previous work combines area-of-law classification, topic
+modelling, citation extraction and similar-ruling search on European Portuguese
+appeal-court rulings, evaluated on a temporal split with leakage control.
 
 \section{Data}
 \label{sec:data}
