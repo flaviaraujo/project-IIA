@@ -1,0 +1,553 @@
+{
+ "documents": 5770,
+ "terms": 8268,
+ "mean_cv": {
+  "5": 0.5738134022186073,
+  "8": 0.6605903356411913,
+  "12": 0.6413776820821937,
+  "16": 0.6303795354607327
+ },
+ "topics": {
+  "5": [
+   {
+    "terms": [
+     "dano",
+     "indemnização",
+     "lesado",
+     "danos",
+     "valor",
+     "vida",
+     "criança",
+     "interesse"
+    ],
+    "cv": 0.5640865814027611
+   },
+   {
+    "terms": [
+     "prazo",
+     "execução",
+     "obrigação",
+     "crédito",
+     "contrato",
+     "pagamento",
+     "título",
+     "civil"
+    ],
+    "cv": 0.5471465107060786
+   },
+   {
+    "terms": [
+     "insolvência",
+     "bens",
+     "cire",
+     "sociedade",
+     "créditos",
+     "insolvente",
+     "administrador",
+     "ação"
+    ],
+    "cv": 0.7526478935568931
+   },
+   {
+    "terms": [
+     "contrato",
+     "civil",
+     "responsabilidade",
+     "obrigação",
+     "seguro",
+     "partes",
+     "prova",
+     "prédio"
+    ],
+    "cv": 0.4404258811228667
+   },
+   {
+    "terms": [
+     "prova",
+     "factos",
+     "causa",
+     "matéria",
+     "cpc",
+     "civil",
+     "partes",
+     "pedido"
+    ],
+    "cv": 0.5647601443044376
+   }
+  ],
+  "8": [
+   {
+    "terms": [
+     "dano",
+     "indemnização",
+     "danos",
+     "lesado",
+     "valor",
+     "acidente",
+     "veículo",
+     "patrimoniais"
+    ],
+    "cv": 0.8518308976268608
+   },
+   {
+    "terms": [
+     "prazo",
+     "arrendamento",
+     "contrato",
+     "anos",
+     "civil",
+     "data",
+     "prescrição",
+     "dias"
+    ],
+    "cv": 0.5160049291483457
+   },
+   {
+    "terms": [
+     "insolvência",
+     "bens",
+     "cire",
+     "sociedade",
+     "insolvente",
+     "créditos",
+     "administrador",
+     "credores"
+    ],
+    "cv": 0.854011435471093
+   },
+   {
+    "terms": [
+     "contrato",
+     "obrigação",
+     "responsabilidade",
+     "civil",
+     "cumprimento",
+     "seguro",
+     "incumprimento",
+     "contratual"
+    ],
+    "cv": 0.6248100096662821
+   },
+   {
+    "terms": [
+     "prova",
+     "factos",
+     "matéria",
+     "cpc",
+     "causa",
+     "civil",
+     "partes",
+     "nulidade"
+    ],
+    "cv": 0.5991397302045606
+   },
+   {
+    "terms": [
+     "execução",
+     "ação",
+     "pedido",
+     "julgado",
+     "crédito",
+     "pagamento",
+     "causa",
+     "obrigação"
+    ],
+    "cv": 0.5074468463560768
+   },
+   {
+    "terms": [
+     "interesse",
+     "criança",
+     "família",
+     "menor",
+     "competência",
+     "regime",
+     "medida",
+     "alimentos"
+    ],
+    "cv": 0.621982498178986
+   },
+   {
+    "terms": [
+     "propriedade",
+     "prédio",
+     "imóvel",
+     "coisa",
+     "cautelar",
+     "posse",
+     "registo",
+     "título"
+    ],
+    "cv": 0.7094963384773256
+   }
+  ],
+  "12": [
+   {
+    "terms": [
+     "sociedade",
+     "valor",
+     "assembleia",
+     "deliberação",
+     "social",
+     "plano",
+     "créditos",
+     "remuneração"
+    ],
+    "cv": 0.4140867589102048
+   },
+   {
+    "terms": [
+     "prazo",
+     "arrendamento",
+     "anos",
+     "contrato",
+     "data",
+     "dias",
+     "civil",
+     "insolvência"
+    ],
+    "cv": 0.48595152853184487
+   },
+   {
+    "terms": [
+     "bens",
+     "insolvência",
+     "insolvente",
+     "cire",
+     "administrador",
+     "inventário",
+     "partilha",
+     "património"
+    ],
+    "cv": 0.7354903247317167
+   },
+   {
+    "terms": [
+     "contrato",
+     "obrigação",
+     "cumprimento",
+     "responsabilidade",
+     "civil",
+     "incumprimento",
+     "contratual",
+     "prestação"
+    ],
+    "cv": 0.6789563572955981
+   },
+   {
+    "terms": [
+     "prova",
+     "factos",
+     "civil",
+     "partes",
+     "cpc",
+     "causa",
+     "processual",
+     "documento"
+    ],
+    "cv": 0.5381108537342396
+   },
+   {
+    "terms": [
+     "execução",
+     "crédito",
+     "pagamento",
+     "título",
+     "obrigação",
+     "credor",
+     "devedor",
+     "executivo"
+    ],
+    "cv": 0.7598976688465822
+   },
+   {
+    "terms": [
+     "competência",
+     "regime",
+     "responsabilidades",
+     "alimentos",
+     "casa",
+     "parentais",
+     "alteração",
+     "família"
+    ],
+    "cv": 0.631053612959084
+   },
+   {
+    "terms": [
+     "propriedade",
+     "prédio",
+     "imóvel",
+     "coisa",
+     "cautelar",
+     "posse",
+     "registo",
+     "providência"
+    ],
+    "cv": 0.6832978399197605
+   },
+   {
+    "terms": [
+     "causa",
+     "pedido",
+     "ação",
+     "julgado",
+     "partes",
+     "cpc",
+     "factos",
+     "acção"
+    ],
+    "cv": 0.5685064366061984
+   },
+   {
+    "terms": [
+     "dano",
+     "indemnização",
+     "danos",
+     "lesado",
+     "valor",
+     "patrimoniais",
+     "patrimonial",
+     "perda"
+    ],
+    "cv": 0.8751978623543415
+   },
+   {
+    "terms": [
+     "matéria",
+     "impugnação",
+     "factos",
+     "recorrente",
+     "prova",
+     "cpc",
+     "reapreciação",
+     "fundamentação"
+    ],
+    "cv": 0.7648402757607317
+   },
+   {
+    "terms": [
+     "seguro",
+     "interesse",
+     "seguradora",
+     "criança",
+     "medida",
+     "risco",
+     "vida",
+     "veículo"
+    ],
+    "cv": 0.5611426653360208
+   }
+  ],
+  "16": [
+   {
+    "terms": [
+     "venda",
+     "acordo",
+     "créditos",
+     "plano",
+     "mandato",
+     "social",
+     "bens",
+     "mandatário"
+    ],
+    "cv": 0.3259394370634091
+   },
+   {
+    "terms": [
+     "insolvência",
+     "cire",
+     "insolvente",
+     "devedor",
+     "administrador",
+     "créditos",
+     "credores",
+     "massa"
+    ],
+    "cv": 0.9047046209851254
+   },
+   {
+    "terms": [
+     "prazo",
+     "pedido",
+     "herança",
+     "conta",
+     "património",
+     "data",
+     "apoio",
+     "notificação"
+    ],
+    "cv": 0.42018090849189094
+   },
+   {
+    "terms": [
+     "responsabilidade",
+     "contrato",
+     "seguro",
+     "danos",
+     "civil",
+     "culpa",
+     "dever",
+     "prova"
+    ],
+    "cv": 0.5206385604761365
+   },
+   {
+    "terms": [
+     "prova",
+     "civil",
+     "partes",
+     "factos",
+     "cpc",
+     "processual",
+     "documento",
+     "declaração"
+    ],
+    "cv": 0.5020153731460067
+   },
+   {
+    "terms": [
+     "execução",
+     "julgado",
+     "crédito",
+     "título",
+     "executivo",
+     "executado",
+     "ação",
+     "exequente"
+    ],
+    "cv": 0.7607675584079836
+   },
+   {
+    "terms": [
+     "criança",
+     "família",
+     "menor",
+     "competência",
+     "alimentos",
+     "responsabilidades",
+     "regime",
+     "progenitores"
+    ],
+    "cv": 0.6750856382100342
+   },
+   {
+    "terms": [
+     "prédio",
+     "propriedade",
+     "cautelar",
+     "posse",
+     "imóvel",
+     "coisa",
+     "registo",
+     "providência"
+    ],
+    "cv": 0.6832978399197605
+   },
+   {
+    "terms": [
+     "factos",
+     "matéria",
+     "prova",
+     "nulidade",
+     "causa",
+     "cpc",
+     "partes",
+     "ónus"
+    ],
+    "cv": 0.6443125670460076
+   },
+   {
+    "terms": [
+     "dano",
+     "indemnização",
+     "lesado",
+     "danos",
+     "valor",
+     "patrimoniais",
+     "acidente",
+     "patrimonial"
+    ],
+    "cv": 0.8744856218930895
+   },
+   {
+    "terms": [
+     "bens",
+     "inventário",
+     "partilha",
+     "casal",
+     "cônjuges",
+     "contas",
+     "cônjuge",
+     "conclusões"
+    ],
+    "cv": 0.7477309186981314
+   },
+   {
+    "terms": [
+     "interesse",
+     "medida",
+     "interesses",
+     "vida",
+     "veículo",
+     "direitos",
+     "princípio",
+     "proteção"
+    ],
+    "cv": 0.5562056187006308
+   },
+   {
+    "terms": [
+     "pedido",
+     "causa",
+     "ação",
+     "obra",
+     "autor",
+     "pedir",
+     "valor",
+     "réu"
+    ],
+    "cv": 0.520935484347737
+   },
+   {
+    "terms": [
+     "sociedade",
+     "condomínio",
+     "assembleia",
+     "deliberação",
+     "condóminos",
+     "comuns",
+     "partes",
+     "sócio"
+    ],
+    "cv": 0.6244277225425952
+   },
+   {
+    "terms": [
+     "contrato",
+     "arrendamento",
+     "prazo",
+     "civil",
+     "arrendatário",
+     "senhorio",
+     "regime",
+     "anos"
+    ],
+    "cv": 0.6213607212729421
+   },
+   {
+    "terms": [
+     "contrato",
+     "obrigação",
+     "prazo",
+     "prestação",
+     "cumprimento",
+     "pagamento",
+     "incumprimento",
+     "resolução"
+    ],
+    "cv": 0.7039839761702427
+   }
+  ]
+ }
+}
