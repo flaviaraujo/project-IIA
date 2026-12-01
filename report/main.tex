@@ -567,9 +567,18 @@ and common legal boilerplate, and retain words appearing in at least five
 summaries and at most 75\% of them. For each candidate model we take the
 eight highest-weight terms per component and compute $c_v$ on development
 summaries using 110-token Boolean windows, normalised pointwise mutual
-information and cosine similarity. We select the highest mean $c_v$.
-For interpretation we inspect the three development rulings with the largest
-component contributions among those dominated by that component.
+information and cosine similarity. Mean $c_v$ is our primary selection
+criterion because RQ2 asks for topics with interpretable terms.
+
+We also measure how well each model separates rulings. We scale each NMF
+document weight by the Euclidean norm of its component and assign the ruling
+to the topic with the largest contribution. All four models assigned all
+5\,770 development summaries. For each summary, the silhouette compares its
+mean cosine distance to summaries in its own group with the smallest mean
+distance to another group~\cite{rousseeuw1987silhouettes}. We use the same
+TF--IDF vectors for every candidate and average over summaries. To interpret
+each selected topic, we inspect its top terms and the three assigned
+development rulings with the largest contributions to it.
 
 \subsection{Information Extraction}
 The extractor reads the original wording. Regular expressions recognise
@@ -766,14 +775,36 @@ other courts (Section~\ref{sec:ethics}).
 % (development set; printed on screen, not saved).
 
 \subsection{Topics and Clusters}
-Mean $c_v$ for 5, 8, 12 and 16 components was 0.733, 0.800, 0.834 and
-0.826 respectively. The selected 12-topic model distinguishes personal debt
-discharge (how much income a debtor may retain) from disputes over claims
-against an insolvency estate. It also recovers a narrow topic on limitation
-periods for loan instalments. The component led by \emph{pedido} and
-\emph{causa} is broader: its examples concern res judicata, counterclaims
-and standing. The repository lists eight terms and three case references for
-each interpretation. Table~\ref{tab:civil-topics} gives two examples per
+Coherence peaks at 12 topics and silhouette at 16
+(Table~\ref{tab:topic-selection}). All four silhouettes are close to zero,
+indicating weak separation by vocabulary. Moving from 12 to 16 topics
+raises mean silhouette by 0.0024 and lowers mean $c_v$ by 0.0079.
+
+\begin{table}
+\caption{Development-set scores for the candidate NMF models.}
+\label{tab:topic-selection}
+\centering\small
+\begin{tabular}{rrr}
+\hline
+Topics & Mean $c_v$ & Mean cosine silhouette\\
+\hline
+\input{generated/tab_topic_selection.tex}
+\end{tabular}
+\end{table}
+
+At 12 topics, the representative rulings distinguish personal debt discharge (how much
+income a debtor may retain) from claims against an insolvency estate. At 16,
+a further topic on creditors' claims and remuneration emerges. Its two
+highest-weight cases, 1282/12.0TYVNG.P1 and 9241/16.8T8VNG.P1, have
+identical cleaned summaries about calculating the insolvency administrator's fee.
+Given the small gain in separation, we retain the 12-topic model for its
+higher coherence and its coverage of these distinct legal questions.
+
+The selected model also recovers a narrow topic on limitation periods for
+loan instalments. The component led by \emph{pedido} and \emph{causa}
+covers a broader set of procedural questions, including res judicata,
+counterclaims and standing. The repository lists eight terms and three case
+references for each interpretation. Table~\ref{tab:civil-topics} gives two examples per
 topic. Independent naming agreement by two group members
 remains to be measured.
 

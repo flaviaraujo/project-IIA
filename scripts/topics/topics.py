@@ -1,4 +1,4 @@
-"""Select civil-summary NMF topics by development-set sliding-window c_v."""
+"""Compare civil-summary NMF topics by development-set coherence and silhouette."""
 import json
 
 import matplotlib
@@ -8,6 +8,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 from sklearn.decomposition import NMF
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import normalize
 from threadpoolctl import threadpool_limits
 
@@ -66,6 +67,15 @@ def coherence(words, probabilities, lookup):
     return float(np.mean(normalize(vectors) @ centre / max(np.linalg.norm(centre), 1e-12)))
 
 
+def topic_contributions(model, documents):
+    """Scale document weights to the contributions of unit-norm components."""
+    return model.transform(documents) * np.linalg.norm(model.components_, axis=1)
+
+
+def dominant_topics(weights):
+    return np.where(weights.sum(axis=1) > 0, weights.argmax(axis=1), -1)
+
+
 def main():
     docs = [r for r in summaries() if r["label"] == "civil"]
     dev = np.array([r["split"] == "dev" for r in docs])
@@ -74,21 +84,27 @@ def main():
     train = tfidf.fit_transform(r["summary"] for r, use in zip(docs, dev) if use)
     terms = tfidf.get_feature_names_out()
     models, rankings = {}, {}
+    silhouettes, assigned_counts = {}, {}
     for k in (5, 8, 12, 16):
         model = NMF(n_components=k, init="nndsvda", random_state=42, max_iter=500)
         model.fit(train)
         models[k] = model
         rankings[k] = [terms[v.argsort()[::-1][:8]].tolist() for v in model.components_]
+        labels = dominant_topics(topic_contributions(model, train))
+        assigned = labels >= 0
+        assigned_counts[k] = int(assigned.sum())
+        n_groups = np.unique(labels[assigned]).size
+        silhouettes[k] = (float(silhouette_score(train[assigned], labels[assigned], metric="cosine"))
+                          if 1 < n_groups < assigned_counts[k] else None)
     words = sorted({w for topics in rankings.values() for topic in topics for w in topic})
     analyse = tfidf.build_analyzer()
     probs, lookup = window_counts((analyse(r["summary"]) for r, use in zip(docs, dev) if use), words)
     scores = {k: [coherence(topic, probs, lookup) for topic in topics] for k, topics in rankings.items()}
     means = {k: float(np.mean(s)) for k, s in scores.items()}
     k = max(means, key=means.get)
-    weights = models[k].transform(tfidf.transform(r["summary"] for r in docs))
-    weights *= np.linalg.norm(models[k].components_, axis=1)
+    weights = topic_contributions(models[k], tfidf.transform(r["summary"] for r in docs))
     shares = normalize(weights, norm="l1")
-    labels = np.where(weights.sum(axis=1) > 0, weights.argmax(axis=1), -1)
+    labels = dominant_topics(weights)
     topics = []
     for i, words in enumerate(rankings[k]):
         ids = np.flatnonzero((labels == i) & dev)
@@ -102,7 +118,8 @@ def main():
         selected = [j for j, r in enumerate(docs) if r["decision_date"].startswith(year) and labels[j] >= 0]
         yearly[year] = shares[selected].mean(axis=0).tolist()
     out = dict(development=int(dev.sum()), civil_summaries=len(docs), unassigned=int((labels < 0).sum()),
-               candidate_mean_cv=means, selected_k=k, topics=topics, yearly_mean_share=yearly)
+               candidate_mean_cv=means, candidate_mean_silhouette=silhouettes,
+               candidate_assigned=assigned_counts, selected_k=k, topics=topics, yearly_mean_share=yearly)
     (RESULTS_TOPICS / "topics.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     table = []
     for topic in topics:
@@ -118,7 +135,15 @@ def main():
     ax.legend(loc="upper left", bbox_to_anchor=(1, 1), fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "civil_topics.pdf")
-    print(k, means)
+    selection_rows = []
+    for candidate in means:
+        silhouette = silhouettes[candidate]
+        separation = f"{silhouette:.4f}" if silhouette is not None else "undefined"
+        selection_rows.append(f"{candidate} & {means[candidate]:.4f} & {separation}" + r" \\")
+        print(f"k={candidate:2d}  mean c_v={means[candidate]:.4f}  cosine silhouette={separation}"
+              f"  assigned={assigned_counts[candidate]}")
+    (GEN_DIR / "tab_topic_selection.tex").write_text("\n".join(selection_rows) + "\n", encoding="utf-8")
+    print(f"Selected k={k} by mean c_v")
 
 
 if __name__ == "__main__":

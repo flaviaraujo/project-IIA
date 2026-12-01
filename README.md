@@ -261,11 +261,16 @@ does not rerun it.
 python scripts/topics/topics.py
 ```
 
-The NMF models use TF-IDF on cleaned civil summaries. Vocabulary, model
-fitting, selection by sliding-window coherence (`c_v`) and representative
-case selection use the development split. The selected model also transforms
+The NMF models use TF-IDF on cleaned civil summaries. We compare 5, 8, 12
+and 16 topics on the development split, using sliding-window coherence
+(`c_v`) as the primary criterion. For each model we also assign rulings to
+their strongest topic and compute mean silhouette using cosine distance
+between their TF-IDF vectors. Coherence peaks at 12 topics (0.8341).
+Silhouette peaks at 16 (0.0207), only 0.0024 above the 12-topic score.
+We keep 12 after inspecting the top terms and representative development
+rulings. The selected model also transforms
 the held-out summaries for the yearly plot. [Topic results](results/topics/topics.json)
-give all four candidate scores and, for each of the 12 selected topics, a
+give both scores for every candidate and, for each selected topic, a
 name, interpretation, eight terms and three linked rulings. The
 [prevalence plot](report/figures/civil_topics.pdf) shows mean normalised
 topic weight per year. The final year ends in October.
