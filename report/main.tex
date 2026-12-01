@@ -4,6 +4,8 @@
 
 
 \usepackage{graphicx}
+\usepackage{float} % [H]: keep a table exactly where it is written
+\raggedbottom % leave short pages short instead of stretching the space between paragraphs
 % Used for displaying figures (stored in figures/). Every figure needs a
 % \Description{...} (alt text, defined by llncs.cls v2.25), a caption
 % BELOW it, and a reference in the text. Table captions go ABOVE tables.
@@ -35,9 +37,28 @@ Campus de Gualtar, Braga, Portugal\\
 \maketitle
 %
 \begin{abstract}
-TODO: 150--250 words
+Portuguese courts publish thousands of rulings every year. However, a law firm
+cannot read all of them to know which area of law they concern, which laws
+they cite and which earlier rulings they resemble. In this project, we built a
+text mining pipeline over 9\,579 rulings of the Porto Court of Appeal
+(2022--2026), collected from IGFEJ, to find out whether this first reading
+can be automated, and whether the official summary is enough or the full text
+is needed. To classify the area of law (civil, criminal or labour), we
+compared TF-IDF and sentence embeddings with three linear classifiers, on a
+temporal split -- trained on 2022 until 2025 and tested on 2026. A linear SVM on
+the full text reached a macro-F1 of 0.992 (95\% interval
+0.985--0.997), whereas the summary lost 0.043. With NMF, we found
+12 topics in civil law, with a mean $c_v$ coherence of 0.83. Our rule and
+dictionary based extractor of cited articles reached a precision of 0.915 and
+a recall of 0.896 on 100 rulings annotated by hand. Finally, a TF-IDF
+similarity search reached a precision at 5 of \textbf{TODO}, judged by the
+group members. Most classification errors are borderline cases, where the
+ruling decides a question of another area, or wrong labels. Everything runs
+on a CPU, without paid services.
+% TODO: fill in precision at 5 from results/similarity/precision_at_5.json.
 
-\keywords{TODO \and TODO \and TODO}
+\keywords{Text mining \and Case law \and Legal text classification \and
+Information extraction \and European Portuguese}
 % 3 to 5 keywords, separated by \and
 \end{abstract}
 %
@@ -46,7 +67,7 @@ TODO: 150--250 words
 \section{Introduction}
 \label{sec:intro}
 Portuguese courts publish their decisions in the Legal and Documentary
-Databases, maintained by IGFEJ~\cite{dgsi}.
+Data\-bases, maintained by IGFEJ~\cite{dgsi}.
 The database of the Porto Court of Appeal
 (\emph{Tribunal da Rela\c{c}\~ao do Porto}, TRP) alone held 64\,375
 rulings in November 2026, and new ones are added at a constant rate.
@@ -104,7 +125,7 @@ positive answer to each sub-question before running any experiment
 test set of the most recent rulings, used only once at the end
 (Section~\ref{sec:setup}).
 
-\begin{table}
+\begin{table}[H]
 \centering
 \caption{Success criteria, fixed before the experiments.}\label{tab:criteria}
 \begin{tabular}{|l|p{4.6cm}|p{5.6cm}|}
@@ -160,27 +181,27 @@ RQ5 & Summary vs.\ full text
 \end{table}
 
 \paragraph{Contributions.}
-The main contributions of this work are:
+The main contributions of this work are the following:
 \begin{itemize}
-\item a reproducible corpus of 9\,579 TRP rulings (2022--2026) with
+\item A reproducible corpus of 9\,579 TRP rulings (2022--2026) with
   metadata, summaries, full texts and area-of-law labels, distributed as a
   scraper plus an index of URLs and content hashes, so that no raw data is
   redistributed;
-\item a comparison of pre-processing pipelines, TF-IDF and sentence-embedding
+\item A comparison of pre-processing pipelines, TF-IDF and sentence-embedding
   representations and three linear classifiers for area-of-law
   classification of Portuguese case law, evaluated on a temporal split, with
   an ablation and a check that the classifier relies on legal content rather
   than on traces of the court section;
-\item a map of the recurring subjects of civil law, from NMF topics chosen by
+\item A map of the recurring subjects of civil law, from NMF topics chosen by
   coherence, silhouette and inspection, and of how their prevalence changed
   between 2022 and 2026;
-\item a rule and dictionary based extractor that normalises the cited legal
+\item A rule and dictionary based extractor that normalises the cited legal
   provisions to a canonical form, evaluated on 100 rulings annotated by hand
   with written guidelines and inter-annotator agreement;
-\item a similar-ruling search evaluated by human relevance judgements, with
+\item A search for similar rulings, evaluated by human relevance judgements, with
   guidelines, results shown in random order without scores, and agreement
   between judges;
-\item an analysis of all 36 classification errors, which shows that most are
+\item An analysis of all 36 classification errors, which shows that most are
   borderline cases or wrong labels rather than failures of the model.
 \end{itemize}
 
@@ -248,6 +269,10 @@ appeal-court rulings, evaluated on a temporal split with leakage control.
 \label{sec:data}
 % Origin, licence and terms of use, descriptive statistics, manual
 % annotation process and inter-annotator agreement.
+This section describes our corpus: where the rulings come from and under
+which terms we can use them, how we collected them and derived the area of
+law, what the texts look like, and how we annotated the cited provisions by
+hand, with the agreement between annotators.
 
 \subsection{Origin and Terms of Use}
 \label{sec:data-origin}
@@ -381,9 +406,10 @@ $f(1)/r$; the slopes are fitted between ranks 10 and 10\,000.}
 % Figure: scripts/data/zipf.py -> report/figures/zipf.pdf.
 
 \subsection{Manual Annotation}
+\label{sec:annotation}
 We annotated by hand the legal provisions cited in a sample of rulings, as the
 gold standard for the extraction (RQ3). The guidelines
-(\texttt{annotation/citations/guidelines.md} in the repository) define the canonical
+(\texttt{annotation/\allowbreak citations/\allowbreak guidelines.md} in the repository) define the canonical
 form (e.g.\ \texttt{CPP:410/2/c}), what counts and what does not (articles of
 the parties' pleadings, case law, EU law), and a rule for each hard case, such
 as ``todos do CPC'', ranges of articles and ``do mesmo diploma''. A full text
@@ -432,8 +458,14 @@ read as an article).
 % Pre-processing pipeline, representations, models and information
 % extraction techniques, with the decisions taken and the alternatives
 % discarded.
+This section describes our pipeline, from the raw text to each task: first
+the pre-processing and the representations of the rulings, then the models
+for classification and topics, and finally the extraction of citations and
+the similarity search. For each step, we explain the decisions we took and
+the alternatives we put aside, and why.
 
 \subsection{Pre-processing}
+\label{sec:preprocessing}
 \paragraph{Cleaning.}
 The full texts give the label away before the case is described. They start
 with a header that names the court section (e.g.\ \emph{Acordam na
@@ -442,7 +474,7 @@ and the judges, and they end with the judges' signatures. The code in the case
 number alone tells most criminal cases apart, since it names the police force
 that opened the case, and most judges sit in only one area. We, therefore, cut
 the header, at the \emph{Relat\'orio} heading or after the opening formula, and
-the signatures, and we mask case numbers, section names, the names of criminal,
+the signatures. We also mask case numbers, section names, the names of criminal,
 civil and labour courts, and the names of the reporting judges in the whole
 text. We keep words that describe the case, such as \emph{acidente de trabalho}
 (work accident) or \emph{registo criminal} (criminal record), even though they
@@ -466,18 +498,18 @@ ordinals such as \emph{483.º} or \emph{1.ª}, whose variants (\emph{483º},
 \emph{nº}, \emph{n°}) it writes in one form. Hyphenated words stay whole
 (\emph{contra-ordenação}) unless the second part is a clitic pronoun
 (\emph{verifica-se} $\to$ \emph{verifica}, \emph{se}), and other numbers, such
-as amounts and dates, are dropped. On top of the tokens we compare four
+as amounts and dates, are dropped. On top of the tokens, we compare four
 optional steps, applied in this order: lower case; the Portuguese stopwords of
-NLTK~\cite{bird2009nltk}; a list of 47 procedural words that we call legal
+\texttt{NLTK}~\cite{bird2009nltk}; a list of 47 procedural words that we call legal
 stopwords (e.g.\ \emph{tribunal}, \emph{recurso}, \emph{acórdão},
 \emph{autos}); and either the RSLP stemmer, designed for
-Portuguese~\cite{orengo2001rslp}, or the lemmas of spaCy's
+Portuguese~\cite{orengo2001rslp}, or the lemmas of \texttt{spaCy}'s
 \texttt{pt\_core\_news\_sm} model~\cite{spacy}. We chose the legal stopwords by
 hand, as words of any ruling rather than of one area, and checked this
 afterwards on the development set: 14 of them appear in at least 90\% of the
 rulings of every area (e.g.\ \emph{tribunal}, \emph{processo},
 \emph{recurso}), but some rarer ones are not neutral (\emph{desembargador}
-appears in 8\% of the civil and 39\% of the labour rulings). spaCy lemmatises
+appears in 8\% of the civil and 39\% of the labour rulings). \texttt{spaCy} lemmatises
 in context; to make the 68 million tokens of the development full texts
 tractable, we lemmatise each distinct word form once, out of context, and
 reuse its lemma (about 137\,000 word forms in under a minute). This loses the disambiguation of
@@ -493,7 +525,7 @@ after the legal stopwords, \emph{quest ref 615.º cpc apen quest direit} with
 stems and \emph{questão referir 615.º cpc apenas questão direito} with lemmas;
 the article and the code survive every step. Lower case removes 7.7\% of the
 distinct terms of the summaries and 22.6\% of those of the full texts. The
-NLTK stopwords remove 38\% of the tokens of both, and the legal stopwords a
+\texttt{NLTK} stopwords remove 38\% of the tokens of both, and the legal stopwords a
 further 7\%, with almost no effect on the vocabulary. Stemming is the most
 aggressive step: it cuts the vocabulary by 60\% on the summaries and 56\% on
 the full texts, against 39\% and 32\% for lemmas.
@@ -509,14 +541,14 @@ within 0.003 of each other (mean macro-F1 of the two models from 0.937 to
 0.940), less than the standard deviation over the folds; stemming is the only
 step with a clear loss (0.931). We therefore keep the simplest pipeline, the
 tokens alone, and test each step again on the best configuration in the
-ablation (Section~\ref{sec:results}).
+ablation (Section~\ref{sec:ablation}).
 % scripts/classification/classify.py cv -> results/classification/cv.json (preprocessing).
 
 \input{generated/tab_cv_preprocessing}
 
 \subsection{Document Representations}
 We compare three TF-IDF representations~\cite{manning2008ir} and one dense
-alternative. The TF-IDF vectorisers of scikit-learn~\cite{pedregosa2011sklearn}
+alternative. The TF-IDF vectorisers of \texttt{scikit-learn}~\cite{pedregosa2011sklearn}
 use a sublinear term frequency, ignore terms found in fewer than two or in
 more than 95\% of the training rulings, keep at most 200\,000 terms, and are
 fitted on the training part of each cross-validation fold only. The variants
@@ -548,6 +580,7 @@ adapting it to our task would need a GPU.
 % in 1 324 s; first 1 000 words: 105 033 pieces in 6 794 s).
 
 \subsection{Supervised Classification}
+\label{sec:classification}
 The task is to assign each ruling one of three areas of law (civil, criminal,
 labour) from its text alone; the metadata fields that give the area away
 (type of procedure, descriptors, case number, reporting judge and court
@@ -557,7 +590,7 @@ under appeal), and the whole full text, which answers RQ5. The baseline
 predicts the majority class, civil, for every ruling. We compare three linear
 classifiers, which suit sparse, high-dimensional text and whose weights can be
 read term by term, which we use to check for leakage
-(Section~\ref{sec:results}): Complement Naive Bayes, a variant of multinomial
+(Section~\ref{sec:ablation}): Complement Naive Bayes, a variant of multinomial
 Naive Bayes designed for imbalanced classes~\cite{rennie2003tackling};
 logistic regression; and a linear support vector machine, long a strong
 choice for text categorisation~\cite{joachims1998svm}. Logistic regression and
@@ -570,14 +603,28 @@ $k$-nearest neighbours, which scale poorly to hundreds of thousands of sparse
 features, and fine-tuning a transformer, which needs a GPU.
 
 \subsection{Topic Modelling and Clustering}
-We fit non-negative matrix factorisation (NMF) to TF--IDF unigrams from
+We fit non-negative matrix factorisation (NMF) to TF-IDF unigrams from
 5\,770 civil development summaries. We remove Portuguese function words
 and common legal boilerplate, and retain words appearing in at least five
-summaries and at most 75\% of them. For each candidate model we take the
-eight highest-weight terms per component and compute $c_v$ on development
-summaries using 110-token Boolean windows, normalised pointwise mutual
-information and cosine similarity. Mean $c_v$ is our primary selection
-criterion because RQ2 asks for topics with interpretable terms.
+summaries and at most 75\% of them. For each candidate model, we take the
+eight highest-weight terms per component and compute $c_v$~\cite{roder2015coherence}
+on development summaries using 110-token boolean windows, normalised pointwise
+mutual information and cosine similarity. Mean $c_v$ is our primary selection
+criterion, because RQ2 asks for topics with interpretable terms, and we
+compare 5, 8, 12 and 16 topics. Our $c_v$ is our own code, so we checked it
+against \texttt{gensim}'s implementation: with an exact count of the windows, both give
+the same values (at most $5 \times 10^{-10}$ apart), whereas \texttt{gensim} 4.4.0, as
+released, gives lower ones (0.811 instead of 0.834 for 12 topics), since, when
+its window slides, it drops a word that leaves the window even if the same
+word still occurs inside it.
+
+We were leaning towards choosing NMF over LDA because O'Callaghan et al.
+~\cite{ocallaghan2015coherence} found that NMF gives more coherent and less
+generic topics in specialised domains, like ours, however, we also checked it on
+our corpus: we fitted LDA on word counts, since it models counts, with the same
+vocabulary, numbers of topics, top terms and $c_v$ code. LSI was put aside,
+as its components mix positive and negative weights, so they are hard to read as
+topics.
 
 We also measure how well each model separates rulings. We scale each NMF
 document weight by the Euclidean norm of its component and assign the ruling
@@ -585,7 +632,7 @@ to the topic with the largest contribution. All four models assigned all
 5\,770 development summaries. For each summary, the silhouette compares its
 mean cosine distance to summaries in its own group with the smallest mean
 distance to another group~\cite{rousseeuw1987silhouettes}. We use the same
-TF--IDF vectors for every candidate and average over summaries. To interpret
+TF-IDF vectors for every candidate and average over summaries. To interpret
 each selected topic, we inspect its top terms and the three assigned
 development rulings with the largest contributions to it.
 
@@ -595,9 +642,39 @@ article markers, lists, ranges, paragraph numbers and letters. A dictionary
 maps act names, abbreviations and numbered statutes to canonical identifiers.
 An explicit act following a citation takes priority. A bare article inherits
 the last recognised act in the same part, or receives an unknown-act marker.
+Following the guidelines (Section~\ref{sec:annotation}), case law, EU law and the articles cited in the
+parties' pleadings are not counted as citations.
+
+We chose rules and a dictionary because they need no annotated training data
+and give canonical forms directly, whereas a NER model, such as
+LeNER-Br~\cite{araujo2018lener}, needs annotated text to train and only finds
+where a law is mentioned, so its output would still have to be normalised to
+articles. A large language model was also put aside, as it would have a cost
+per ruling and would send the rulings, which hold personal data, to an
+external service (Section~\ref{sec:ethics}).
+
+\subsection{Similarity Search}
+For each query ruling, we look for the most similar earlier rulings. We
+represent the cleaned summaries with TF-IDF of word unigrams and bigrams,
+with the same stopwords as the topics, and rank the candidates by cosine
+similarity, keeping the top five. A candidate must be a development ruling
+decided before the query, since a lawyer can only search the past, and must
+belong to other proceedings, otherwise the search would mostly return the
+same case at another stage. We search the summaries rather than the full
+texts, as the summary states the legal questions decided, while the full
+text adds the facts and the testimonies, and its bigrams would need tens of
+gigabytes of memory. Sentence embeddings, which were clearly worse than
+TF-IDF for classification (Table~\ref{tab:cv-inputs}), and BM25 were put aside;
+comparing them would need a new round of relevance judgements, so we leave it 
+for future work.
 
 \section{Experimental Setup}
 \label{sec:setup}
+This section describes how we evaluate the classifiers: how we split the
+rulings into development and test sets, how we chose the configuration by
+cross-validation, which metrics we report, with their uncertainty, and the
+software and hardware we used. The evaluation of the other tasks is described
+with their results (Section~\ref{sec:results}).
 
 
 \paragraph{Development and test sets.}
@@ -635,7 +712,8 @@ finally an ablation of the best configuration, changing one component at a
 time. Before reading the test set, we fixed the configurations to evaluate on
 it: the best one, the best of each other classifier on the same input and
 representation, the best of each other input, the best with embeddings, and
-the baseline.
+the baseline. The baseline and the hyperparameter values we try are given
+in Section~\ref{sec:classification}.
 
 \paragraph{Metrics and uncertainty.}
 The main metric is macro-F1, the unweighted mean of the F1 of the three areas,
@@ -648,12 +726,16 @@ on the same rulings.
 
 \paragraph{Software and hardware.}
 Every package version is pinned in \texttt{requirements.txt} (among them
-scikit-learn 1.9.1, NumPy 2.3.5, NLTK 3.10.4, spaCy 3.8.18 and
-sentence-transformers 6.3.0), and every seed is fixed at 42.
+\texttt{scikit-learn} 1.9.1, \texttt{NumPy} 2.3.5, \texttt{SciPy} 1.18.1, \texttt{NLTK} 3.10.4, \texttt{spaCy} 3.8.18 and
+\texttt{sentence-transformers} 6.3.0), and every seed is fixed at 42, so the main
+results table can be reproduced with a single command (\texttt{make table}).
 Cross-validation ran with Python 3.13 on a Windows~11 laptop with an AMD
 processor (16 logical cores), and the final test with Python 3.14 on a Linux
 computer (16 logical cores, 15\,GB of RAM); neither has a GPU. Times measured
-on the two computers are not directly comparable.
+on the two computers are, therefore, not directly comparable. The optional
+check of our $c_v$ against \texttt{gensim} needs a separate environment, with
+Python 3.12 and \texttt{gensim} 4.4.0 (\texttt{requirements-gensim.txt}), since \texttt{gensim}
+has no version for Python 3.14.
 % Hardware: results/classification/cv.json and test.json (hardware).
 
 \section{Results}
@@ -661,6 +743,12 @@ on the two computers are not directly comparable.
 % Supervised task against the baseline, ablation, unsupervised task and
 % information extraction, in tables and figures with the uncertainty of
 % the measurements.
+This section presents our results, in the order of the pipeline: the
+classification on the test set, against the baseline, then the ablation of
+the best configuration, the civil law topics, the extraction of cited
+provisions and, finally, the similarity search. Every interval is a 95\%
+bootstrap interval, whereas cross-validation results are given as the mean and
+standard deviation over the folds.
 
 \subsection{Classification}
 \input{generated/classification_macros}
@@ -677,7 +765,7 @@ configuration scores within 0.008 of its cross-validation estimate, and the
 three best keep their order; only the three around 0.94--0.95 change places,
 with overlapping intervals.
 
-Paired differences on the same test rulings confirm the ablation. Logistic
+Paired differences on the same test rulings confirm the ablation (Section~\ref{sec:ablation}). Logistic
 regression on the same features is 0.005 lower, but the 95\% interval of the
 difference includes zero ($-0.002$ to $0.012$), so the two classifiers cannot
 be told apart on the test set. Every other configuration is worse than the
@@ -712,6 +800,7 @@ predicted civil, one criminal ruling civil, and one civil ruling labour.}
 \end{figure}
 
 \subsection{Ablation Study}
+\label{sec:ablation}
 All figures in this subsection are cross-validation results on the
 development set. Table~\ref{tab:cv-inputs} compares inputs and
 representations. TF-IDF of words is the best or within 0.002 of the best for
@@ -786,14 +875,23 @@ Coherence peaks at 12 topics and silhouette at 16
 (Table~\ref{tab:topic-selection}). All four silhouettes are close to zero,
 indicating weak separation by vocabulary. Moving from 12 to 16 topics
 raises mean silhouette by 0.0024 and lowers mean $c_v$ by 0.0079.
+LDA stayed below NMF for every number of topics, with a mean $c_v$ between
+0.57 and 0.66, against 0.73 to 0.83 for NMF. Its topics repeat generic words,
+such as \emph{civil}, \emph{cpc} and \emph{partes}, and some mix unrelated
+subjects -- one joins insurance, children and vehicles --, which is what
+O'Callaghan et al.~\cite{ocallaghan2015coherence} found in specialised
+domains.
 
 \begin{table}
-\caption{Development-set scores for the candidate NMF models.}
+\caption{Development-set scores for the candidate NMF models (mean $c_v$ and
+mean cosine silhouette), and the mean $c_v$ of LDA with the same vocabulary
+and number of topics.}
 \label{tab:topic-selection}
-\centering\small
-\begin{tabular}{rrr}
+\centering\small\setlength{\tabcolsep}{8pt}
+\begin{tabular}{cccc}
 \hline
-Topics & Mean $c_v$ & Mean cosine silhouette\\
+ & \multicolumn{2}{c}{NMF} & LDA\\
+Topics & $c_v$ & Silhouette & $c_v$\\
 \hline
 \input{generated/tab_topic_selection.tex}
 \end{tabular}
@@ -854,7 +952,7 @@ records supplied national-legislation metadata for a silver comparison.
 
 \subsection{Similarity Search}
 We rank cleaned development summaries by cosine similarity to a query
-summary using TF--IDF unigrams and bigrams. Candidates must predate the query
+summary using TF-IDF unigrams and bigrams. Candidates must predate the query
 and belong to different proceedings. The evaluation sheet contains the top
 five for each of 20 randomly sampled test queries (seed 42). Group members
 judge whether each result addresses the same legal question. Mean precision
@@ -862,6 +960,10 @@ at five awaits their judgements.
 
 \section{Discussion}
 \label{sec:discussion}
+This section interprets our results: first we analyse the classification
+errors by category, then we answer the research question and each
+sub-question, with what the firm can do with the results, and finally we
+report the computational cost of the pipeline.
 
 \subsection{Error Analysis}
 \label{sec:errors}
@@ -906,7 +1008,7 @@ correcting the test set after seeing the results would bias it.
 
 The other 30 errors have a correct label, but the question decided belongs to
 another area. The section that hears an appeal follows the court the case
-comes from, whatever the question of the appeal, and the cleaning removes the
+comes from, whatever the question of the appeal, and the cleaning (Section~\ref{sec:preprocessing}) removes the
 names of courts and sections, since they would give the label away. The model
 therefore predicts the area of the question rather than that of the section.
 Seventeen labour rulings were predicted civil because they decide a question
@@ -961,7 +1063,7 @@ in between: 0.010 below the full text, at 13\% of its time per ruling.
   re-classify the whole archive, the first 1\,000 words lose only 0.010.
 \item Check the model on rulings of another court before using it there: some
   of its cues are writing habits of the Porto judges
-  (Section~\ref{sec:results}).
+  (Section~\ref{sec:ablation}).
 \end{itemize}
 
 \subsection{Computational Cost}
@@ -995,6 +1097,10 @@ first 1\,000 words with the sentence encoder.
 % Art. 4, Art. 6(3), Art. 50 and Annex III, point 8(a), of \cite{eu2024aiact};
 % the date for Annex III systems (2 December 2027) is the one set by
 % \cite{eu2026omnibus}.
+Our corpus holds personal data, and our pipeline could be used in ways we
+did not intend, so this section discusses the protection of that data, the
+biases and limitations of the corpus and of the models, the risks of misuse,
+and the risk level of the system under the AI Act.
 
 \paragraph{Personal data.}
 The rulings are published ``with respect for the rules on the protection of
@@ -1019,7 +1125,7 @@ Labour law is a tenth of the rulings, so it has the fewest examples and the
 lowest recall. The labels come from the court section in the metadata, which
 is sometimes wrong (six of the 36 errors of Section~\ref{sec:errors}), and
 they name the section that decided, not the legal question. The classifier
-also relies on writing habits of the Porto judges (Section~\ref{sec:results}),
+also relies on writing habits of the Porto judges (Section~\ref{sec:ablation}),
 so it may transfer less well to other courts, and the stability between the
 development years and 2026 may not last. The citations of RQ3 were annotated,
 and the relevance of the similar rulings of RQ4 judged, by students rather
@@ -1028,7 +1134,7 @@ than lawyers, and 20 queries give only a rough estimate of precision.
 \paragraph{Misuse.}
 The same data could serve purposes we do not support. The reporting judge is
 a published field, and a model that links judges to their decisions would
-profile them; our classifier never uses the judge, and the cleaning removes
+profile them; our classifier never uses the judge, and the cleaning (Section~\ref{sec:preprocessing}) removes
 the judges' names from the texts. Predicting the outcome of a case, or
 steering a court's decision, would be a different and riskier use. The
 classifier errs on about one ruling in 200, mostly in borderline cases, so
