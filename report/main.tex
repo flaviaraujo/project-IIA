@@ -168,9 +168,20 @@ The main contributions of this work are:
   redistributed;
 \item a comparison of pre-processing pipelines, TF-IDF and sentence-embedding
   representations and three linear classifiers for area-of-law
-  classification of Portuguese case law, with an ablation and a check that
-  the classifier relies on legal content rather than on traces of the court
-  section;
+  classification of Portuguese case law, evaluated on a temporal split, with
+  an ablation and a check that the classifier relies on legal content rather
+  than on traces of the court section;
+\item a map of the recurring subjects of civil law, from NMF topics chosen by
+  coherence, silhouette and inspection, and of how their prevalence changed
+  between 2022 and 2026;
+\item a rule and dictionary based extractor that normalises the cited legal
+  provisions to a canonical form, evaluated on 100 rulings annotated by hand
+  with written guidelines and inter-annotator agreement;
+\item a similar-ruling search evaluated by human relevance judgements, with
+  guidelines, results shown in random order without scores, and agreement
+  between judges;
+\item an analysis of all 36 classification errors, which shows that most are
+  borderline cases or wrong labels rather than failures of the model.
 \end{itemize}
 
 
@@ -235,7 +246,6 @@ appeal-court rulings, evaluated on a temporal split with leakage control.
 
 \section{Data}
 \label{sec:data}
-TODO
 % Origin, licence and terms of use, descriptive statistics, manual
 % annotation process and inter-annotator agreement.
 
@@ -419,7 +429,6 @@ read as an article).
 
 \section{Methodology}
 \label{sec:method}
-TODO
 % Pre-processing pipeline, representations, models and information
 % extraction techniques, with the decisions taken and the alternatives
 % discarded.
@@ -586,7 +595,6 @@ article markers, lists, ranges, paragraph numbers and letters. A dictionary
 maps act names, abbreviations and numbered statutes to canonical identifiers.
 An explicit act following a citation takes priority. A bare article inherits
 the last recognised act in the same part, or receives an unknown-act marker.
-Separate expressions normalise complete calendar dates and euro amounts.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -650,7 +658,6 @@ on the two computers are not directly comparable.
 
 \section{Results}
 \label{sec:results}
-TODO
 % Supervised task against the baseline, ablation, unsupervised task and
 % information extraction, in tables and figures with the uncertainty of
 % the measurements.
@@ -855,7 +862,6 @@ at five awaits their judgements.
 
 \section{Discussion}
 \label{sec:discussion}
-TODO
 
 \subsection{Error Analysis}
 \label{sec:errors}
