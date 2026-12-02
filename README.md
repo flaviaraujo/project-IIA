@@ -375,6 +375,27 @@ records wall-clock time and peak memory in `results/cost/cost.json` and
 `report/generated/tab_cost.tex`. The classification measures its own cost in
 `results/classification/test.json`.
 
+## Demo
+
+```bash
+python scripts/demo.py --prepare     # once, offline, a few minutes: models on the development rulings
+python scripts/demo.py --check       # optional: same test confusion matrix as the paper
+python scripts/demo.py "https://www.dgsi.pt/jtrp.nsf/<view>/<id>?OpenDocument"   # page in the browser
+python scripts/demo_terminal.py "https://www.dgsi.pt/jtrp.nsf/<view>/<id>?OpenDocument"   # same in the terminal
+python scripts/demo.py --file ruling.html                      # a saved ruling page, without network
+python scripts/demo.py --id 78655a342c2f298080258d9500371f9b   # a known failure (labour predicted as civil)
+```
+
+The demo runs the whole pipeline on one ruling: cleaning, the predicted area of
+law with the terms behind it, the topics of a civil ruling, cited provisions,
+dates and amounts, and the five most similar earlier rulings. Each step shows
+its evaluation result from `results/`. `--prepare` fits the chosen classifier,
+the topic model and the search index on the development rulings only and
+stops if the topics differ from `results/topics/topics.json`. The models
+(`dataset/raw/models/demo.joblib`) and the pages (`dataset/raw/demo/`) hold
+ruling texts and are not committed. `demo_terminal.py` takes the same options
+except `--prepare` and `--check`; `--no-color` gives plain text.
+
 ## Zipf's law
 
 ```bash
