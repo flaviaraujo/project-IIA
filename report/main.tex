@@ -1289,5 +1289,34 @@ the citation as undefined.
 \subsection{Ludgero Miguel}
 
 \subsection{Matilda}
+I used Claude Code (Claude Opus 5.5) throughout the project, with various
+intentions:
+\begin{itemize}
+  \item To translate rulings into German while I annotated the cited
+  articles, and to explain Portuguese legal terms (e.g.\ \emph{secção},
+  \emph{empreitada}), since I do not speak Portuguese;
+  \item To explain methods I had not used before (e.g., label leakage,
+  macro-F1, the temporal split, Cohen's $\kappa$, Zipf's law) on examples
+  from our own rulings, before applying them;
+  \item To help debug my scripts;
+  \item To keep a log of what the AI did and of every mistake I
+  noticed, which is the source of the examples below.
+\end{itemize}
+The most relevant mistake concerned the labels. For the rulings of section~4
+without an addition, the assistant first proposed to label every appeal
+(\emph{apelação}) as labour. The group questioned this rule, so we checked the
+20 remaining rulings one by one with their descriptors, and at least two were
+civil cases (a construction contract and a popular action) that the rule would
+have labelled as labour. We, therefore, excluded these 20 rulings instead
+(Section~\ref{sec:data}).
+A second mistake was in a regular expression: in Python,
+\texttt{\textbackslash b} does not match between ``5'' and ``ª'', because
+``ª'' counts as a letter, so 5\,126 rulings were left without a label. I
+noticed it because ``5ª SECÇÃO'' appeared 1\,402 times among the rulings
+without a section, which was not plausible. Bibliography entries written by
+the assistant were checked against their DOI.
+% All numbers in this subsection: log of AI use kept during the project
+% (errors 2 and 4); 20 rulings = section 4 without an addition and with a
+% non-criminal procedural type (scripts/data/labels.py -> labels.json).
 
 \end{document}
