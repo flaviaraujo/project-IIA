@@ -39,6 +39,7 @@ RESULTS_CLASSIFICATION = RESULTS / "classification"
 RESULTS_TOPICS = RESULTS / "topics"
 RESULTS_EXTRACTION = RESULTS / "extraction"
 RESULTS_SIMILARITY = RESULTS / "similarity"
+RESULTS_COST = RESULTS / "cost"
 
 # Paper: tables and figures written by the scripts.
 REPORT = ROOT / "report"

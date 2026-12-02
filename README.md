@@ -217,6 +217,17 @@ Shows, for each word, the share of development rulings of each area that
 contain it and a few passages around it, to check whether an informative term
 is legal content or a trace of a court section's template.
 
+```bash
+python scripts/classification/per_class_ci.py   # seconds, no corpus needed
+```
+
+Adds 95% intervals for per-class precision and recall of the chosen classifier
+to the F1 intervals of `test`, without touching the test set again: it rebuilds
+the test predictions from the labels and `errors.csv`, redraws the same
+bootstrap resamples as `test` (and checks that it reproduces their F1
+intervals), and writes `results/classification/per_class_ci.json` and
+`report/generated/tab_perclass_ci.tex`.
+
 
 ## Annotation sample
 
@@ -350,6 +361,19 @@ scorer requires every pair, takes the majority where ratings overlap, refuses
 ties until a third judge votes, and writes the per-query and mean precision@5,
 its 95% bootstrap interval over queries and Cohen's kappa on the pairs judged
 twice to `results/similarity/precision_at_5.json`.
+
+## Computational cost
+
+```bash
+python scripts/cost.py              # every stage
+python scripts/cost.py similarity   # one stage
+```
+
+Runs the topics, the extraction (gold sample and whole corpus) and the
+similarity search (top 5 for every test ruling), each in its own process, and
+records wall-clock time and peak memory in `results/cost/cost.json` and
+`report/generated/tab_cost.tex`. The classification measures its own cost in
+`results/classification/test.json`.
 
 ## Zipf's law
 

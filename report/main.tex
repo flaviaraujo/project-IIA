@@ -1108,6 +1108,14 @@ took 37 minutes, most of them for these embeddings, with a peak of about
 5\,GB of memory. Cross-validation, run once to choose the configuration, took
 175 minutes on the Windows laptop, 135 of them to encode the summaries and the
 first 1\,000 words with the sentence encoder.
+% Other stages: results/cost/cost.json (scripts/cost.py), on the Windows laptop.
+The other stages take seconds to minutes. Measured with \texttt{scripts/cost.py}
+on the Windows laptop, including reading the corpus, fitting NMF for every
+candidate number of topics took 22\,s, extracting the cited provisions from all
+9\,579 rulings 133\,s (14\,ms per ruling), evaluating the extractor on the 100
+annotated rulings 5\,s, and finding the five most similar earlier rulings for
+each of the 1\,510 test rulings, indexing included, 32\,s. None of them needed
+more than 1\,GB of memory.
 
 \section{Ethical Considerations and Limitations}
 \label{sec:ethics}
@@ -1263,6 +1271,33 @@ E13422 & Matilda Lu Freiheit & 0.00\\
 \label{app:ai}
 
 \subsection{Diogo}
+I used Claude Code (Claude Opus 5.5) throughout the project
+in the pre-processing, representations, classification, error analysis and
+computational cost, with various intentions:
+\begin{itemize}
+  \item To write some scripts (\texttt{preprocess.py},
+  \texttt{classify.py}, \texttt{term\_contexts.py}, \texttt{error\_texts.py},
+  \texttt{per\_class\_ci.py} and \texttt{cost.py}), which I ran on my
+  computer, and to fix the errors they raised;
+  \item To explain methods I had not used before (e.g., stemming and
+  lemmatisation, TF-IDF and n-grams, sentence embeddings, macro-F1, ablation,
+  bootstrap intervals), legal terms such as \emph{caso julgado}
+  (\emph{res judicata}), and the \texttt{git} commands I needed;
+  \item To read the 36 misclassified rulings and propose a cause and a short
+  note for each (Section~\ref{sec:errors});
+  \item To write first drafts of some sections on this paper, which I questioned
+  and edited before adding them, and
+  to find and check the legal sources of Section~\ref{sec:ethics}.
+\end{itemize}
+Every number comes from a script of the repository, or is
+computed from its output, not from the assistant's memory. The most relevant
+mistake was in the sentence embeddings: the assistant first cut each ruling
+into pieces of 200 words, but the encoder reads at most 128 sub-word tokens
+and silently drops the rest, so most of every piece was never encoded. It came
+to light when the length of the pieces was checked against the limit of the
+encoder. The pieces are now cut with the encoder's own tokenizer, at 124
+tokens, and every embedding result in this paper uses them.
+
 
 \subsection{Flávia}
 I used Claude Code (Claude Opus 5.5) throughout the project, with various
@@ -1281,10 +1316,7 @@ intentions:
   while annotating the cited articles.
 \end{itemize}
 Every number in this paper comes from a script of the repository, not from
-the assistant, so it can be reproduced and checked. The only time I noticed a
-mistake was when cleaning the bibliography, it removed the silhouette paper,
-although we use it to choose the number of topics, and the compilation reported
-the citation as undefined.
+the assistant, so it can be reproduced and checked.
 
 \subsection{Ludgero Miguel}
 

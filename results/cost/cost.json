@@ -1,0 +1,53 @@
+{
+  "stages": {
+    "similarity": {
+      "command": "scripts/cost.py --bench-similarity",
+      "measured_at": "2026-12-02T20:12:49+00:00",
+      "returncode": 0,
+      "seconds": 32.3,
+      "peak_memory_mb": 273,
+      "rulings": 1510,
+      "ms_per_ruling": 11.31,
+      "details": {
+        "summaries": 9551,
+        "queries": 1510,
+        "load_seconds": 7.9,
+        "index_seconds": 4.2,
+        "query_seconds": 17.1,
+        "ms_per_query": 11.31
+      }
+    },
+    "extraction": {
+      "command": "scripts/extraction/extract.py --evaluate",
+      "measured_at": "2026-12-02T20:12:54+00:00",
+      "returncode": 0,
+      "seconds": 5.1,
+      "peak_memory_mb": 50,
+      "rulings": 100
+    },
+    "topics": {
+      "command": "scripts/topics/topics.py",
+      "measured_at": "2026-12-02T20:13:16+00:00",
+      "returncode": 0,
+      "seconds": 22.1,
+      "peak_memory_mb": 828,
+      "rulings": 6848
+    },
+    "extraction-corpus": {
+      "command": "scripts/extraction/extract.py --corpus",
+      "measured_at": "2026-12-02T20:15:29+00:00",
+      "returncode": 0,
+      "seconds": 133.0,
+      "peak_memory_mb": 198,
+      "rulings": 9579
+    }
+  },
+  "hardware": {
+    "system": "Windows 11",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 16,
+    "ram_gb": 16,
+    "python": "3.13.7"
+  }
+}

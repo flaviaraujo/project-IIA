@@ -1,0 +1,16 @@
+\begin{table}
+\centering
+\caption{Time and peak memory of the stages other than classification (Table~\ref{tab:classification}), measured with \texttt{scripts/cost.py} on Windows 11, 16 logical cores and 16\,GB of RAM. Times include reading the corpus. For similarity, indexing the 9\,551 summaries takes 4.2\,s and the 1\,510 queries 17\,s.}
+\label{tab:cost}
+\small
+\begin{tabular}{|l|r|l|r|r|}
+\hline
+Stage & Rulings & Time & Per ruling & Peak memory\\
+\hline
+Topics (NMF, all candidate $k$) & 6\,848 & 22\,s & -- & 828\,MB\\
+Extraction (gold sample) & 100 & 5.1\,s & -- & 50\,MB\\
+Extraction (whole corpus) & 9\,579 & 2.2\,min & 13.9\,ms & 198\,MB\\
+Similarity (top 5, test rulings) & 1\,510 & 32\,s & 11.3\,ms & 273\,MB\\
+\hline
+\end{tabular}
+\end{table}
