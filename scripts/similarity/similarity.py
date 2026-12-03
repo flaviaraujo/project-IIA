@@ -84,10 +84,11 @@ def evaluate(path):
         judge = r["judge"].strip()
         if expected.get(key) != r["result_id"] or not judge or r["relevant"] not in {"0", "1"}:
             raise ValueError(f"Invalid or incomplete judgement at {key}")
-        if judge in votes[key]:
-            raise ValueError(f"Duplicate judgement by {judge} at {key}")
-        votes[key][judge] = int(r["relevant"])
-        if (r.get("round") or "1") == "1":
+        round_ = r.get("round") or "1"
+        if (judge, round_) in votes[key]:
+            raise ValueError(f"Duplicate judgement by {judge} at {key} in round {round_}")
+        votes[key][judge, round_] = int(r["relevant"])  # a judge may also cast the deciding vote
+        if round_ == "1":
             first_round[key][judge] = int(r["relevant"])
     if votes.keys() != expected.keys() or len(expected) != 100:
         raise ValueError("All 100 frozen query-result pairs need judgements")
@@ -110,12 +111,15 @@ def evaluate(path):
     if agree:
         print(f"Agreement on {agree['pairs']} pairs judged twice: {agree['observed']:.3f} observed, "
               f"Cohen's kappa {agree['kappa']} (chance {agree['chance']:.3f})")
-    judges = Counter(j for ratings in votes.values() for j in ratings)
+    judges = Counter(j for ratings in votes.values() for j, _ in ratings)
+    own_tiebreaks = sum(1 for ratings in votes.values() for j, rnd in ratings
+                        if rnd != "1" and (j, "1") in ratings)
     result = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "judgements_file": str(Path(path).as_posix()),
         "queries": len(per_query), "pairs": len(expected),
         "judgements_per_judge": dict(sorted(judges.items())),
+        "deciding_votes_by_a_tied_judge": own_tiebreaks,
         "mean_precision_at_5": round(mean, 3),
         "precision_at_5_ci95": [round(float(low), 3), round(float(high), 3)],
         "bootstrap_resamples": BOOTSTRAP,

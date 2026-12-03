@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-03T15:03:07+00:00",
+  "judgements_file": "annotation/similarity/judged.csv",
+  "queries": 20,
+  "pairs": 100,
+  "judgements_per_judge": {
+    "diogo": 30,
+    "flavia": 39,
+    "matilda": 30,
+    "miguel": 30
+  },
+  "deciding_votes_by_a_tied_judge": 3,
+  "mean_precision_at_5": 0.61,
+  "precision_at_5_ci95": [
+    0.46,
+    0.76
+  ],
+  "bootstrap_resamples": 2000,
+  "criterion_rq4": {
+    "threshold": 0.6,
+    "met": true
+  },
+  "agreement": {
+    "pairs": 20,
+    "observed": 0.55,
+    "chance": 0.47,
+    "kappa": 0.151,
+    "disagreements": 9
+  },
+  "per_query": {
+    "0982c05600b26b4b80258da200513011": 0.2,
+    "0aeff6b713d2710c80258e1f00374fbb": 0.8,
+    "0c5ded9a4b3f834880258d9a0053eb73": 1.0,
+    "1dcf95f9f195c74180258e9100371d95": 1.0,
+    "1fa833fd3d8dc8f580258e96003866d8": 0.6,
+    "231db52bccb6957580258e37004aa10a": 1.0,
+    "2541e2afc1de440180258dfc004fd18a": 0.4,
+    "2e2b83efd2d5530d80258dfd003815fe": 1.0,
+    "483ac2d00d9efc2480258e0a003eacb4": 0.2,
+    "4a006273c6ed272980258ea30055d62f": 0.2,
+    "4e0c6d9980846e4780258e040038fdaa": 1.0,
+    "51c5268b6c8a22cc80258ded00394322": 0.2,
+    "5c42d7d6954ee51080258e1000503c1f": 0.2,
+    "8fd8dd7a0010174580258ded0037a77f": 0.8,
+    "aac38f7f1f511b5880258db2003ceddf": 1.0,
+    "b9544f9f326b08f980258d9d003deef7": 0.2,
+    "c902bcf1a79742ed80258e0b00321bfe": 0.8,
+    "dc6e6d60d353b5c480258d9d0070c628": 1.0,
+    "ed2462b73dcd440a80258e81004e66de": 0.2,
+    "ffe47e3874b41c2680258e0a0050a3e2": 0.4
+  }
+}

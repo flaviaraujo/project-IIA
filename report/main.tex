@@ -51,11 +51,11 @@ the full text reached a macro-F1 of 0.992 (95\% interval
 12 topics in civil law, with a mean $c_v$ coherence of 0.83. Our rule and
 dictionary based extractor of cited articles reached a precision of 0.915 and
 a recall of 0.896 on 100 rulings annotated by hand. Finally, a TF-IDF
-similarity search reached a precision at 5 of \textbf{TODO}, judged by the
+similarity search reached a precision at 5 of 0.61, judged by the
 group members. Most classification errors are borderline cases, where the
 ruling decides a question of another area, or wrong labels. Everything runs
 on a CPU, without paid services.
-% TODO: fill in precision at 5 from results/similarity/precision_at_5.json.
+% Precision at 5: results/similarity/precision_at_5.json.
 
 \keywords{Text mining \and Case law \and Legal text classification \and
 Information extraction \and European Portuguese}
@@ -968,12 +968,17 @@ The gold annotations cover legislative provisions only. None of the 100
 records supplied national-legislation metadata for a silver comparison.
 
 \subsection{Similarity Search}
-We rank cleaned development summaries by cosine similarity to a query
-summary using TF-IDF unigrams and bigrams. Candidates must predate the query
-and belong to different proceedings. The evaluation sheet contains the top
-five for each of 20 randomly sampled test queries (seed 42). Group members
-judge whether each result addresses the same legal question. Mean precision
-at five awaits their judgements.
+% results/similarity/precision_at_5.json (similarity.py --evaluate).
+For the 20 test queries, 61\% of the top five results decide the same legal
+question as the query: a mean precision at 5 of 0.61 (95\% interval
+0.46--0.76, from 2\,000 bootstrap resamples of the queries). The search
+either works or fails for a whole query: seven queries have all five results
+relevant, whereas seven have only one, and the other six lie in between.
+All four of us judged 30 pairs each, so 20 pairs, the five results of four
+queries, were judged by two different members. They agreed on 11 of them
+(Cohen's kappa 0.15, against a chance agreement of 0.47), so deciding whether
+two rulings decide the same question is hard, even with written guidelines,
+just like for the experts of Section~\ref{sec:related}.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -1056,7 +1061,7 @@ text, which would have caught five of the six label errors.
 
 \subsection{Answer to the Research Question}
 % RQ1 and RQ5: results/classification/test.json.
-% TODO: RQ2 (topics), RQ3 (extraction), RQ4 (similarity) and the overall answer.
+% TODO: RQ2 (topics), RQ3 (extraction) and the overall answer.
 \paragraph{RQ1 (classification).} Yes, the area of law can be predicted from
 the text of a ruling. On the test set the chosen model reaches a macro-F1 of
 \clsBestTest{} (95\% interval \clsBestLow--\clsBestHigh), well above the 0.80
@@ -1070,6 +1075,13 @@ its macro-F1 is 0.949, 0.043 below the full text (0.031 to 0.058), more than
 the 0.02 allowed by Table~\ref{tab:criteria}, so it is not sufficient. The
 first 1\,000 words of the full text, which the criterion does not cover, lie
 in between: 0.010 below the full text, at 13\% of its time per ruling.
+
+\paragraph{RQ4 (similarity).} Partly. The mean precision at 5, 0.61, reaches
+the 0.6 of Table~\ref{tab:criteria}, however, its interval (0.46--0.76) goes
+well below it, and the judges agreed little, so the evidence is weak. Every
+query has at least one relevant ruling among its five results, but for seven
+of the 20 only one, so the search can point a lawyer to earlier rulings, but
+not replace their own search.
 
 \paragraph{What the firm can do.}
 \begin{itemize}
@@ -1196,7 +1208,9 @@ rulings of 2026, and our extractor finds the cited articles with a precision
 of 0.915 and a recall of 0.896, both above the targets we fixed before the
 experiments. The summary, however, is not enough: it is faster, but loses
 0.043 of macro-F1, whereas the first 1\,000 words lose only 0.010.
-\textcolor{red}{TODO: RQ4 sentence once the precision at 5 is known.}
+The similarity search, however, reaches a precision at 5 of only 0.61, just
+above our target and with a wide interval, so it can suggest earlier rulings,
+but not replace the lawyer's search.
 Regarding the topics, NMF found 12 subjects within civil law, more coherent
 than those of LDA, from insolvency to parental responsibilities, and
 \textcolor{red}{TODO: naming agreement of RQ2.}

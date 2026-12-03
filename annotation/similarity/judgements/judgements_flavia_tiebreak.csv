@@ -1,0 +1,10 @@
+query_id,rank,result_id,judge,relevant,round,note
+"0aeff6b713d2710c80258e1f00374fbb","3","ea4097a995d2f2ef80258ca1002f034e","flavia","1","tiebreak",""
+"0aeff6b713d2710c80258e1f00374fbb","4","44bce7509c6db23080258bba00479d3f","flavia","0","tiebreak",""
+"4a006273c6ed272980258ea30055d62f","2","eb2640250b19b68480258c680035860a","flavia","0","tiebreak",""
+"4a006273c6ed272980258ea30055d62f","4","5612e226ecae6cef80258c500059b24a","flavia","1","tiebreak",""
+"b9544f9f326b08f980258d9d003deef7","3","4aaa37dcdfc5c0cd802588ee004f2f2c","flavia","0","tiebreak",""
+"dc6e6d60d353b5c480258d9d0070c628","1","d2435b70ad3be66b80258809005546df","flavia","1","tiebreak",""
+"dc6e6d60d353b5c480258d9d0070c628","2","c4f7c706a51739e88025891d0056f3f3","flavia","1","tiebreak",""
+"dc6e6d60d353b5c480258d9d0070c628","4","7354e74fb665806a80258975004d1d8d","flavia","1","tiebreak",""
+"dc6e6d60d353b5c480258d9d0070c628","5","5ee081ad50d11b4780258bd5004baf46","flavia","1","tiebreak",""

@@ -6,6 +6,9 @@ dataset/raw/
 dataset/*.json
 *.bak
 
+# Related papers
+related_work/
+
 # LaTeX build output
 report/output/
 
