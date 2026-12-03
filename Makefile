@@ -1,18 +1,23 @@
 # Commands of the project (run from the repository root, environment active).
 #
-# First time on a computer:
+# First time on a computer (tested with Python 3.14.7):
 #   make setup        install the pinned packages, NLTK data and spaCy model
 #   make check-env    only check that everything is installed (run by all others)
 #
 # Main results:
-#   make table        the main results table of the paper (~4-5 h on a CPU):
+#   make table        the main results table of the paper (1-3.5 h on a CPU:
+#                     56 min on an Apple M1 Pro, without the corpus download):
 #                     corpus -> labels -> split -> cross-validation -> test set
 #   make results      every other result of the paper (~15 min)
 #   make paper        build report/main.pdf
 #
 # One step at a time:
 #   make labels | split | cv | test         (test reruns the frozen test set)
-#   make stats | zipf | cleaning | preprocess | extraction | lda | topics
+#   make stats | zipf | cleaning | preprocess | extraction | lda | topics | per-class
+#   make similarity   precision@5 of the similar-ruling search; NOT in `make results`
+#                     until every tied pair has a deciding vote (judging.py tiebreak)
+#   make cost         time and peak memory of topics, extraction and similarity;
+#                     NOT in `make results`: the values depend on the computer
 #   make agreement    recompute inter-annotator agreement; NOT in `make results`:
 #                     the committed values were measured before adjudication
 #   make check-cv     optional: compare our c_v with gensim's; NOT in `make results`,
@@ -26,25 +31,28 @@ PY       ?= python
 PYG      ?= $(shell conda run -n gensim-check which python 2>/dev/null || echo python)
 EMB      := sentence-transformers/paraphrase-multilingual-mpnet-base-v2
 CORPUS   := dataset/jtrp.json
+SPACY    := pt_core_news_sm
+SPACY_V  := 3.8.0
 
 .PHONY: help setup check-env corpus labels split table cv test results stats \
-        zipf cleaning preprocess agreement extraction lda topics check-cv paper
+        zipf cleaning preprocess agreement extraction lda topics per-class \
+        similarity cost check-cv paper
 
 help:
-	@sed -n '1,21p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '1,/^$$/p' Makefile | sed 's/^# \{0,1\}//'
 
 setup:
 	$(PY) -m pip install -r requirements.txt
 	$(PY) -m nltk.downloader stopwords rslp
-	$(PY) -m spacy download pt_core_news_sm
+	$(PY) -m spacy download $(SPACY)-$(SPACY_V) --direct
 
 # Fails early, with the reason, instead of skipping a model halfway through
 # (classify.py skips the embeddings when sentence-transformers cannot be imported).
 check-env:
 	@$(PY) -c "import sklearn, numpy, nltk, spacy, matplotlib, psutil, joblib, sentence_transformers" \
 	  || { echo "missing packages for $(PY): activate the project environment or run 'make setup'"; exit 1; }
-	@$(PY) -c "import spacy; spacy.load('pt_core_news_sm')" 2>/dev/null \
-	  || { echo "spaCy model pt_core_news_sm missing: run 'make setup'"; exit 1; }
+	@$(PY) -c "import spacy, sys; sys.exit(spacy.load('$(SPACY)').meta['version'] != '$(SPACY_V)')" 2>/dev/null \
+	  || { echo "spaCy model $(SPACY) $(SPACY_V) missing: run 'make setup'"; exit 1; }
 	@$(PY) -c "from nltk.corpus import stopwords; from nltk.stem import RSLPStemmer; stopwords.words('portuguese'); RSLPStemmer()" 2>/dev/null \
 	  || { echo "NLTK data (stopwords, rslp) missing: run 'make setup'"; exit 1; }
 
@@ -66,7 +74,7 @@ split: labels
 # ---- main results table ------------------------------------------------------ #
 
 cv: split
-	$(PY) scripts/classification/classify.py cv --embeddings $(EMB)    # ~4 h on a CPU
+	$(PY) scripts/classification/classify.py cv --embeddings $(EMB)    # 50 min (M1 Pro) to 3 h
 
 # --force: the committed results/classification/test_done.json marks the test
 # set as used; a reproduction reruns the same configurations on purpose.
@@ -116,7 +124,21 @@ check-cv: check-env
 	$(PY) scripts/topics/check_cv_gensim.py export
 	$(PYG) scripts/topics/check_cv_gensim.py check
 
-results: stats zipf cleaning preprocess extraction topics
+# Per-class precision and recall intervals, from the committed test results
+# (does not read the test set again).
+per-class: check-env
+	$(PY) scripts/classification/per_class_ci.py
+
+# Needs every pair judged and a deciding vote for each tie: judging.py collect,
+# then judging.py tiebreak. Not in `make results` until then.
+similarity: check-env
+	$(PY) scripts/similarity/similarity.py --evaluate annotation/similarity/judged.csv
+
+# Not in `make results`: time and memory depend on the computer.
+cost: split
+	$(PY) scripts/cost.py
+
+results: stats zipf cleaning preprocess extraction topics per-class
 
 paper:
 	$(MAKE) -C report

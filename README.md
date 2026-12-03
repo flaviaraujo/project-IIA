@@ -6,6 +6,9 @@ of the Porto Court of Appeal (dgsi.pt). The paper is in `report/`.
 
 ## Quick start
 
+Tested with Python 3.14.7 (the test-set run; the cross-validation in the
+paper ran on Python 3.13.7).
+
 ```bash
 make setup      # pinned packages (requirements.txt), NLTK data, spaCy model
 make table      # rebuilds the corpus and reproduces the main results table
@@ -16,7 +19,9 @@ make help       # every command
 
 `make table` runs, in order, the scraper (only if `dataset/jtrp.json` is
 missing), the labels, the frozen split, the cross-validation and the test-set
-evaluation, and writes `report/generated/tab_classification.tex`. Seeds are
+evaluation, and writes `report/generated/tab_classification.tex`. Without the
+corpus download it takes 56 min on an Apple M1 Pro; the cross-validation took
+about 3 h on one of our Windows laptops. Seeds are
 fixed (42) and versions pinned, so `git diff results/ report/generated/`
 afterwards should show only timestamps, run times and hardware (the TF-IDF
 test results were identical in all three of our runs). Use another interpreter with
@@ -161,7 +166,7 @@ to keep proceedings together in cross-validation folds.
 
 ```bash
 python -m nltk.downloader stopwords rslp      # once
-python -m spacy download pt_core_news_sm      # once
+python -m spacy download pt_core_news_sm-3.8.0 --direct   # once
 python scripts/text/preprocess.py                  # offline, ~7 min, ~5.5 GB of RAM
 python scripts/text/preprocess.py --show 034ab5a7  # one ruling through every step
 ```
@@ -180,7 +185,7 @@ automatically when `clean_text.py`, the labels or the split change, and
 
 ```bash
 python scripts/classification/classify.py cv     # development set only, ~40 min
-python scripts/classification/classify.py cv --embeddings sentence-transformers/paraphrase-multilingual-mpnet-base-v2   # ~3 h on a CPU
+python scripts/classification/classify.py cv --embeddings sentence-transformers/paraphrase-multilingual-mpnet-base-v2   # 50 min (M1 Pro) to 3 h on a CPU
 python scripts/classification/classify.py test   # the test set, ONCE, ~40 min
 ```
 
@@ -360,7 +365,8 @@ legal question as the query; a shared area of law alone is insufficient. The
 scorer requires every pair, takes the majority where ratings overlap, refuses
 ties until a third judge votes, and writes the per-query and mean precision@5,
 its 95% bootstrap interval over queries and Cohen's kappa on the pairs judged
-twice to `results/similarity/precision_at_5.json`.
+twice to `results/similarity/precision_at_5.json`. `make similarity` runs the
+last command.
 
 ## Computational cost
 
