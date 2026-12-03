@@ -116,10 +116,12 @@ def read_votes(judges):
                 continue  # not answered yet: reported as missing
             elif r["relevant"] not in {"0", "1"}:
                 problems.append(f"{where}: relevant must be 0 or 1")
-            elif (key, r["judge"]) in seen:
-                problems.append(f"{where}: judged twice by {r['judge']}")
+            elif (key, r["judge"], r.get("round") or "1") in seen:
+                problems.append(f"{where}: judged twice by {r['judge']} in the same round")
             else:
-                seen.add((key, r["judge"]))
+                # A judge may cast the deciding vote on a pair they judged in round 1,
+                # when no other judge is left (reported in the paper).
+                seen.add((key, r["judge"], r.get("round") or "1"))
                 votes.append({k: ref[k] for k in FIELDS[:6]} | {
                     "judge": r["judge"], "relevant": r["relevant"],
                     "round": r.get("round") or "1", "note": (r.get("note") or "").strip()})
