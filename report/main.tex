@@ -41,15 +41,15 @@ Portuguese courts publish thousands of rulings every year. However, a law firm
 cannot read all of them to know which area of law they concern, which laws
 they cite and which earlier rulings they resemble. In this project, we built a
 text mining pipeline over 9\,579 rulings of the Porto Court of Appeal
-(2022--2026), collected from IGFEJ, to find out whether this first reading
+(2022--2026), collected from dgsi.pt, to find out whether this first reading
 can be automated, and whether the official summary is enough or the full text
 is needed. To classify the area of law (civil, criminal or labour), we
 compared TF-IDF and sentence embeddings with three linear classifiers, on a
 temporal split -- trained on 2022 until 2025 and tested on 2026. A linear SVM on
 the full text reached a macro-F1 of 0.992 (95\% interval
 0.985--0.997), whereas the summary lost 0.043. With NMF, we found
-12 topics in civil law, with a mean $c_v$ coherence of 0.83. Our rule and
-dictionary based extractor of cited articles reached a precision of 0.915 and
+12 topics in civil law, with a mean $c_v$ coherence of 0.83. Our rule- and
+dictionary-based extractor of cited articles reached a precision of 0.915 and
 a recall of 0.896 on 100 rulings annotated by hand. Finally, a TF-IDF
 similarity search reached a precision at 5 of 0.61, judged by the
 group members. Most classification errors are borderline cases, where the
@@ -67,7 +67,7 @@ Information extraction \and European Portuguese}
 \section{Introduction}
 \label{sec:intro}
 Portuguese courts publish their decisions in the Legal and Documentary
-Data\-bases, maintained by IGFEJ~\cite{dgsi}.
+Data\-bases (\url{https://www.dgsi.pt})~\cite{dgsi}.
 The database of the Porto Court of Appeal
 (\emph{Tribunal da Rela\c{c}\~ao do Porto}, TRP) alone held 64\,375
 rulings in November 2026, and new ones are added at a constant rate.
@@ -82,7 +82,7 @@ and experts.
 
 We take the role of a data science team hired by a law firm that wants to
 search and organise this case law without reading every ruling. For this,
-we decide to build a text mining pipeline over the TRP rulings published
+we decided to build a text mining pipeline over the TRP rulings published
 between January 2022 and October 2026, combining a supervised task
 (classification by area of law), an unsupervised task (topic modelling),
 information extraction (cited legal provisions) and similarity search.
@@ -197,7 +197,7 @@ The main contributions of this work are the following:
   topics chosen by
   coherence, silhouette and inspection, and of how their prevalence changed
   between 2022 and 2026;
-\item A rule and dictionary based extractor that normalises the cited legal
+\item A rule- and dictionary-based extractor that normalises the cited legal
   provisions to a canonical form, evaluated on 100 rulings annotated by hand
   with written guidelines and inter-annotator agreement;
 \item A search for similar rulings, evaluated by human relevance judgements, with
@@ -241,7 +241,7 @@ Regarding our second line of research -- Portuguese legal NLP --, VICTOR
 the conclusion that using all pages beat using expert-selected pages, against
 the experts' expectations, just like our RQ5 explores with summaries and full
 texts. LeNER-Br \cite{araujo2018lener} is named entity recognition (NER) of legislation in Brazilian legal
-text, with an F1 of 97\%, but it needs annotated training data and doesn't
+text, with an F1 of 97\%, but it needs annotated training data and does not
 normalise to articles, whereas our rules and dictionary need no training and
 give canonical forms.
 
@@ -369,8 +369,8 @@ court~\cite{dgsi}, and in a formal legal register (e.g.\ \emph{facto}, where
 Brazilian Portuguese writes \emph{fato}). This matters for the tools we use:
 BERTimbau~\cite{souza2020bertimbau}, for instance, was pre-trained on Brazilian
 Portuguese web text, so its vocabulary does not match our rulings exactly.
-% No number here: the variety follows from the source. TODO before submission:
-% check in souza2020bertimbau that the pre-training corpus is brWaC (Brazilian).
+% No number here: the variety follows from the source (BERTimbau was
+% pre-trained on brWaC, a Brazilian Portuguese web corpus).
 
 \paragraph{Zipf's law.}
 Zipf's law~\cite{zipf1949} states that the frequency of a word is roughly
@@ -799,8 +799,10 @@ no ruling of another area is predicted criminal. Labour law is the hardest, as
 expected from its small share and its overlap with civil law: 5 of its 153
 rulings are predicted civil (recall 0.967), and one civil ruling is predicted
 labour. Its F1, \clsFoneLabour, is still far above the floor of 0.60 set for
-RQ1. Section~\ref{sec:discussion} analyses these errors together with those
+RQ1, and so is its whole recall interval, 0.937--0.994.
+Section~\ref{sec:discussion} analyses these errors together with those
 made in cross-validation.
+% Per-class intervals: results/classification/per_class_ci.json.
 
 \begin{figure}
 \centering
@@ -970,13 +972,12 @@ The 2026 snapshot ends in October.}
 We compared distinct citations separately in the summary and sampled passage
 of each of the 100 annotated test rulings, after adjudicating the double-coded
 set. At article level the extractor recovered 396 of 442 gold citations and
-returned 37 false positives. Micro-precision was 91.5\% (95\% interval
-88.1--94.5\%) and recall was 89.6\% (84.9--93.7\%). Both point estimates
+returned 37 false positives. Micro-precision was 0.915 (95\% interval
+0.881--0.945) and recall was 0.896 (0.849--0.937). Both point estimates
 meet the RQ3 targets. Requiring the exact paragraph and letter lowered
-precision to 79.7\% and recall to 72.5\% (384 matches, 98 false positives,
+precision to 0.797 and recall to 0.725 (384 matches, 98 false positives,
 146 misses). Intervals resample whole rulings with replacement 2\,000 times.
-The gold annotations cover legislative provisions only. None of the 100
-records supplied national-legislation metadata for a silver comparison.
+The gold annotations cover legislative provisions only.
 
 \subsection{Similarity Search}
 % results/similarity/precision_at_5.json (similarity.py --evaluate).
@@ -1071,21 +1072,14 @@ simpler improvement is to check the label against the section named in the
 text, which would have caught five of the six label errors.
 
 \subsection{Answer to the Research Question}
-% RQ1 and RQ5: results/classification/test.json.
-% TODO: RQ3 (extraction) and the overall answer.
+% RQ1 and RQ5: results/classification/test.json; RQ2: results/topics/naming.json;
+% RQ3: results/extraction/extraction.json; RQ4: results/similarity/precision_at_5.json.
 \paragraph{RQ1 (classification).} Yes, the area of law can be predicted from
 the text of a ruling. On the test set the chosen model reaches a macro-F1 of
 \clsBestTest{} (95\% interval \clsBestLow--\clsBestHigh), well above the 0.80
 of Table~\ref{tab:criteria}; the whole interval is far above the
 majority-class baseline (\clsMajorityTest); and the weakest area, labour law,
 has an F1 of \clsFoneLabour, against a floor of 0.60.
-
-\paragraph{RQ5 (summary vs.\ full text).} The full text is worth its cost. The
-summary needs only 3\% of the time per ruling (0.57\,ms against 19.6\,ms), but
-its macro-F1 is 0.949, 0.043 below the full text (0.031 to 0.058), more than
-the 0.02 allowed by Table~\ref{tab:criteria}, so it is not sufficient. The
-first 1\,000 words of the full text, which the criterion does not cover, lie
-in between: 0.010 below the full text, at 13\% of its time per ruling.
 
 \paragraph{RQ2 (topics).} Partly. NMF found 12 recurring subjects within
 civil law, with a mean $c_v$ of 0.83, well above the 0.50 of
@@ -1095,12 +1089,36 @@ but some of them can be read in more than one way, which is why $c_v$ alone
 is not enough. Regarding their prevalence, the review of factual findings
 had the largest share in 2024 and 2025 (Figure~\ref{fig:civil-topics}).
 
+\paragraph{RQ3 (extraction).} Yes, at the level of the article. On the 100
+annotated rulings, the extractor has a precision of 0.915 (0.881--0.945) and
+a recall of 0.896 (0.849--0.937), above the 0.90 and 0.80 of
+Table~\ref{tab:criteria}, although the interval of precision starts just
+below 0.90. When the number and letter must also match, they fall to 0.797
+and 0.725, so the article is reliable, whereas its number and letter should
+still be checked.
+
 \paragraph{RQ4 (similarity).} Partly. The mean precision at 5, 0.61, reaches
 the 0.6 of Table~\ref{tab:criteria}, however, its interval (0.46--0.76) goes
 well below it, and the judges agreed little, so the evidence is weak. Every
 query has at least one relevant ruling among its five results, but for seven
 of the 20 only one, so the search can point a lawyer to earlier rulings, but
 not replace their own search.
+
+\paragraph{RQ5 (summary vs.\ full text).} The full text is worth its cost. The
+summary needs only 3\% of the time per ruling (0.57\,ms against 19.6\,ms), but
+its macro-F1 is 0.949, 0.043 below the full text (0.031 to 0.058), more than
+the 0.02 allowed by Table~\ref{tab:criteria}, so it is not sufficient. The
+first 1\,000 words of the full text, which the criterion does not cover, lie
+in between: 0.010 below the full text, at 13\% of its time per ruling.
+
+\paragraph{Overall answer.} Partly. A law firm can replace the first manual
+reading in two of its three tasks: the area of law and the cited articles are
+reliable enough to sort and index new rulings without reading them, whereas
+the similar rulings are only a starting point for a lawyer's own search. The
+summary is not enough for the area of law: the full text, or at least its
+first 1\,000 words, is needed. The topics, which let the firm follow the
+subjects of civil law over the years, are coherent, but some are open to more
+than one reading, so a lawyer should name them before they are used.
 
 \paragraph{What the firm can do.}
 \begin{itemize}
@@ -1113,15 +1131,22 @@ not replace their own search.
 \item Check the model on rulings of another court before using it there: some
   of its cues are writing habits of the Porto judges
   (Section~\ref{sec:ablation}).
+\item Index every ruling by the articles it cites, so a lawyer can find every
+  ruling on an article; check the number and letter when they matter.
+\item Use the similar rulings as a first list for a new case, not as a full
+  search: about three of the five results are relevant.
+\item Follow the topics of civil law over the years, such as the appeals on
+  the review of the facts, but have a lawyer name the topics first.
 \end{itemize}
 
 \subsection{Computational Cost}
 % Numbers: results/classification/test.json (cost, runtime_minutes,
 % peak_memory_mb, hardware) and cv.json (runtime_minutes); encoding times in
 % the console output of classify.py cv.
-The classification uses no language model behind an application programming interface (API) and no paid service:
-everything runs on a CPU, at no cost beyond the computer, and no ruling leaves
-it. The times below are from the test run on the Linux computer and include
+Our pipeline uses no language model behind an application programming
+interface (API) and no paid service: everything runs on a CPU, at no cost
+beyond the computer, and no ruling leaves it. The classification times below
+are from the test run on the Linux computer and include
 pre-processing, but not the cleaning by \texttt{clean\_text.py}, done once for
 the whole corpus. The chosen model trains in \clsTrainSeconds\,s on the
 8\,043 development rulings, classifies a ruling in \clsMsPerRuling\,ms and
@@ -1130,7 +1155,9 @@ tokenising the long full texts: on the same input, the three classifiers
 differ by less than 0.3\,ms per ruling (Table~\ref{tab:classification}). At
 this speed, the roughly 2\,000 rulings added to the database each year
 (9\,579 in 2022--2026) are classified in under a minute, and the whole
-database of 64\,375 rulings in about 21 minutes. The first 1\,000 words take
+database of 64\,375 rulings in about 21 minutes.
+
+The first 1\,000 words take
 2.6\,ms per ruling and the summary 0.6\,ms. Sentence embeddings are the
 expensive option: 187\,ms per ruling, ten times the full-text model and 70
 times TF-IDF on the same 1\,000 words, for a lower macro-F1; encoding the
@@ -1143,10 +1170,12 @@ first 1\,000 words with the sentence encoder.
 The other stages take seconds to minutes. Measured with \texttt{scripts/cost.py}
 on the Windows laptop, including reading the corpus, fitting NMF for every
 candidate number of topics took 22\,s, extracting the cited provisions from all
-9\,579 rulings 133\,s (14\,ms per ruling), evaluating the extractor on the 100
-annotated rulings 5\,s, and finding the five most similar earlier rulings for
-each of the 1\,510 test rulings, indexing included, 32\,s. None of them needed
-more than 1\,GB of memory.
+9\,579 rulings 133\,s (14\,ms per ruling), and finding the five most similar
+earlier rulings for each of the 1\,510 test rulings, indexing included, 32\,s
+(11\,ms per ruling). None of them needed more than 1\,GB of memory. Together,
+a new ruling goes through the whole pipeline -- area of law, cited articles
+and five similar rulings -- in about 45\,ms, so a year of new rulings takes
+under two minutes, although these times come from two different computers.
 
 \section{Ethical Considerations and Limitations}
 \label{sec:ethics}
@@ -1186,7 +1215,9 @@ also relies on writing habits of the Porto judges (Section~\ref{sec:ablation}),
 so it may transfer less well to other courts, and the stability between the
 development years and 2026 may not last. The citations of RQ3 were annotated,
 and the relevance of the similar rulings of RQ4 judged, by students rather
-than lawyers, and 20 queries give only a rough estimate of precision.
+than lawyers, and 20 queries give only a rough estimate of precision, with
+a low agreement between judges (Cohen's kappa 0.15); the topic names, in
+turn, were compared with AI.
 
 \paragraph{Misuse.}
 The same data could serve purposes we do not support. The reporting judge is
@@ -1227,7 +1258,7 @@ rulings of 2026, and our extractor finds the cited articles with a precision
 of 0.915 and a recall of 0.896, both above the targets we fixed before the
 experiments. The summary, however, is not enough: it is faster, but loses
 0.043 of macro-F1, whereas the first 1\,000 words lose only 0.010.
-The similarity search, however, reaches a precision at 5 of only 0.61, just
+The similarity search reaches a precision at 5 of only 0.61, just
 above our target and with a wide interval, so it can suggest earlier rulings,
 but not replace the lawyer's search.
 Regarding the topics, NMF found 12 subjects within civil law, more coherent
@@ -1261,9 +1292,7 @@ An aspect-based sentiment analysis could tell, for each question of the
 appeal, whether it was granted or dismissed, so a lawyer could search for the
 rulings that decided a question in favour of a client. Regarding the firm,
 the yearly topic shares (Figure~\ref{fig:civil-topics}) could become an
-interactive visualisation and, together with the predicted area, the cited
-articles and the similar rulings, part of a small dashboard for its daily
-triage.
+interactive visualisation.
 
 \pagebreak
 %
@@ -1303,104 +1332,70 @@ E13422 & Matilda Lu Freiheit & 0.00\\
 
 \section{Use of AI Assistants}
 \label{app:ai}
-
-\subsection{Diogo}
-I used Claude Code (Claude Opus 5.5) throughout the project
-in the pre-processing, representations, classification, error analysis and
-computational cost, with various intentions:
+\sloppy % long script names: allow wider spaces instead of overfull lines
+We used AI assistants throughout the project: mostly Claude Code (Claude Opus
+5.5), and also GitHub Copilot and Codex to generate code. We used them:
 \begin{itemize}
-  \item To write some scripts (\texttt{preprocess.py},
-  \texttt{classify.py}, \texttt{term\_contexts.py}, \texttt{error\_texts.py},
-  \texttt{per\_class\_ci.py} and \texttt{cost.py}), which I ran on my
-  computer, and to fix the errors they raised;
-  \item To explain methods I had not used before (e.g., stemming and
-  lemmatisation, TF-IDF and n-grams, sentence embeddings, macro-F1, ablation,
-  bootstrap intervals), legal terms such as \emph{caso julgado}
-  (\emph{res judicata}), and the \texttt{git} commands I needed;
-  \item To read the 36 misclassified rulings and propose a cause and a short
-  note for each (Section~\ref{sec:errors});
-  \item To write first drafts of some sections on this paper, which I questioned
-  and edited before adding them, and
-  to find and check the legal sources of Section~\ref{sec:ethics}.
-\end{itemize}
-Every number comes from a script of the repository, or is
-computed from its output, not from the assistant's memory. The most relevant
-mistake was in the sentence embeddings: the assistant first cut each ruling
-into pieces of 200 words, but the encoder reads at most 128 sub-word tokens
-and silently drops the rest, so most of every piece was never encoded. It came
-to light when the length of the pieces was checked against the limit of the
-encoder. The pieces are now cut with the encoder's own tokenizer, at 124
-tokens, and every embedding result in this paper uses them.
-
-
-\subsection{Flávia}
-I used Claude Code (Claude Opus 5.5) throughout the project, with various
-intentions:
-\begin{itemize}
-  \item To help write and debug the Python scripts, including the scraper,
-  and to refactor the repository (directories, \texttt{Makefile} and README
-  modifications);
+  \item To write and debug our scripts, which we ran on our own computers,
+  such as the scraper, \texttt{preprocess.py}, \texttt{classify.py},
+  \texttt{term\_contexts.py}, \texttt{error\_texts.py},
+  \texttt{per\_class\_ci.py} and \texttt{cost.py}, and the HTML of the
+  demonstration (\texttt{demo.py}), which shows the whole pipeline on a new
+  ruling in the browser, and to refactor the repository (directories,
+  \texttt{Makefile} and README);
+  \item To explain the methods we had not used before, on examples from our
+  own rulings before applying them, such as stemming and lemmatisation,
+  TF-IDF and n-grams, sentence embeddings, NMF and document--topic
+  contributions, BM25, \texttt{gensim}, label leakage, Cohen's $\kappa$,
+  bootstrap intervals, ablation and Zipf's law, and to explain the code and the
+  pipeline already written by the other members;
+  \item To discuss alternative approaches to particular problems and compare
+  their advantages and limitations before deciding how to proceed;
   \item To help formulate the research question and define its success
   criteria;
-  \item To write first drafts of parts of this paper, such as the abstract and
-  the section introductions, which I then edited, and to revise my own writing;
-  \item To explain methods I had not used before (e.g., BM25, gensim),
-  and to orient me regarding law doubts (e.g., what certain codes meant);
-  \item To ask how the annotation guidelines applied to particular cases
-  while annotating the cited articles;
-  \item To compare the names that Miguel and I gave to the topics (RQ2),
+  \item To explain legal terms and codes, such as \emph{caso julgado}
+  (\emph{res judicata}), \emph{secção} and \emph{empreitada}. Matilda, who does
+  not speak Portuguese, also used it to translate rulings into German while
+  she annotated the cited articles;
+  \item During the annotation, to ask how the guidelines applied to particular
+  cases, and to summarise long texts written in complex language into shorter,
+  simpler versions;
+  \item To read the 36 misclassified rulings and propose a cause and a short
+  note for each (Section~\ref{sec:errors});
+  \item To compare the names that two of us gave to the topics (RQ2),
   following the rule written before the naming; its decision and reason for
   each topic are in
-  \texttt{annotation/\allowbreak topics/\allowbreak comparison.csv}.
+  \texttt{annotation/\allowbreak topics/\allowbreak comparison.csv};
+  \item To write first drafts of parts of this paper, such as the abstract and
+  the section introductions, which we questioned and edited before adding
+  them, to revise our own writing, and to find and check the legal sources of
+  Section~\ref{sec:ethics};
+  \item To keep a log of what the assistant did and of every mistake we
+  noticed, which is the source of some of the examples below.
 \end{itemize}
-Every number in this paper comes from a script of the repository, not from
-the assistant, so it can be reproduced and checked.
+Every number in this paper comes from a script of the repository, or is
+computed from its output, not from the assistant's memory, so it can be
+reproduced and checked.
 
-\subsection{Ludgero Miguel}
-I used AI assistants mainly to understand the work already implemented by
-my colleagues and the algorithms and techniques used in the project:
-\begin{itemize}
-  \item To explain the existing code and processing pipeline, including
-  text cleaning, TF-IDF, NMF, document--topic contributions and the
-  evaluation measures;
-  \item To discuss alternative approaches to particular problems and
-  compare their advantages and limitations before deciding how to proceed;
-  \item To summarise long texts written in complex language into shorter,
-  simpler versions to support my understanding during annotation;
-  \item To generate code with GitHub Copilot and Codex.
-\end{itemize}
-
-\subsection{Matilda}
-I used Claude Code (Claude Opus 5.5) throughout the project, with various
-intentions:
-\begin{itemize}
-  \item To translate rulings into German while I annotated the cited
-  articles, and to explain Portuguese legal terms (e.g.\ \emph{secção},
-  \emph{empreitada}), since I do not speak Portuguese;
-  \item To explain methods I had not used before (e.g., label leakage,
-  macro-F1, the temporal split, Cohen's $\kappa$, Zipf's law) on examples
-  from our own rulings, before applying them;
-  \item To help debug my scripts;
-  \item To write the HTML for the demonstration script (\texttt{demo.py}), which shows the
-  whole pipeline on a new ruling as a page in the browser;
-  \item To keep a log of what the AI did and of every mistake I
-  noticed, which is the source of the examples below.
-\end{itemize}
-The most relevant mistake concerned the labels. For the rulings of section~4
-without an addition, the assistant first proposed to label every appeal
-(\emph{apelação}) as labour. The group questioned this rule, so we checked the
-20 remaining rulings one by one with their descriptors, and at least two were
-civil cases (a construction contract and a popular action) that the rule would
-have labelled as labour. We, therefore, excluded these 20 rulings instead
-(Section~\ref{sec:data}).
-A second mistake was in a regular expression: in Python,
-\texttt{\textbackslash b} does not match between ``5'' and ``ª'', because
-``ª'' counts as a letter, so 5\,126 rulings were left without a label. I
-noticed it because ``5ª SECÇÃO'' appeared 1\,402 times among the rulings
-without a section, which was not plausible. Bibliography entries written by
-the assistant were checked against their DOI.
-% All numbers in this subsection: log of AI use kept during the project
-% (errors 2 and 4); 20 rulings = section 4 without an addition and with a
-% non-criminal procedural type (scripts/data/labels.py -> labels.json).
+The assistant was wrong more than once. The most relevant mistake concerned
+the labels: for the rulings of section~4 without an addition, it first
+proposed to label every appeal (\emph{apelação}) as labour. We questioned
+this rule and checked the 20 remaining rulings one by one with their
+descriptors, and at least two were civil cases (a construction contract and a
+popular action) that the rule would have labelled as labour, so we excluded
+these 20 rulings instead (Section~\ref{sec:data}). In a regular expression,
+\texttt{\textbackslash b} does not match, in Python, between ``5'' and
+``ª'', because ``ª'' counts as a letter, so 5\,126 rulings were left without
+a label; we noticed it because ``5ª SECÇÃO'' appeared 1\,402 times among the
+rulings without a section, which was not plausible. Finally, for the sentence
+embeddings, the assistant first cut each ruling into pieces of 200 words, but
+the encoder reads at most 128 sub-word tokens and silently drops the rest, so
+most of every piece was never encoded. It came to light when we checked the
+length of the pieces against the limit of the encoder; the pieces are now cut
+with the encoder's own tokeniser, at 124 tokens, and every embedding result in
+this paper uses them.
+% Numbers of the label mistakes: Matilda's log of AI use (errors 2 and 4);
+% 20 rulings = section 4 without an addition and with a non-criminal
+% procedural type (scripts/data/labels.py -> labels.json).
 
 \end{document}

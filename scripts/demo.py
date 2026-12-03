@@ -231,7 +231,9 @@ def known_label(rec: dict) -> tuple[str | None, str]:
             if row["id"] == rec.get("id"):
                 return row["label"] or None, "corpus label"
     label, how = label_ruling(rec)
-    return label, f"court section ({how})"
+    readable = {"section": "court section",
+                "section+procedural_type": "court section and procedural type"}
+    return label, readable.get(how, f"court section ({how.replace('_', ' ')})")
 
 
 def analyse(rec: dict, m: dict, k: int) -> dict:

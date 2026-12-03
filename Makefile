@@ -14,8 +14,8 @@
 # One step at a time:
 #   make labels | split | cv | test         (test reruns the frozen test set)
 #   make stats | zipf | cleaning | preprocess | extraction | lda | topics | per-class
-#   make similarity   precision@5 of the similar-ruling search; NOT in `make results`
-#                     until every tied pair has a deciding vote (judging.py tiebreak)
+#   make similarity   precision@5 of the similar-ruling search, from the judgements
+#   make naming       agreement of the two independent topic names (RQ2)
 #   make cost         time and peak memory of topics, extraction and similarity;
 #                     NOT in `make results`: the values depend on the computer
 #   make agreement    recompute inter-annotator agreement; NOT in `make results`:
@@ -36,7 +36,7 @@ SPACY_V  := 3.8.0
 
 .PHONY: help setup check-env corpus labels split table cv test results stats \
         zipf cleaning preprocess agreement extraction lda topics per-class \
-        similarity cost check-cv paper
+        similarity naming cost check-cv paper
 
 help:
 	@sed -n '1,/^$$/p' Makefile | sed 's/^# \{0,1\}//'
@@ -129,16 +129,19 @@ check-cv: check-env
 per-class: check-env
 	$(PY) scripts/classification/per_class_ci.py
 
-# Needs every pair judged and a deciding vote for each tie: judging.py collect,
-# then judging.py tiebreak. Not in `make results` until then.
+# From the committed judgements (judging.py collect, then tiebreak for the ties).
 similarity: check-env
 	$(PY) scripts/similarity/similarity.py --evaluate annotation/similarity/judged.csv
+
+# From the committed topic names and their comparison (naming.py sheets, compare).
+naming:
+	$(PY) scripts/topics/naming.py score
 
 # Not in `make results`: time and memory depend on the computer.
 cost: split
 	$(PY) scripts/cost.py
 
-results: stats zipf cleaning preprocess extraction topics per-class
+results: stats zipf cleaning preprocess extraction topics per-class similarity naming
 
 paper:
 	$(MAKE) -C report

@@ -12,7 +12,7 @@ paper ran on Python 3.13.7).
 ```bash
 make setup      # pinned packages (requirements.txt), NLTK data, spaCy model
 make table      # rebuilds the corpus and reproduces the main results table
-make results    # the other results of the paper (except the agreement, see below)
+make results    # the other results of the paper (except the agreement and the cost, see below)
 make paper      # report/main.pdf
 make help       # every command
 ```
@@ -40,11 +40,13 @@ project-IIA/
 │   ├── paths.py                every file and folder the scripts use
 │   ├── data/                   scrape_dgsi, labels, split, corpus_stats, zipf
 │   ├── text/                   clean_text, preprocess, rulings, term_contexts
-│   ├── classification/         classify
+│   ├── classification/         classify, per_class_ci, error_texts
 │   ├── annotation/             annotation_sample, agreement
 │   ├── extraction/             entities (rules), extract
-│   ├── topics/                 topics, lda, check_cv_gensim
-│   └── similarity/             similarity
+│   ├── topics/                 topics, lda, check_cv_gensim, naming
+│   ├── similarity/             similarity, judging
+│   ├── cost.py                 time and memory of topics, extraction, similarity
+│   └── demo.py, demo_terminal.py   the whole pipeline on one new ruling
 │
 ├── dataset/                    corpus metadata (in git)
 │   ├── jtrp_index.csv          the rulings used, with fingerprints
@@ -54,14 +56,17 @@ project-IIA/
 │
 ├── annotation/                 everything written by people
 │   ├── citations/              sample, guidelines, gold files, adjudication
-│   └── similarity/             frozen queries, relevance judgements
+│   ├── similarity/             frozen queries, relevance judgements
+│   └── topics/                 naming guidelines, topic names, comparison
 │
 ├── results/                    machine output, one folder per task
 │   ├── corpus/                 statistics, labels, split, cleaning, Zipf, ...
 │   ├── annotation/             sample and inter-annotator agreement
 │   ├── classification/         cross-validation, test set, errors
-│   ├── topics/
-│   └── extraction/
+│   ├── topics/                 NMF, LDA, gensim check, naming agreement
+│   ├── extraction/
+│   ├── similarity/             precision@5 and agreement
+│   └── cost/                   time and memory per stage
 │
 └── report/                     the paper (LNCS, LaTeX)
     ├── main.tex
@@ -315,6 +320,26 @@ instead of 0.834 for the 12 NMF topics): when its window slides, it marks the
 word that leaves the window as absent even if the same word occurs again
 inside it. [Results](results/topics/cv_gensim.json).
 
+### Naming the topics (RQ2)
+
+```bash
+python scripts/topics/naming.py sheets --namers <a> <b>    # one blank sheet per namer
+python scripts/topics/naming.py compare --namers <a> <b>   # the two names side by side
+python scripts/topics/naming.py score                      # make naming
+```
+
+The human half of the RQ2 criterion: two group members name the 12 topics
+independently, and at least 70% of the topics should get the same name.
+`sheets` writes `annotation/topics/naming_<namer>.csv` with the eight terms
+and three representative rulings of each topic, but not the names in
+`topics.json`; a sheet with names is never overwritten. The namers follow
+[the guidelines](annotation/topics/guidelines.md) and fill in the `name`
+column. `compare` writes `annotation/topics/comparison.csv`, where the `same`
+column (1 or 0) is filled in with the rule of section 4 of the guidelines;
+for our topics this was done with an AI assistant, and the reason for each
+decision is in the `note` column. `score` writes
+[the result](results/topics/naming.json): 7 of 12 topics (58%).
+
 ## Citation, date and amount extraction
 
 ```bash
@@ -363,10 +388,13 @@ download them as `judgements_<judge>.csv`, which goes into
 git; the CSVs hold only IDs. A result is relevant (`1`) if it decides the same
 legal question as the query; a shared area of law alone is insufficient. The
 scorer requires every pair, takes the majority where ratings overlap, refuses
-ties until a third judge votes, and writes the per-query and mean precision@5,
+ties until a deciding vote is cast in the `tiebreak` round (by another
+judge or, when none is left, by one of the tied judges; the number of these
+is recorded), and writes the per-query and mean precision@5,
 its 95% bootstrap interval over queries and Cohen's kappa on the pairs judged
 twice to `results/similarity/precision_at_5.json`. `make similarity` runs the
-last command.
+last command: mean precision@5 0.61 (95% interval 0.46-0.76), Cohen's kappa
+0.15.
 
 ## Computational cost
 
@@ -401,6 +429,16 @@ stops if the topics differ from `results/topics/topics.json`. The models
 (`dataset/raw/models/demo.joblib`) and the pages (`dataset/raw/demo/`) hold
 ruling texts and are not committed. `demo_terminal.py` takes the same options
 except `--prepare` and `--check`; `--no-color` gives plain text.
+
+### Examples for the presentation
+
+| Case | What it shows | Command |
+|---|---|---|
+| Success (civil, test set) | `3653/24.0T8LRA.P1`, review of the factual findings: predicted civil with a wide margin (2.23), its main topic is *Review of factual findings*, 7 provisions in the summary, and all five similar rulings were judged relevant (top cosine 0.36) | `python scripts/demo.py --id 4e0c6d9980846e4780258e040038fdaa` |
+| Failure (labour, test set) | `17873/24.4T8PRT.P1`, a trade-union election: predicted civil with a small margin (0.52), because the question is one of civil law; the union's statutes appear as an unknown act (`?:80`); the similar rulings are unrelated (cosine below 0.1) | `python scripts/demo.py --id 78655a342c2f298080258d9500371f9b` |
+| New ruling (outside the corpus) | `554/23.3GAPFR-I-A.P1`, decided 2026-11-27, after our snapshot: the destination of objects seized in a criminal case. Predicted criminal (margin 1.67, from *CPP*, *Penal*, *arguido*), 6 provisions in the summary (CPP 178/7, 178/8, 374/3/c, ...), and the most similar earlier ruling decides the same question; the others are weaker. Needs the internet | `python scripts/demo.py "https://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/bc8352c3e8390bca80258ec10041a3c8?OpenDocument"` |
+
+Replace `demo.py` with `demo_terminal.py` for the terminal version.
 
 ## Zipf's law
 
@@ -440,7 +478,12 @@ Inside `annotation/` (all in git):
 | `citations/gold_<name>.csv` | one annotator's citations per ruling and part |
 | `citations/adjudication.csv`, `adjudication_pilot.csv` | disagreements and the decision taken (`keep` or `drop`) |
 | `similarity/queries.csv` | the 20 frozen queries and their top five results, to judge |
-| `similarity/judged.csv` | the relevance judgements (copy of `queries.csv`, filled in) |
+| `similarity/judgements/judgements_<judge>[_tiebreak].csv` | one judge's relevance judgements, and deciding votes |
+| `similarity/judged.csv` | all judgements merged by `judging.py collect` |
+| `similarity/guidelines.md` | how to judge relevance |
+| `topics/guidelines.md` | how to name the topics and compare the names |
+| `topics/naming_<namer>.csv` | one namer's names for the 12 topics |
+| `topics/comparison.csv` | the two names side by side, `same` (1 or 0) and the reason |
 
 Fields of each ruling in `jtrp.json`: `id`, `database`, `url`, `case_number`,
 `conventional_number`, `judge_rapporteur`, `descriptors` (list),
