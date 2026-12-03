@@ -45,6 +45,12 @@ ALIASES = {"L81/2021": "LAD", "L22/2013": "EAJ", "L62/2013": "LOSJ", "L24/1996":
            "L63/2011": "LAV", "L98/2009": "LAT", "L147/1999": "LPCJP", "DL59/2015": "NRFGS"}
 # Longer forms win when two acts start at the same position.
 def abbreviation(code):
+    """Turn an abbreviation into a pattern that also matches it with dots and spaces, e.g.
+    'CPC' also matches 'C.P.C.' and 'C. P. C.'.
+
+    Returns: the regular expression as a string.
+    Called by: the module code that builds the pattern of the act abbreviations (ACT).
+    """
     return r"(?:\.\s*)?".join(code)
 
 FORMS = list(NAMES.items()) + [(f"abbr_{code}", abbreviation(code))
@@ -60,6 +66,12 @@ EXCLUDED = re.compile(r"\s*,?\s*(?:d[oa]\s+)?(?:petição|pi\b|contestação|ced
 
 @lru_cache(maxsize=4096)
 def act_name(text):
+    """Turn the name of an act as written in the text into its canonical code, e.g. 'Código
+    de Processo Civil' -> 'CPC', 'Lei n.º 98/2009' -> 'L98/2009'.
+
+    Returns: the canonical code of the act.
+    Called by: citations(), for the act that follows or precedes each list of articles.
+    """
     match = ACT.fullmatch(text)
     if match["serial"]:
         year = int(match["year"])
@@ -71,6 +83,13 @@ def act_name(text):
 
 
 def qualifiers(text, pos):
+    """Read the paragraph numbers and letters that follow an article at position pos,
+    including lists and ranges, e.g. 'n.º 2, al. c)' -> '/2/c'.
+
+    Returns: (list of suffixes such as ['/2/c'], or [''] if there are none; the position
+      after them).
+    Called by: citations(), for each article of a list.
+    """
     nums, letters = [], []
     m = NUMBER.match(text, pos)
     if m:
@@ -110,6 +129,15 @@ def qualifiers(text, pos):
 
 
 def citations(text):
+    """Find every article cited in a text, with its paragraph and letter, and attach it to
+    its act: the act written right after the list, or else the last act named before it
+    ('?' if none). Ranges such as 'arts. 358 a 361' are expanded, and citations of the
+    parties' pleadings are skipped.
+
+    Returns: a sorted list of canonical citations such as 'CPP:410/2/c'.
+    Calls: qualifiers(), for the paragraphs and letters, and act_name(), for the act.
+    Called by: entities().
+    """
     acts = list(ACT_SCAN.finditer(text))
     starts = [m.start() for m in acts]
     found = set()
@@ -148,6 +176,12 @@ MONEY = re.compile(rf"(?:€\s*({VALUE})(?![\d,])|(?<![\d.,])({VALUE})\s*(?:€|
 
 
 def entities(text):
+    """Extract the cited provisions, dates and euro amounts of a text.
+
+    Returns: {'citations': [...], 'dates': [ISO dates], 'amounts_eur': [amounts]}.
+    Calls: citations().
+    Called by: extract.py (evaluate(), extract_record(), main()) and demo.analyse().
+    """
     dates = set()
     for m in DATE.finditer(text):
         if m[1]:

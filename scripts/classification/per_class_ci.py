@@ -26,12 +26,21 @@ SEED = 42
 
 
 def rows(path):
+    """Read a CSV file (with or without a BOM).
+
+    Returns: a list of dicts, one per row.
+    Called by: main(), for the split, the labels and errors.csv.
+    """
     with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
 def scores(cm):
-    """Per-class precision, recall and F1 from a confusion matrix (rows = true)."""
+    """Per-class precision, recall and F1 from a confusion matrix (rows = true).
+
+    Returns: three arrays (precision, recall, F1), one value per class.
+    Called by: main(), for the test set and for each bootstrap resample.
+    """
     tp = np.diag(cm).astype(float)
     pred, true = cm.sum(axis=0), cm.sum(axis=1)
     p = np.divide(tp, pred, out=np.zeros_like(tp), where=pred > 0)
@@ -41,16 +50,35 @@ def scores(cm):
 
 
 def ci(values):
+    """Returns: the 2.5th and 97.5th percentiles of the bootstrap values (the 95%
+      interval).
+    Called by: main(), for each class and measure.
+    """
     return [round(float(np.percentile(values, 2.5)), 4), round(float(np.percentile(values, 97.5)), 4)]
 
 
 def clopper_pearson(successes, n, alpha=0.05):
+    """Exact binomial 95% interval for a proportion, used where the bootstrap cannot vary
+    (criminal precision is 1.000 in every resample).
+
+    Returns: [low, high].
+    Called by: main().
+    """
     low = beta.ppf(alpha / 2, successes, n - successes + 1) if successes > 0 else 0.0
     high = beta.ppf(1 - alpha / 2, successes + 1, n - successes) if successes < n else 1.0
     return [round(float(low), 4), round(float(high), 4)]
 
 
 def main():
+    """Rebuild the test predictions of the chosen classifier from the labels and
+    errors.csv, check them against test.json, and write per-class precision, recall and
+    F1 with bootstrap intervals to results/classification/per_class_ci.json and
+    report/generated/tab_perclass_ci.tex.
+
+    Calls: rows(), scores(), ci(), clopper_pearson() and the nested cell().
+    Called by: the command line (python scripts/classification/per_class_ci.py, make
+      per-class).
+    """
     test = json.loads((RESULTS_CLASSIFICATION / "test.json").read_text(encoding="utf-8"))
     best = next(r for r in test["results"] if r["key"] == test["best"])
     split = {r["id"]: r["split"] for r in rows(DATASET / "jtrp_split.csv")}
@@ -91,6 +119,9 @@ def main():
     path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
     def cell(value, interval):
+        """Returns: a table cell 'value [low, high]'.
+        Called by: main(), for the LaTeX table.
+        """
         return f"{value:.3f} [{interval[0]:.3f}, {interval[1]:.3f}]"
 
     names = {"civil": "Civil", "criminal": "Criminal", "labour": "Labour"}

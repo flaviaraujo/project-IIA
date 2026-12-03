@@ -68,7 +68,12 @@ MAX_EXCLUDED_SHARE = 0.01
 # --------------------------------------------------------------------------- #
 
 def normalise_section(raw: str) -> tuple[str | None, str]:
-    """'4. ª SECÇÃO (SOCIAL)' -> ('4', 'social'); '5ª SECÇÃO' -> ('5', ''); '2ª PARTE' -> (None, '')."""
+    """'4. ª SECÇÃO (SOCIAL)' -> ('4', 'social'); '5ª SECÇÃO' -> ('5', ''); '2ª PARTE' -> (None, '').
+
+    Returns: (section number or None, addition: 'social', 'criminal' or '').
+    Called by: label_ruling(), to read the section of each ruling, and main(), to count
+      the different ways the sections are written.
+    """
     s = raw.upper()
     m = SECTION_NUM_RE.match(s)
     addition = "social" if SOCIAL_RE.search(s) else "criminal" if CRIMINAL_RE.search(s) else ""
@@ -80,7 +85,12 @@ def normalise_section(raw: str) -> tuple[str | None, str]:
 
 
 def procedure_family(procedural_type: str) -> str:
-    """'RECURSO PENAL (CONFERÊNCIA)' -> 'criminal'; 'APELAÇÃO' -> 'appeal'; 'RECLAMAÇÃO' -> 'other'."""
+    """'RECURSO PENAL (CONFERÊNCIA)' -> 'criminal'; 'APELAÇÃO' -> 'appeal'; 'RECLAMAÇÃO' -> 'other'.
+
+    Returns: 'offence', 'criminal', 'appeal' or 'other'.
+    Called by: label_ruling(), to decide the 4th section without an addition, and
+      main(), to report the procedural types of the excluded rulings.
+    """
     pt = procedural_type.upper()
     if OFFENCE_RE.search(pt):
         return "offence"
@@ -99,6 +109,11 @@ def label_ruling(ruling: dict) -> tuple[str | None, str]:
     (APELAÇÃO, RECLAMAÇÃO, conflicts of jurisdiction, empty) mix civil, labour
     and criminal cases, so they are excluded. The procedural type must,
     therefore, never be an input of the classifier, or the label would leak.
+
+    Returns: (label or None, how it was found or why it was excluded).
+    Calls: normalise_section() and procedure_family().
+    Called by: main(), for every ruling of the corpus, and demo.known_label(), to label
+      a new ruling the same way.
     """
     num, addition = normalise_section(ruling.get("notes", ""))
     if num is None:
@@ -119,6 +134,13 @@ def label_ruling(ruling: dict) -> tuple[str | None, str]:
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Label every ruling (civil, criminal or labour) and write dataset/jtrp_labels.csv and
+    results/corpus/labels.json.
+
+    Calls: label_ruling() for each ruling; normalise_section() and procedure_family()
+      for the statistics of the report.
+    Called by: the command line (python scripts/data/labels.py, make labels).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)
@@ -210,6 +232,9 @@ def main() -> None:
 
     # ---- Readable summary -------------------------------------------------- #
     def rel(p: Path) -> Path:
+        """Returns: the path relative to the repository root, for the printed messages.
+        Called by: main().
+        """
         return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
 
     print(f"""

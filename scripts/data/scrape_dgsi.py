@@ -116,11 +116,21 @@ DMY_RE = re.compile(r"(\d{2})[-/.](\d{2})[-/.](\d{4})")
 # --------------------------------------------------------------------------- #
 
 def log(msg: str) -> None:
+    """Print a message with the time to stderr, so progress is visible during a long
+    download.
+
+    Called by: Fetcher.get(), build_index(), fetch_all(), parse_all() and main().
+    """
     print(f"[{datetime.now():%H:%M:%S}] {msg}", file=sys.stderr, flush=True)
 
 
 def decode(raw: bytes) -> str:
-    """DGSI pages declare no charset; they are Windows-1252 / Latin-1."""
+    """DGSI pages declare no charset; they are Windows-1252 / Latin-1.
+
+    Returns: the page as text.
+    Called by: build_index(), fetch_all() and parse_all(), for every page downloaded;
+      demo.fetch() and the demos' main(), to read a new ruling page.
+    """
     try:
         return raw.decode("cp1252")
     except UnicodeDecodeError:
@@ -128,7 +138,12 @@ def decode(raw: bytes) -> str:
 
 
 def html_to_text(fragment: str) -> str:
-    """Strip tags, keeping line breaks, and normalise whitespace per line."""
+    """Strip tags, keeping line breaks, and normalise whitespace per line.
+
+    Returns: plain text.
+    Called by: parse_list_page(), for the cells of the list, and parse_ruling(), for the
+      value of each field.
+    """
     text = BREAK_RE.sub("\n", fragment)
     text = TAG_RE.sub("", text)
     text = html.unescape(text).replace("\xa0", " ").replace("\r", "")
@@ -138,7 +153,10 @@ def html_to_text(fragment: str) -> str:
 
 
 def parse_dmy(value: str) -> str | None:
-    """'28-10-2026' -> '2026-10-28' (ISO), or None."""
+    """'28-10-2026' -> '2026-10-28' (ISO), or None.
+
+    Called by: parse_list_page() and parse_ruling(), to store dates in ISO format.
+    """
     m = DMY_RE.search(value)
     if not m:
         return None
@@ -150,6 +168,12 @@ def parse_dmy(value: str) -> str | None:
 
 
 def slugify(label: str) -> str:
+    """Turn a field label of the page into a key without accents, e.g. 'Meio Processual' ->
+    'meio_processual'.
+
+    Returns: the key.
+    Called by: parse_ruling(), for labels that have no name in FIELD_KEYS.
+    """
     s = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
 
@@ -158,6 +182,10 @@ class Fetcher:
     """HTTP session with a fixed delay between requests and retries."""
 
     def __init__(self, delay: float):
+        """Open an HTTP session with our headers and the delay to wait between requests.
+
+        Called by: main(), which creates one Fetcher for the whole run.
+        """
         self.delay = delay
         self.session = requests.Session()
         self.session.headers.update(HEADERS)
@@ -165,6 +193,15 @@ class Fetcher:
         self.requests_made = 0
 
     def get(self, url: str) -> bytes:
+        """Download one URL, waiting at least `delay` seconds after the previous request
+        and retrying server errors with a growing wait.
+
+        Returns: the raw bytes of the page (raises RuntimeError after MAX_RETRIES
+          failures).
+        Calls: log(), to report each retry.
+        Called by: build_index(), for the list pages, and fetch_all(), for the ruling
+          pages.
+        """
         for attempt in range(1, MAX_RETRIES + 1):
             wait = self.delay - (time.monotonic() - self._last)
             if wait > 0:
@@ -191,6 +228,12 @@ class Fetcher:
 # --------------------------------------------------------------------------- #
 
 def parse_list_page(page: str) -> list[dict]:
+    """Read one page of the date-ordered list of rulings.
+
+    Returns: one dict per ruling with its id (unid), URL, date and case number.
+    Calls: html_to_text() for each cell and parse_dmy() for the date.
+    Called by: build_index(), for every list page.
+    """
     rows = []
     for row in LIST_ROW_RE.findall(page):
         link = DOC_LINK_RE.search(row)
@@ -208,6 +251,14 @@ def parse_list_page(page: str) -> list[dict]:
 
 def build_index(fetcher: Fetcher, db: str, view: str,
                 date_from: str, date_to: str) -> list[dict]:
+    """Go through the list of rulings of the database, newest first, and keep those decided
+    between date_from and date_to.
+
+    Returns: the rulings found, sorted by date and id.
+    Calls: Fetcher.get(), decode() and parse_list_page() for each list page; log() for
+      progress.
+    Called by: main(), when there is no index yet or with --reindex.
+    """
     index: dict[str, dict] = {}
     start = 1
     while True:
@@ -234,6 +285,11 @@ def build_index(fetcher: Fetcher, db: str, view: str,
 
 
 def write_index(rows: list[dict], path: Path) -> None:
+    """Write the index (id, date, case number, URL, fingerprint) to dataset/jtrp_index.csv.
+
+    Called by: main(), after building the index and again after parsing, to add the
+      fingerprints.
+    """
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["unid", "date", "case_number", "url", "sha256"],
                            restval="")
@@ -242,6 +298,11 @@ def write_index(rows: list[dict], path: Path) -> None:
 
 
 def read_index(path: Path) -> list[dict]:
+    """Read the index CSV.
+
+    Returns: a list of dicts, one per ruling.
+    Called by: main(), so a rebuild downloads exactly the rulings of the snapshot.
+    """
     with path.open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
@@ -251,6 +312,13 @@ def read_index(path: Path) -> list[dict]:
 # --------------------------------------------------------------------------- #
 
 def fetch_all(fetcher: Fetcher, index: list[dict], html_dir: Path) -> None:
+    """Download every ruling page of the index that is not cached yet, writing each one
+    atomically to the HTML cache.
+
+    Calls: Fetcher.get() to download, decode() to check that it is a ruling page, log()
+      for progress.
+    Called by: main(), unless --parse-only.
+    """
     html_dir.mkdir(parents=True, exist_ok=True)
     todo = [r for r in index if not (html_dir / f"{r['unid']}.html").exists()]
     log(f"fetch: {len(index) - len(todo)} cached, {len(todo)} to download")
@@ -284,6 +352,14 @@ def fetch_all(fetcher: Fetcher, index: list[dict], html_dir: Path) -> None:
 # --------------------------------------------------------------------------- #
 
 def parse_ruling(page: str) -> dict:
+    """Read every field of a ruling page (case number, judge, descriptors, date, section,
+    summary, full text...).
+
+    Returns: a dict with one key per field.
+    Calls: html_to_text() for each field, slugify() for unknown labels and parse_dmy()
+      for the date.
+    Called by: parse_all(), for the corpus, and demo.from_page(), for a new ruling.
+    """
     matches = list(FIELD_RE.finditer(page))
     fields: dict[str, str] = {}
     for m, nxt in zip(matches, matches[1:] + [None]):
@@ -315,6 +391,9 @@ def fix_misplaced_full_text(rec: dict) -> bool:
     happens on 14 pages, and the complaints field is never used for actual
     complaints. The text is moved to full_text and the record is marked with
     full_text_source = "complaints". Returns True if the record was changed.
+
+    Called by: parse_all(), for the corpus, and demo.from_page(), so a new ruling is
+      read the same way.
     """
     if not rec.get("full_text") and len(rec.get("complaints", "")) > 1000:
         rec["full_text"] = rec["complaints"]
@@ -325,13 +404,25 @@ def fix_misplaced_full_text(rec: dict) -> bool:
 
 
 def fingerprint(rec: dict) -> str:
-    """Short hash of a parsed ruling, to check a rebuild against the snapshot."""
+    """Short hash of a parsed ruling, to check a rebuild against the snapshot.
+
+    Returns: the first 16 hex digits of the SHA-256.
+    Called by: parse_all(), to store the fingerprint in the index and to detect rulings
+      edited since the snapshot.
+    """
     blob = json.dumps(rec, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
 
 def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dict[str, str]:
-    """Write the JSON; return {unid: fingerprint} of the rulings parsed."""
+    """Write the JSON; return {unid: fingerprint} of the rulings parsed.
+
+    Also removes duplicates by document number and reports missing pages and edited
+    rulings.
+    Calls: decode() and parse_ruling() for each page, fingerprint(),
+      fix_misplaced_full_text() and log().
+    Called by: main().
+    """
     n = missing = recovered = 0
     hashes: dict[str, str] = {}
     changed: list[str] = []
@@ -383,6 +474,13 @@ def parse_all(db: str, index: list[dict], html_dir: Path, out_path: Path) -> dic
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Command line of the scraper: build or read the index, download the missing pages and
+    parse them into dataset/jtrp.json.
+
+    Calls: build_index() or read_index(), write_index(), fetch_all(), parse_all() and
+      log().
+    Called by: the command line (python scripts/data/scrape_dgsi.py, make corpus).
+    """
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/
     from paths import DATASET as dataset_dir
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])

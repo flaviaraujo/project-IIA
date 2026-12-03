@@ -11,6 +11,13 @@ from text.preprocess import LABELS, LEGAL_STOPWORDS
 
 
 def rulings():
+    """Read dataset/jtrp.json one ruling at a time, without loading the whole file into
+    memory.
+
+    Returns: a generator of rulings (dicts).
+    Called by: summaries(), extract.py (corpus, evaluation), judging.texts(),
+      error_texts.py and demo.py (prepare(), from_corpus()).
+    """
     decoder = json.JSONDecoder()
     with (DATASET / "jtrp.json").open(encoding="utf-8-sig") as stream:
         buffer = stream.read(1)
@@ -34,11 +41,26 @@ def rulings():
 
 
 def rows(path):
+    """Read a CSV file (with or without a BOM).
+
+    Returns: a list of dicts, one per row.
+    Called by: summaries(), extract.gold_standard(), judging.py (manifest(),
+      read_votes()) and similarity.py (prepare(), evaluate()).
+    """
     with path.open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
 def summaries():
+    """Cleaned summaries of every labelled ruling, with id, date, case number, URL, split
+    and label, for the topics and the similarity search.
+
+    Returns: a list of dicts; rulings with an empty summary are left out.
+    Calls: rows() for the labels and split, rulings(), and judge_names_re() and
+      clean_summary() (clean_text.py).
+    Called by: topics.main(), lda.main(), check_cv_gensim.export(), similarity.main(),
+      cost.bench_similarity() and demo.prepare().
+    """
     labels = {r["id"]: r["label"] for r in rows(DATASET / "jtrp_labels.csv")}
     splits = {r["id"]: r for r in rows(DATASET / "jtrp_split.csv")}
     docs = []

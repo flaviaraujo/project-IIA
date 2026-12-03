@@ -37,50 +37,94 @@ USE_COLOUR = True
 # --------------------------------------------------------------------------- #
 
 def paint(text: str, *codes: str) -> str:
-    """'CIVIL', '1', '34' -> bold blue 'CIVIL' (ANSI), or the text alone without colour."""
+    """'CIVIL', '1', '34' -> bold blue 'CIVIL' (ANSI), or the text alone without colour.
+
+    Returns: the coloured text.
+    Called by: every formatting helper (bold(), dim(), area(), tag(), heading(),
+      score_bar()) and show().
+    """
     return f"\033[{';'.join(codes)}m{text}\033[0m" if USE_COLOUR and codes else text
 
 
 def bold(t: str) -> str:
+    """Returns: the text in bold.
+    Calls: paint().
+    Called by: heading() and show().
+    """
     return paint(t, "1")
 
 
 def dim(t: str) -> str:
+    """Returns: the text in grey (dim).
+    Calls: paint().
+    Called by: heading(), note(), score_bar() and show().
+    """
     return paint(t, "2")
 
 
 def area(label: str | None, width: int = 0) -> str:
+    """Returns: the name of an area of law in its colour, padded to `width` characters ('–'
+      if there is none).
+    Calls: paint().
+    Called by: show().
+    """
     if not label:
         return "–"
     return paint(label.ljust(width), "1", AREA_COLOUR.get(label, "0"))
 
 
 def tag(label: str) -> str:
-    """'civil' -> ' CIVIL ' on a blue background."""
+    """'civil' -> ' CIVIL ' on a blue background.
+
+    Calls: paint().
+    Called by: show(), for the predicted area.
+    """
     code = str(int(AREA_COLOUR.get(label, "37")) + 10)
     return paint(f" {label.upper()} ", "1", "97", code)
 
 
 def width() -> int:
+    """Returns: the width of the output, the terminal's width up to MAX_WIDTH.
+    Called by: wrap(), heading() and show().
+    """
     return min(MAX_WIDTH, shutil.get_terminal_size((MAX_WIDTH, 30)).columns)
 
 
 def wrap(text: str, indent: int = 5, first: str = "") -> str:
+    """Returns: the text wrapped to the output width, with an indent.
+    Calls: width().
+    Called by: note() and show().
+    """
     pad = " " * indent
     return textwrap.fill(text, width() - 1, initial_indent=first or pad, subsequent_indent=pad)
 
 
 def heading(n: str, title: str) -> None:
+    """Print the numbered heading of one step, followed by a line to the edge.
+
+    Calls: paint(), bold(), dim() and width().
+    Called by: show(), for each of the five steps.
+    """
     line = "─" * max(4, width() - len(title) - 7)
     print(f"\n {paint(f' {n} ', '1', '97', '45')} {bold(title.upper())} {dim(line)}")
 
 
 def note(text: str) -> None:
+    """Print a grey note under a step, e.g. how reliable the step was in the evaluation.
+
+    Calls: wrap() and dim().
+    Called by: show().
+    """
     print(dim(wrap(text, 5, "   ▸ ")))
 
 
 def score_bar(v: float, top: float, label: str) -> str:
-    """Bar centred on 0: negative to the left in grey, positive to the right in the area's colour."""
+    """Bar centred on 0: negative to the left in grey, positive to the right in the area's colour.
+
+    Returns: the bar as text.
+    Calls: paint() and dim().
+    Called by: show(), for the score of each area.
+    """
     n = round(BAR * abs(v) / top) if top else 0
     if v < 0:
         left, right = " " * (BAR - n) + dim("█" * n), " " * BAR
@@ -94,6 +138,13 @@ def score_bar(v: float, top: float, label: str) -> str:
 # --------------------------------------------------------------------------- #
 
 def show(res: dict, rel: dict) -> None:
+    """Print the whole analysis of a ruling in the terminal: header, cleaning, area of law,
+    topics, cited provisions and similar rulings, each with its evaluation result.
+
+    Calls: the formatting helpers (heading(), note(), wrap(), width(), paint(), bold(),
+      dim(), area(), tag(), score_bar()).
+    Called by: main().
+    """
     w = width()
     title = " Ruling analysis · Tribunal da Relação do Porto "
     print("\n" + paint("╭" + title + "─" * max(0, w - len(title) - 2) + "╮", "1", "35"))
@@ -195,6 +246,13 @@ def show(res: dict, rel: dict) -> None:
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Command line of the terminal demo: read a ruling from a dgsi.pt URL, a saved page or
+    the corpus, analyse it and print the result.
+
+    Calls: from demo.py: fetch(), from_page() or from_corpus(), load_model(), analyse()
+      and reliability(); decode() (scrape_dgsi.py) for a saved page; show().
+    Called by: the command line (python scripts/demo_terminal.py ...).
+    """
     global USE_COLOUR
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     what = ap.add_mutually_exclusive_group(required=True)

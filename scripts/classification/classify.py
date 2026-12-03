@@ -56,6 +56,13 @@ PREP_MODELS = [("logreg", {"C": 10.0}), ("linear_svm", {"C": 1.0})]
 
 
 def make_model(name: str, params: dict, seed: int):
+    """Create an untrained classifier: majority class, Complement Naive Bayes, logistic
+    regression or linear SVM (the last two with balanced class weights).
+
+    Returns: a scikit-learn estimator.
+    Called by: cv_eval() and cmd_cv(), for every configuration, cmd_test(), to refit the
+      chosen ones, and demo.prepare(), to fit the paper's model for the demo.
+    """
     if name == "majority":
         return DummyClassifier(strategy="most_frequent")
     if name == "complement_nb":
@@ -68,6 +75,13 @@ def make_model(name: str, params: dict, seed: int):
 
 
 def make_vectorizer(rep: str, min_df: int, max_features: int):
+    """Create an untrained TF-IDF vectoriser: words, words and bigrams, or character
+    2-5-grams.
+
+    Returns: a TfidfVectorizer with the paper's settings (sublinear tf, min_df, max_df
+      0.95, max_features).
+    Called by: cv_eval(), cmd_cv(), cmd_test() and demo.prepare().
+    """
     common = dict(min_df=min_df, max_df=0.95, sublinear_tf=True,
                   max_features=max_features, dtype=np.float32)
     if rep == "char25":
@@ -77,7 +91,13 @@ def make_vectorizer(rep: str, min_df: int, max_features: int):
 
 
 def key_of(c: dict) -> str:
-    """'summary|word1|tokens+lower+stop+legal+stem|logreg|{"C": 10.0}'."""
+    """'summary|word1|tokens+lower+stop+legal+stem|logreg|{"C": 10.0}'.
+
+    Returns: a string that identifies one configuration (input, representation,
+      pipeline, model, hyperparameters).
+    Called by: cmd_cv(), to store the results, and cmd_test(), to find the
+      configurations fixed before the test.
+    """
     return "|".join([c["input"], c["rep"], c["prep"], c["model"],
                      json.dumps(c["params"], sort_keys=True)])
 
@@ -87,7 +107,11 @@ def key_of(c: dict) -> str:
 # --------------------------------------------------------------------------- #
 
 def scores_from_cm(cm: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Per-class precision, recall, F1 from a confusion matrix (rows = true)."""
+    """Per-class precision, recall, F1 from a confusion matrix (rows = true).
+
+    Returns: three arrays (precision, recall, F1), one value per class.
+    Called by: macro_f1(), bootstrap_f1() and cmd_test().
+    """
     tp = np.diag(cm).astype(float)
     pred, true = cm.sum(axis=0), cm.sum(axis=1)
     p = np.divide(tp, pred, out=np.zeros_like(tp), where=pred > 0)
@@ -97,17 +121,32 @@ def scores_from_cm(cm: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def codes(y) -> np.ndarray:
+    """Turn labels into class numbers, in the order of LABELS.
+
+    Returns: a numpy array of integers.
+    Called by: cmd_test(), so the bootstrap can build confusion matrices with
+      np.bincount.
+    """
     idx = {lab: i for i, lab in enumerate(LABELS)}
     return np.array([idx[v] for v in y])
 
 
 def macro_f1(y, pred) -> float:
+    """Returns: the macro-F1 (mean of the per-class F1) of a set of predictions.
+    Calls: scores_from_cm().
+    Called by: cv_eval(), for each fold.
+    """
     cm = confusion_matrix(y, pred, labels=list(LABELS))
     return float(scores_from_cm(cm)[2].mean())
 
 
 def bootstrap_f1(yc: np.ndarray, pc: np.ndarray, idx: np.ndarray) -> np.ndarray:
-    """Macro-F1 and per-class F1 for each resample (rows of idx): shape (n, 1 + classes)."""
+    """Macro-F1 and per-class F1 for each resample (rows of idx): shape (n, 1 + classes).
+
+    Calls: scores_from_cm(), for each resample.
+    Called by: cmd_test(), for the 95% intervals and the paired differences between
+      configurations.
+    """
     k = len(LABELS)
     out = np.empty((len(idx), k + 1))
     for b, i in enumerate(idx):
@@ -118,6 +157,9 @@ def bootstrap_f1(yc: np.ndarray, pc: np.ndarray, idx: np.ndarray) -> np.ndarray:
 
 
 def ci(v: np.ndarray) -> list[float]:
+    """Returns: the 2.5th and 97.5th percentiles of bootstrap values (the 95% interval).
+    Called by: cmd_test().
+    """
     return [round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4)]
 
 
@@ -126,6 +168,11 @@ def ci(v: np.ndarray) -> list[float]:
 # --------------------------------------------------------------------------- #
 
 def peak_memory_mb() -> float | None:
+    """Peak memory of this process so far, on Linux, macOS or Windows.
+
+    Returns: megabytes, or None if it cannot be measured.
+    Called by: cmd_cv() and cmd_test(), for the computational cost.
+    """
     try:
         import resource
     except ImportError:                                
@@ -139,6 +186,12 @@ def peak_memory_mb() -> float | None:
 
 
 def hardware() -> dict:
+    """Describe the computer: platform, processor, cores, RAM and versions of Python and
+    scikit-learn.
+
+    Returns: a dict, saved with the results so the times can be interpreted.
+    Called by: cmd_cv() and cmd_test().
+    """
     info = {"platform": platform.platform(), "processor": platform.processor() or platform.machine(),
             "cpus": os.cpu_count(), "python": platform.python_version()}
     try:
@@ -161,6 +214,13 @@ class Data:
     """Development and test rulings, folds, and cached pre-processed texts."""
 
     def __init__(self, folds: int, seed: int):
+        """Load the cleaned labelled rulings, split them into development and test, and
+        assign each development ruling to a cross-validation fold (stratified by label,
+        each proceedings in one fold).
+
+        Calls: load_corpus() (preprocess.py).
+        Called by: cmd_cv() and cmd_test(), which create one Data object per run.
+        """
         self.recs = load_corpus()
         self.dev = [r for r in self.recs if r["split"] == "dev"]
         self.test = [r for r in self.recs if r["split"] == "test"]
@@ -175,12 +235,24 @@ class Data:
         self._docs: dict = {}
 
     def rows(self, split: str, field: str) -> list[dict]:
-        """Rulings of a split that have a non-empty text for this input."""
+        """Rulings of a split that have a non-empty text for this input.
+
+        Returns: the list of rulings.
+        Called by: cv_eval(), cmd_cv() (ablation) and cmd_test().
+        """
         src = field if field != "head" else "full_text"
         return [r for r in (self.dev if split == "dev" else self.test) if r[src].strip()]
 
     def texts(self, rows: list[dict], field: str, rep: str, prep: Prep) -> list[str]:
-        """Inputs for the vectoriser: pre-processed words, or the cleaned text for char n-grams."""
+        """Inputs for the vectoriser: pre-processed words, or the cleaned text for char n-grams.
+
+        Keeps the last few pre-processed inputs in memory, since the same input is used
+        by several models.
+        Returns: one string per ruling.
+        Calls: get_text(), Prep.prepare() and Prep.transform() (preprocess.py), and
+          log().
+        Called by: cv_eval(), cmd_cv() and cmd_test().
+        """
         raw = [get_text(r, field) for r in rows]
         if rep == "char25":
             return raw
@@ -199,7 +271,11 @@ class Data:
 def _chunks_by_tokens(texts: list[str], tokenizer, size: int, max_chunks: int) -> list[list[str]]:
     """Cut each text into pieces of at most `size` sub-word tokens of the
     encoder's own tokenizer (the first `max_chunks` pieces), cutting between
-    tokens and keeping the original characters."""
+    tokens and keeping the original characters.
+
+    Returns: for each text, its list of pieces.
+    Called by: embed(), so no part of a piece is silently dropped by the encoder.
+    """
     out = []
     for i in range(0, len(texts), 256):
         batch = [t if t.strip() else "." for t in texts[i:i + 256]]
@@ -232,6 +308,10 @@ def embed(rows: list[dict], field: str, model_name: str,
     vector is the mean of its pieces, re-normalised. The encoder is not
     trained on our labels, so encoding all rulings at once does not leak
     anything into the cross-validation.
+
+    Calls: _chunks_by_tokens(), get_text() and log().
+    Called by: cv_eval(), for the embedding rows of the cross-validation, and
+      cmd_test().
     """
     try:
         from sentence_transformers import SentenceTransformer
@@ -289,6 +369,11 @@ def cv_eval(data: Data, args, field: str, rep: str, prep: Prep,
 
     The representation is fitted inside each fold on the training part only.
     Returns one row per model with per-fold scores and out-of-fold predictions.
+
+    Calls: Data.rows(), Data.texts() or embed(), make_vectorizer(), make_model(),
+      macro_f1() and log().
+    Called by: cmd_cv(), for the pre-processing comparison, the grid of inputs,
+      representations and models, and the ablation.
     """
     rows = data.rows("dev", field)
     y = np.array([r["label"] for r in rows])
@@ -338,15 +423,36 @@ def cv_eval(data: Data, args, field: str, rep: str, prep: Prep,
 
 
 def all_models(rep: str) -> list[tuple[str, dict]]:
+    """List the classifiers and hyperparameters to try: the majority baseline plus the grid
+    (GRID for TF-IDF, EMB_GRID for embeddings).
+
+    Returns: a list of (model name, parameters).
+    Called by: cmd_cv().
+    """
     grid = EMB_GRID if rep == "emb" else GRID
     return [("majority", {})] + [(n, p) for n, ps in grid.items() for p in ps]
 
 
 def strip(row: dict) -> dict:
+    """Returns: a copy of a result row without its private fields (those starting with '_',
+      such as out-of-fold predictions).
+    Called by: cmd_cv(), before saving cv.json.
+    """
     return {k: v for k, v in row.items() if not k.startswith("_")}
 
 
 def cmd_cv(args) -> None:
+    """Cross-validation on the development set only: choose the pre-processing pipeline,
+    then the input, representation, classifier and hyperparameters, then run the
+    ablation; write results/classification/ (cv.json and CSVs) and the tables of
+    Sections 4 and 6.
+
+    Calls: Data, cv_eval(), all_models(), key_of(), strip(), the nested best_where(),
+      make_vectorizer() and make_model() (term weights of the best model),
+      write_tab_preprocessing(), write_tab_ablation(), hardware(), peak_memory_mb() and
+      log().
+    Called by: main(), for `classify.py cv`.
+    """
     t_start = time.monotonic()
     OUT.mkdir(parents=True, exist_ok=True)
     data = Data(args.folds, args.seed)
@@ -389,6 +495,11 @@ def cmd_cv(args) -> None:
         f"{best['params']}: CV macro-F1 {best['cv_macro_f1']:.4f}")
 
     def best_where(**cond) -> dict | None:
+        """Returns: the result row with the highest CV macro-F1 among those matching the
+          given fields, or None.
+        Called by: cmd_cv(), to pick the best configuration of each input, classifier
+          and representation.
+        """
         cands = [r for r in learned if all(r[k] == v for k, v in cond.items())]
         return max(cands, key=lambda r: r["cv_macro_f1"]) if cands else None
 
@@ -540,7 +651,12 @@ def cmd_cv(args) -> None:
 # --------------------------------------------------------------------------- #
 
 def top_features(clf, vec, x_row, pred: str, k: int = 8) -> str:
-    """Terms of this ruling that pushed most towards the predicted class (linear models)."""
+    """Terms of this ruling that pushed most towards the predicted class (linear models).
+
+    Returns: the terms with their contributions, e.g. 'CPP(0.23) arguido(0.14)'.
+    Called by: cmd_test(), for errors.csv, and demo.analyse(), for the words shown on
+      the demo page.
+    """
     classes = list(clf.classes_)
     ci_ = classes.index(pred)
     if hasattr(clf, "coef_"):
@@ -556,6 +672,10 @@ def top_features(clf, vec, x_row, pred: str, k: int = 8) -> str:
 
 
 def plot_confusion(cm: np.ndarray, out: Path) -> None:
+    """Draw the confusion matrix (counts and row shares) and save it as a PDF.
+
+    Called by: cmd_test(), for report/figures/confusion.pdf (Fig. 2).
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -588,6 +708,17 @@ def plot_confusion(cm: np.ndarray, out: Path) -> None:
 
 
 def cmd_test(args) -> None:
+    """Refit the configurations fixed before the test on the whole development set and
+    evaluate them once on the test set: macro-F1 with bootstrap intervals, paired
+    differences, per-class scores, confusion matrix, errors, time and memory. Refuses to
+    run twice unless --force.
+
+    Calls: Data, make_vectorizer(), make_model(), embed(), get_text() and Prep
+      (preprocess.py), codes(), scores_from_cm(), bootstrap_f1(), ci(), top_features(),
+      plot_confusion(), write_tab_test(), write_macros(), key_of(), hardware(),
+      peak_memory_mb() and log().
+    Called by: main(), for `classify.py test`.
+    """
     import joblib
 
     cv_path, done_path = OUT / "cv.json", OUT / "test_done.json"
@@ -755,11 +886,19 @@ def cmd_test(args) -> None:
 # --------------------------------------------------------------------------- #
 
 def tex_params(params: dict) -> str:
+    """Returns: the hyperparameters in LaTeX, e.g. '$\\alpha=0.1$'.
+    Called by: write_tab_test().
+    """
     names = {"alpha": "\\alpha"}
     return ", ".join("$" + names.get(k, k) + f"={v:g}$" for k, v in params.items())
 
 
 def write_tab_preprocessing(rows: list[dict], chosen: str) -> None:
+    """Write report/generated/tab_cv_preprocessing.tex (Table 3): CV macro-F1 of each pre-
+    processing pipeline, with the chosen one in bold.
+
+    Called by: cmd_cv().
+    """
     by = defaultdict(dict)
     for r in rows:
         by[r["prep"]][r["model"]] = r
@@ -791,6 +930,11 @@ def write_tab_preprocessing(rows: list[dict], chosen: str) -> None:
 
 
 def write_tab_ablation(rows: list[dict]) -> None:
+    """Write report/generated/tab_ablation.tex (Table 7): the best configuration with one
+    component changed at a time.
+
+    Called by: cmd_cv().
+    """
     best = rows[0]
     lines = ["% Generated by scripts/classification/classify.py cv -- do not edit by hand.",
              "\\begin{table}", "\\centering",
@@ -815,6 +959,12 @@ def write_tab_ablation(rows: list[dict]) -> None:
 
 
 def write_tab_test(results: list[dict], best_key: str) -> None:
+    """Write report/generated/tab_classification.tex (Tables 4 and 5): test results of the
+    fixed configurations and per-class results of the chosen one.
+
+    Calls: tex_params().
+    Called by: cmd_test().
+    """
     lines = ["% Generated by scripts/classification/classify.py test -- do not edit by hand.",
              "\\begin{table}", "\\centering",
              "\\caption{Area-of-law classification. CV: 5-fold macro-F1 on the development "
@@ -851,6 +1001,11 @@ def write_tab_test(results: list[dict], best_key: str) -> None:
 
 
 def write_macros(results: list[dict], best: dict, cv: dict) -> None:
+    """Write report/generated/classification_macros.tex: LaTeX macros (e.g. \\clsBestTest)
+    with the test numbers quoted in the text of the paper.
+
+    Called by: cmd_test(), so the paper always shows the numbers of the last run.
+    """
     maj = next((r for r in results if r["model"] == "majority"), None)
     m = {
         "clsBestInput": INPUT_NAMES[best["input"]].lower(),
@@ -877,6 +1032,13 @@ def write_macros(results: list[dict], best: dict, cv: dict) -> None:
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Command line with two subcommands: `cv` (cross-validation on the development set)
+    and `test` (the test set, once).
+
+    Calls: cmd_cv() or cmd_test().
+    Called by: the command line (python scripts/classification/classify.py cv|test, make
+      cv / make test).
+    """
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)

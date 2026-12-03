@@ -27,6 +27,13 @@ from text.preprocess import LABELS, load_corpus
 
 
 def main() -> None:
+    """For each word given, print the share of development rulings of each area that
+    contain it and a few passages around it, to tell legal content from a court's
+    writing habits.
+
+    Calls: load_corpus() (preprocess.py), for the cleaned development rulings.
+    Called by: the command line (python scripts/text/term_contexts.py <words>).
+    """
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("terms", nargs="+", help="words, case-sensitive (as in the term list)")
     ap.add_argument("--field", default="full_text", choices=["full_text", "summary"])

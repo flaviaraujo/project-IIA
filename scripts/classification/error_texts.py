@@ -19,6 +19,10 @@ from text.rulings import rulings
 
 
 def one_line(text) -> str:
+    """Returns: the text on one line, with runs of whitespace replaced by one space.
+    Called by: the module code below, to put the summary and texts of each misclassified
+      ruling in one CSV cell.
+    """
     return " ".join((text or "").split())
 
 

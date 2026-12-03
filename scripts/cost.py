@@ -41,7 +41,13 @@ STAGES = {
 
 
 def bench_similarity(out: Path) -> None:
-    """Child process of the `similarity` stage: index, then one query per test ruling."""
+    """Child process of the `similarity` stage: index, then one query per test ruling.
+
+    Writes the load, index and query times to the file `out`.
+    Calls: summaries() (rulings.py), Search and Search.retrieve() (similarity.py).
+    Called by: main(), when cost.py is run again by measure() with --bench-similarity,
+      so its memory is measured in a process of its own.
+    """
     from similarity.similarity import Search
     from text.rulings import summaries
     t0 = time.perf_counter()
@@ -61,7 +67,11 @@ def bench_similarity(out: Path) -> None:
 
 
 def measure(cmd: list[str]) -> dict:
-    """Run cmd; wall time and peak memory of its process tree."""
+    """Run cmd; wall time and peak memory of its process tree.
+
+    Returns: {'returncode', 'seconds', 'peak_memory_mb'}.
+    Called by: main(), once per stage, each stage running as a separate command.
+    """
     t0 = time.perf_counter()
     proc = psutil.Popen(cmd, cwd=ROOT)
     peak_sum = peak_one = 0
@@ -85,7 +95,11 @@ def measure(cmd: list[str]) -> dict:
 
 
 def items(stage: str, details: dict) -> dict:
-    """What each stage processed, read from its own output."""
+    """What each stage processed, read from its own output.
+
+    Returns: {'rulings': number processed} (and ms per ruling for similarity).
+    Called by: main(), to report the time per ruling.
+    """
     if stage == "similarity":
         return {"rulings": details["queries"], "ms_per_ruling": details["ms_per_query"]}
     if stage == "extraction":
@@ -99,6 +113,11 @@ def items(stage: str, details: dict) -> dict:
 
 
 def hardware() -> dict:
+    """Describe the computer: system, processor, logical cores, RAM and Python version.
+
+    Returns: a dict, saved in cost.json so the times can be interpreted.
+    Called by: main().
+    """
     return {"system": f"{platform.system()} {platform.release()}", "machine": platform.machine(),
             "processor": platform.processor(), "logical_cores": os.cpu_count(),
             "ram_gb": round(psutil.virtual_memory().total / 2 ** 30),
@@ -106,20 +125,34 @@ def hardware() -> dict:
 
 
 def duration(seconds: float) -> str:
+    """Returns: a time for the LaTeX table, in seconds or minutes (e.g. 22\\,s, 2.2\\,min).
+    Called by: table() and similarity_note().
+    """
     if seconds < 10:
         return f"{seconds:.1f}\\,s"
     return f"{seconds:.0f}\\,s" if seconds < 120 else f"{seconds / 60:.1f}\\,min"
 
 
 def memory(mb: int) -> str:
+    """Returns: a memory size for the LaTeX table, in MB or GB.
+    Called by: table().
+    """
     return f"{mb}\\,MB" if mb < 1024 else f"{mb / 1024:.1f}\\,GB"
 
 
 def thousands(n: int) -> str:
+    """Returns: an integer with LaTeX thin spaces between the thousands.
+    Called by: table() and similarity_note().
+    """
     return f"{n:,}".replace(",", "\\,")
 
 
 def similarity_note(info: dict) -> str:
+    """Returns: a sentence for the table caption with the indexing and query times of the
+      similarity search ('' if it was not measured).
+    Calls: thousands() and duration().
+    Called by: table().
+    """
     s = info["stages"].get("similarity")
     if not s:
         return ""
@@ -130,6 +163,12 @@ def similarity_note(info: dict) -> str:
 
 
 def table(info: dict) -> None:
+    """Write report/generated/tab_cost.tex: time, time per ruling and peak memory of each
+    stage.
+
+    Calls: duration(), memory(), thousands() and similarity_note().
+    Called by: main(), after the measurements.
+    """
     rows = {"topics": "Topics (NMF, all candidate $k$)",
             "extraction": "Extraction (gold sample)",
             "extraction-corpus": "Extraction (whole corpus)",
@@ -160,6 +199,13 @@ def table(info: dict) -> None:
 
 
 def main():
+    """Measure the time and peak memory of the topics, extraction and similarity stages,
+    each in its own process, and write results/cost/cost.json and the table.
+
+    Calls: measure(), items(), hardware() and table(); bench_similarity() when run as
+      the similarity child process.
+    Called by: the command line (python scripts/cost.py, make cost).
+    """
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stages", nargs="*", metavar="stage",

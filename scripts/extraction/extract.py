@@ -19,6 +19,14 @@ from text.rulings import rows, rulings
 
 
 def gold_standard():
+    """Build the gold standard of the 100 annotated rulings: one annotator's file, plus the
+    second annotator's citations on the double rulings that the adjudication decided to
+    keep.
+
+    Returns: (set of the 100 ruling ids, {(id, part): set of citations}).
+    Calls: rows() (rulings.py) and read_gold() (agreement.py), which checks the format.
+    Called by: evaluate().
+    """
     sample = rows(CITATIONS / "jtrp_sample.csv")
     ids = {r["id"] for r in sample if r["set"] in {"double", "single"}}
     double = {r["id"] for r in sample if r["set"] == "double"}
@@ -43,6 +51,16 @@ def gold_standard():
 
 
 def evaluate():
+    """Run the extractor on the summary and the annotated passage of each of the 100
+    rulings and compare it with the gold standard, at article level and with number and
+    letter; write micro precision and recall with bootstrap intervals to
+    results/extraction/extraction.json.
+
+    Calls: gold_standard(), rulings(), entities(), annotation_passage()
+      (annotation_sample.py, so the same passage is read) and scored() (agreement.py, so
+      the same citations are scored).
+    Called by: main(), for --evaluate (make extraction).
+    """
     ids, gold = gold_standard()
     counts = {"article": [], "fine": []}
     predictions = {}
@@ -82,11 +100,24 @@ def evaluate():
 
 
 def extract_record(record):
+    """Extract the entities of one ruling's summary and full text.
+
+    Returns: {'id', 'summary': entities, 'full_text': entities}.
+    Calls: entities().
+    Called by: extract_corpus(), in parallel worker processes.
+    """
     rid, summary, full_text = record
     return {"id": rid, "summary": entities(summary), "full_text": entities(full_text)}
 
 
 def extract_corpus():
+    """Extract the entities of every ruling of the corpus, with 4 processes, and write them
+    to dataset/raw/extraction/rulings.jsonl (written to a temporary file first, so a
+    failed run leaves no half file).
+
+    Calls: rulings() and extract_record().
+    Called by: main(), for --corpus.
+    """
     folder = EXTRACTION_DIR
     folder.mkdir(parents=True, exist_ok=True)
     destination = folder / "rulings.jsonl"
@@ -106,6 +137,13 @@ def extract_corpus():
 
 
 def main():
+    """Command line: evaluate the extractor (--evaluate), extract the whole corpus
+    (--corpus), one ruling (--ruling ID) or a text (--text).
+
+    Calls: evaluate(), extract_corpus(), or rulings() and entities() for a single ruling
+      or text.
+    Called by: the command line (python scripts/extraction/extract.py, make extraction).
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--evaluate", action="store_true")

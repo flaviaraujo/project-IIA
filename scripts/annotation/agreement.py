@@ -76,7 +76,11 @@ NONE = "NONE"
 # --------------------------------------------------------------------------- #
 
 def kind(citation: str) -> str:
-    """'CC:483' -> 'scored', 'EU:CEDH:6' -> 'eu', '?:615' -> 'unknown', 'NONE' -> 'none'."""
+    """'CC:483' -> 'scored', 'EU:CEDH:6' -> 'eu', '?:615' -> 'unknown', 'NONE' -> 'none'.
+
+    Called by: read_gold(), to reject invalid citations, scored(), to keep only the
+      scored ones, and main(), to count the citations of each kind.
+    """
     if citation == NONE:
         return "none"
     if EU_RE.fullmatch(citation):
@@ -89,7 +93,10 @@ def kind(citation: str) -> str:
 
 
 def article(citation: str) -> str:
-    """'CPP:410/2/c' -> 'CPP:410'; 'L34/1987:11/2' -> 'L34/1987:11'."""
+    """'CPP:410/2/c' -> 'CPP:410'; 'L34/1987:11/2' -> 'L34/1987:11'.
+
+    Called by: scored(), to compare citations at the level of the article.
+    """
     act, rest = citation.split(":", 1)
     return f"{act}:{rest.split('/')[0]}"
 
@@ -99,6 +106,11 @@ def read_gold(path: Path, ids: set[str]) -> dict[tuple[str, str], set[str]]:
 
     Checks the format, so that agreement is never computed on rows that the
     two annotators wrote differently by mistake (guidelines, Section 6).
+
+    Returns: {(ruling id, part): set of citations}.
+    Calls: kind(), to check each citation.
+    Called by: main(), for the two annotators, and extract.gold_standard(), to build the
+      gold standard of the extractor.
     """
     with path.open(newline="", encoding="utf-8") as f:
         rows = list(csv.reader(f))
@@ -131,13 +143,25 @@ def read_gold(path: Path, ids: set[str]) -> dict[tuple[str, str], set[str]]:
 
 
 def scored(cell: set[str], level: str) -> set[str]:
-    """Scored citations of one part, on articles or on the finer level."""
+    """Scored citations of one part, on articles or on the finer level.
+
+    Returns: the set of scored citations (cut to the article if level is 'article').
+    Calls: kind() and article().
+    Called by: specific_agreement() and kappa(), and extract.evaluate(), so the
+      extractor is scored on the same citations.
+    """
     out = {c for c in cell if kind(c) == "scored"}
     return {article(c) for c in out} if level == "article" else out
 
 
 def specific_agreement(a: dict, b: dict, keys: list, level: str) -> dict:
-    """Counts and positive specific agreement over the given (id, part) keys."""
+    """Counts and positive specific agreement over the given (id, part) keys.
+
+    Returns: the counts (both, only_a, only_b) and the agreement 2a / (2a + b + c).
+    Calls: scored().
+    Called by: main(), on articles and with number and letter, and for each bootstrap
+      resample.
+    """
     both = only_a = only_b = 0
     for k in keys:
         sa, sb = scored(a[k], level), scored(b[k], level)
@@ -150,7 +174,12 @@ def specific_agreement(a: dict, b: dict, keys: list, level: str) -> dict:
 
 
 def kappa(a: dict, b: dict, keys: list) -> dict:
-    """Cohen's kappa on 'the part cites at least one scored provision'."""
+    """Cohen's kappa on 'the part cites at least one scored provision'.
+
+    Returns: the 2x2 table, observed and chance agreement and kappa (None if undefined).
+    Calls: scored().
+    Called by: main().
+    """
     yes_a = [bool(scored(a[k], "article")) for k in keys]
     yes_b = [bool(scored(b[k], "article")) for k in keys]
     n = len(keys)
@@ -169,7 +198,10 @@ def kappa(a: dict, b: dict, keys: list) -> dict:
 
 
 def interval(values: list[float]) -> list[float] | None:
-    """2.5th and 97.5th percentile, or None."""
+    """2.5th and 97.5th percentile, or None.
+
+    Called by: main(), for the 95% bootstrap intervals over rulings.
+    """
     if not values:
         return None
     v = sorted(values)
@@ -177,6 +209,11 @@ def interval(values: list[float]) -> list[float] | None:
 
 
 def has_decision(path: Path) -> bool:
+    """Check whether the adjudication file already holds decisions.
+
+    Returns: True if any row has a decision, so it must not be overwritten.
+    Called by: main(), before writing adjudication.csv.
+    """
     if not path.exists():
         return False
     with path.open(newline="", encoding="utf-8") as f:
@@ -186,6 +223,15 @@ def has_decision(path: Path) -> bool:
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Compare the gold files of two annotators on the double-annotated rulings (or the
+    pilot): kappa, positive specific agreement with bootstrap intervals, and the list of
+    disagreements to adjudicate.
+
+    Calls: read_gold(), kind(), kappa(), specific_agreement(), interval(),
+      has_decision() and the nested rel(), fmt() and ci().
+    Called by: the command line (python scripts/annotation/agreement.py --annotators A
+      B, make agreement).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--annotators", nargs=2, required=True, metavar=("A", "B"),
                     help="names in annotation/citations/gold_<name>.csv")
@@ -311,12 +357,21 @@ def main() -> None:
 
     # ---- Readable summary -------------------------------------------------- #
     def rel(p: Path) -> Path:
+        """Returns: the path relative to the repository root, for the printed messages.
+        Called by: main().
+        """
         return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
 
     def fmt(v) -> str:
+        """Returns: a number with 3 decimals, or 'n/a'.
+        Called by: main(), for the printed summary.
+        """
         return "n/a" if v is None else f"{v:.3f}"
 
     def ci(v) -> str:
+        """Returns: an interval as '[low, high]', or 'n/a'.
+        Called by: main(), for the printed summary.
+        """
         return "n/a" if v is None else f"[{v[0]:.3f}, {v[1]:.3f}]"
 
     k = stats["kappa"]

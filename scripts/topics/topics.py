@@ -37,7 +37,12 @@ REVIEW = {
 }
 
 def window_counts(texts, vocabulary, width=110):
-    """Boolean co-occurrences in all windows, including one per short document."""
+    """Boolean co-occurrences in all windows, including one per short document.
+
+    Returns: (matrix of the probability of each pair of words appearing in the same
+      110-word window, {word: row}).
+    Called by: main() and lda.main(), for the c_v of the top terms.
+    """
     lookup = {w: i for i, w in enumerate(vocabulary)}
     counts = np.zeros((len(lookup), len(lookup)), dtype=np.int64)
     total = 0
@@ -56,6 +61,12 @@ def window_counts(texts, vocabulary, width=110):
 
 
 def coherence(words, probabilities, lookup):
+    """c_v coherence of one topic: NPMI between its top words in the sliding windows,
+    compared by cosine similarity with the whole topic, as defined by Roder et al.
+
+    Returns: the c_v of the topic.
+    Called by: main(), for each NMF topic, and lda.main(), for each LDA topic.
+    """
     idx = [lookup[w] for w in words]
     joint = probabilities[np.ix_(idx, idx)]
     marginal = joint.diagonal()
@@ -68,15 +79,32 @@ def coherence(words, probabilities, lookup):
 
 
 def topic_contributions(model, documents):
-    """Scale document weights to the contributions of unit-norm components."""
+    """Scale document weights to the contributions of unit-norm components.
+
+    Returns: a matrix with one row per document and one column per topic.
+    Called by: main(), to assign rulings and compute the yearly shares, and
+      demo.analyse(), for the topics of a new ruling.
+    """
     return model.transform(documents) * np.linalg.norm(model.components_, axis=1)
 
 
 def dominant_topics(weights):
+    """Returns: for each document, the topic with the largest contribution (-1 if all are
+      zero).
+    Called by: main(), for the silhouette and the representative rulings.
+    """
     return np.where(weights.sum(axis=1) > 0, weights.argmax(axis=1), -1)
 
 
 def main():
+    """Fit NMF on TF-IDF of the civil development summaries for 5, 8, 12 and 16 topics,
+    score each with c_v and silhouette, keep 12, and write results/topics/topics.json,
+    the topic tables and the yearly figure.
+
+    Calls: summaries() (rulings.py), window_counts(), coherence(), topic_contributions()
+      and dominant_topics().
+    Called by: the command line (python scripts/topics/topics.py, make topics).
+    """
     docs = [r for r in summaries() if r["label"] == "civil"]
     dev = np.array([r["split"] == "dev" for r in docs])
     tfidf = TfidfVectorizer(stop_words=STOP, token_pattern=r"(?u)\b[^\W\d_]{3,}\b",

@@ -77,6 +77,9 @@ def annotation_passage(ruling: dict) -> str:
     ruling, not on which other rulings are read. It is drawn among the
     paragraphs that still have PASSAGE_WORDS words up to the end of the
     text; a shorter text is taken whole.
+
+    Called by: main(), to write the texts for the annotators, and extract.evaluate(), so
+      the extractor reads exactly the passage that was annotated.
     """
     lines = [p for p in (ruling.get("full_text") or "").split("\n") if p.strip()]
     if not lines:
@@ -98,7 +101,11 @@ def annotation_passage(ruling: dict) -> str:
 
 
 def quotas(counts: dict[str, int], n: int) -> dict[str, int]:
-    """Split n in proportion to counts, by the largest remainder: 100 -> 71/19/10."""
+    """Split n in proportion to counts, by the largest remainder: 100 -> 71/19/10.
+
+    Returns: {label: number of rulings}.
+    Called by: main(), to draw the sample in proportion to the labels of the test set.
+    """
     total = sum(counts.values())
     exact = {k: n * c / total for k, c in counts.items()}
     q = {k: int(v) for k, v in exact.items()}
@@ -108,6 +115,11 @@ def quotas(counts: dict[str, int], n: int) -> dict[str, int]:
 
 
 def read_rows(path: Path) -> list[list[str]] | None:
+    """Read a CSV file as rows.
+
+    Returns: the rows, or None if the file does not exist.
+    Called by: main(), to check that the frozen sample is not changed.
+    """
     if not path.exists():
         return None
     with path.open(newline="", encoding="utf-8") as f:
@@ -115,12 +127,22 @@ def read_rows(path: Path) -> list[list[str]] | None:
 
 
 def describe(values: list[int]) -> dict:
+    """Returns: the median, minimum and maximum of a list of lengths.
+    Called by: main(), for the length of the summaries and passages to annotate.
+    """
     return {"median": statistics.median(values), "min": min(values), "max": max(values)}
 
 
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Draw the 100 test rulings to annotate (the first 20 for two annotators) and the 5
+    pilot rulings, and write the sample CSV, its statistics and one text file per ruling
+    for the annotators.
+
+    Calls: quotas(), annotation_passage(), read_rows(), describe() and the nested rel().
+    Called by: the command line (python scripts/annotation/annotation_sample.py).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)
@@ -247,6 +269,9 @@ def main() -> None:
 
     # ---- Readable summary -------------------------------------------------- #
     def rel(p: Path) -> Path:
+        """Returns: the path relative to the repository root, for the printed messages.
+        Called by: main().
+        """
         return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
 
     print(f"""

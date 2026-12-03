@@ -69,7 +69,10 @@ FIELDS = {"summary": "summary", "full_text": "full text"}
 # --------------------------------------------------------------------------- #
 
 def fit_slope(freqs: list[int]) -> tuple[float, float, int]:
-    """Frequencies sorted by rank -> (slope, intercept, last rank) of log10 f = a + b log10 r."""
+    """Frequencies sorted by rank -> (slope, intercept, last rank) of log10 f = a + b log10 r.
+
+    Called by: describe(), for the slope reported in the paper.
+    """
     last = min(FIT_TO, len(freqs))
     ranks = range(FIT_FROM, last + 1)
     xs = [log10(r) for r in ranks]
@@ -79,7 +82,13 @@ def fit_slope(freqs: list[int]) -> tuple[float, float, int]:
 
 
 def describe(freq: Counter, n_rulings: int) -> dict:
-    """Word counts of one field -> the numbers for the report."""
+    """Word counts of one field -> the numbers for the report.
+
+    Returns: tokens, types, hapax share, share of the most frequent words, fitted slope
+      and top words.
+    Calls: fit_slope().
+    Called by: main(), once for the summaries and once for the full texts.
+    """
     freqs = sorted(freq.values(), reverse=True)
     tokens = sum(freqs)
     hapax = sum(1 for n in freqs if n == 1)
@@ -98,7 +107,10 @@ def describe(freq: Counter, n_rulings: int) -> dict:
 
 
 def plot(counts: dict[str, Counter], stats: dict, out_path: Path) -> None:
-    """Log-log plot of frequency against rank, one line per field, with f(1)/r for reference."""
+    """Log-log plot of frequency against rank, one line per field, with f(1)/r for reference.
+
+    Called by: main(), to write report/figures/zipf.pdf (Fig. 1).
+    """
     # Different markers and line styles, so that it reads in black and white.
     styles = {"summary": ("o", "-"), "full_text": ("s", "--")}
     fig, ax = plt.subplots(figsize=(4.8, 3.2))
@@ -124,6 +136,13 @@ def plot(counts: dict[str, Counter], stats: dict, out_path: Path) -> None:
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Count the words of the cleaned summaries and full texts, check Zipf's law and write
+    results/corpus/zipf.json and the figure.
+
+    Calls: judge_names_re(), clean_summary() and clean_full_text() (text.clean_text) to
+      clean the texts as in the experiments; describe() and plot().
+    Called by: the command line (python scripts/data/zipf.py, make zipf).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)
@@ -182,6 +201,9 @@ def main() -> None:
 
     # ---- Readable summary -------------------------------------------------- #
     def rel(p: Path) -> Path:
+        """Returns: the path relative to the repository root, for the printed messages.
+        Called by: main().
+        """
         return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
 
     for field, label in FIELDS.items():

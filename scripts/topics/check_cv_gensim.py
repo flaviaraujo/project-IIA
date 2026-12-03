@@ -31,6 +31,12 @@ TOKENS = RAW / "topics_tokens.json"   # derived from ruling texts: never committ
 
 
 def export():
+    """Tokenise the civil development summaries exactly as topics.py does and save them to
+    dataset/raw/topics_tokens.json, for the gensim environment (step 1).
+
+    Calls: summaries() (rulings.py).
+    Called by: the command line (`check_cv_gensim.py export`, make check-cv).
+    """
     from sklearn.feature_extraction.text import TfidfVectorizer
     from text.rulings import STOP, summaries
 
@@ -43,6 +49,13 @@ def export():
 
 
 def check():
+    """Score the NMF and LDA topics with gensim's c_v, as released and with exact window
+    counts, and compare them with our values; write results/topics/cv_gensim.json (step
+    2, gensim environment).
+
+    Calls: the nested score() and exact_window().
+    Called by: the command line (`check_cv_gensim.py check`, make check-cv).
+    """
     import gensim
     import numpy as np
     from gensim.corpora import Dictionary
@@ -62,10 +75,22 @@ def check():
     released = text_analysis.WordOccurrenceAccumulator._slide_window
 
     def exact_window(self, window, doc_num):
+        """Replacement for gensim's WordOccurrenceAccumulator._slide_window: marks exactly
+        the words present in the current window, instead of updating it incrementally
+        (which drops a word that leaves the window while it still occurs inside it).
+
+        Called by: gensim, during score(), when check() installs it.
+        """
         self._uniq_words[:] = False
         self._uniq_words[np.unique(window)] = True
 
     def score(terms, slide):
+        """Compute gensim's c_v of each topic with a given window function.
+
+        Returns: one c_v per topic.
+        Called by: check(), once with the released window function and once with
+          exact_window().
+        """
         text_analysis.WordOccurrenceAccumulator._slide_window = slide
         model = CoherenceModel(topics=terms, texts=texts, dictionary=dictionary,
                                coherence="c_v", window_size=110, processes=1)

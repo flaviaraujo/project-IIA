@@ -20,6 +20,14 @@ KS = (5, 8, 12, 16)
 
 
 def main():
+    """Fit LDA on word counts of the civil development summaries for 5, 8, 12 and 16
+    topics, score the top 8 terms with the same c_v as NMF, and write
+    results/topics/lda.json.
+
+    Calls: summaries() (rulings.py), and window_counts() and coherence() (topics.py), so
+      both models are scored by the same code.
+    Called by: the command line (python scripts/topics/lda.py, make lda).
+    """
     texts = [r["summary"] for r in summaries() if r["label"] == "civil" and r["split"] == "dev"]
     counts = CountVectorizer(stop_words=STOP, token_pattern=r"(?u)\b[^\W\d_]{3,}\b",
                              min_df=5, max_df=.75)

@@ -46,7 +46,13 @@ MODEL_MAX_TOKENS = 512
 
 
 def describe(values: list[int]) -> dict:
-    """Summary statistics of a list of lengths."""
+    """Summary statistics of a list of lengths.
+
+    Returns: a dict with n, min, 10th percentile, median, mean, 90th percentile, max and
+      total (empty if there are no values).
+    Called by: main(), to summarise the lengths of summaries and full texts, overall and
+      per label.
+    """
     if not values:
         return {}
     v = sorted(values)
@@ -64,11 +70,24 @@ def describe(values: list[int]) -> dict:
 
 
 def n_words(text: str | None) -> int:
-    """Whitespace tokens: a simple, tokeniser-independent length measure."""
+    """Whitespace tokens: a simple, tokeniser-independent length measure.
+
+    Returns: the number of words (0 for a missing text).
+    Called by: main(), to measure every summary and full text.
+    """
     return len(text.split()) if text else 0
 
 
 def main() -> None:
+    """Compute every number about the corpus used in the paper and save it to
+    results/corpus/corpus_stats.json.
+
+    Reads the index, the corpus JSON and, if present, the earlier Apify export, and
+    counts rulings per year, duplicates, missing texts, lengths, descriptors and court
+    sections.
+    Calls: n_words() to measure each text, and describe() to summarise the lengths.
+    Called by: the command line (python scripts/data/corpus_stats.py, make stats).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)

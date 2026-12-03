@@ -142,7 +142,12 @@ LABELS = ("civil", "criminal", "labour")
 # --------------------------------------------------------------------------- #
 
 def normalise(text: str) -> str:
-    """'d&#39;établissement' -> "d'établissement"; drops invisible characters."""
+    """'d&#39;établissement' -> "d'établissement"; drops invisible characters.
+
+    Returns: the text with HTML entities decoded and zero-width characters removed.
+    Called by: clean_full_text() and clean_summary(), as the first cleaning step, and
+      main(), to measure the texts before cleaning.
+    """
     return ZERO_WIDTH_RE.sub("", html.unescape(text or ""))
 
 
@@ -153,6 +158,9 @@ def strip_header(text: str) -> tuple[str, str]:
     end of the opening formula ("Acordam ... :"), else the first line that is
     not a header line ("Processo n.º", "Origem:", ...). Returns (text, how)
     with how in "heading", "acordam", "lines", "none".
+
+    Called by: clean_full_text(), to cut the header that names the court section and the
+      judges, and main(), to count how each header end was found.
     """
     m = REPORT_HEADING_RE.search(text, 0, HEAD_MAX)
     if m:
@@ -173,6 +181,8 @@ def strip_signatures(text: str) -> tuple[str, int]:
 
     The second and third judges sign by name but have no field of their
     own, so mask_judges does not know all of them.
+
+    Called by: clean_full_text(), and main(), to count the lines removed.
     """
     dates = list(DATE_LINE_RE.finditer(text))
     if not dates:
@@ -190,7 +200,12 @@ def strip_signatures(text: str) -> tuple[str, int]:
 
 
 def trie_regex(names: list[str]) -> str:
-    """['ana lima', 'ana luz'] -> '[aá…]n[aá…]\\s+l(?:…)': one pass over the text for all names."""
+    """['ana lima', 'ana luz'] -> '[aá…]n[aá…]\\s+l(?:…)': one pass over the text for all names.
+
+    Returns: the regular expression as a string.
+    Calls: the nested build(), which turns the trie into the pattern.
+    Called by: names_re().
+    """
     trie: dict = {}
     for name in names:
         node = trie
@@ -199,6 +214,12 @@ def trie_regex(names: list[str]) -> str:
         node[""] = {}
 
     def build(node: dict) -> str:
+        """Turn one node of the trie into a regular expression, recursively for its
+        children.
+
+        Returns: the pattern of the node ('' for a leaf).
+        Called by: trie_regex(), and by itself for each child.
+        """
         alts = [(r"\s+" if ch == " " else ACCENTS.get(ch, re.escape(ch))) + build(sub)
                 for ch, sub in sorted(node.items()) if ch]
         if not alts:
@@ -210,7 +231,12 @@ def trie_regex(names: list[str]) -> str:
 
 
 def judge_names(corpus: list[dict]) -> set[str]:
-    """Folded names of the reporting judges: 'Nélson  Fernandes' -> 'nelson fernandes'."""
+    """Folded names of the reporting judges: 'Nélson  Fernandes' -> 'nelson fernandes'.
+
+    Returns: a set of names in lower case without accents.
+    Called by: judge_names_re(); demo.prepare() and demo.analyse(), to mask the judges
+      of a new ruling too; main(), for the statistics.
+    """
     return {" ".join(r["judge_rapporteur"].split()).translate(FOLD).lower()
             for r in corpus if len((r.get("judge_rapporteur") or "").split()) >= 2}
 
@@ -220,19 +246,32 @@ def judge_names_re(corpus: list[dict]) -> re.Pattern:
 
     The second and third judges sign too but have no field of their own;
     most of them are reporting judges in other rulings, so they are covered.
+
+    Returns: a compiled regular expression.
+    Calls: judge_names() and names_re().
+    Called by: everything that cleans texts: main(), preprocess.load_corpus(),
+      rulings.summaries() and zipf.main().
     """
     return names_re(judge_names(corpus))
 
 
 def names_re(names: set[str]) -> re.Pattern:
-    """Regex for folded names, matching them with any accents and case."""
+    """Regex for folded names, matching them with any accents and case.
+
+    Returns: a compiled regular expression.
+    Calls: trie_regex(), so all names are matched in one pass.
+    Called by: judge_names_re(), leak_measures() (for one judge) and demo.analyse().
+    """
     # Names start with a capital ("Nélson", "NÉLSON"): checking that first
     # skips most positions of the text cheaply (4x faster, same matches).
     return re.compile(r"\b(?=[A-ZÀ-Ý])(?i:" + trie_regex(sorted(names)) + r")\b")
 
 
 def mask_judges(text: str, judges_re: re.Pattern) -> tuple[str, int]:
-    """Replace judges' names with a space; returns (text, number of names)."""
+    """Replace judges' names with a space; returns (text, number of names).
+
+    Called by: mask_leaks().
+    """
     return judges_re.subn(" ", text)
 
 
@@ -242,6 +281,11 @@ def mask_leaks(text: str, judges_re: re.Pattern, counts: Counter | None = None) 
     Replaces with a space rather than a placeholder: how often a placeholder
     appears could itself tell the area. If counts is given, adds the number
     of replacements per rule.
+
+    Returns: the masked text.
+    Calls: mask_judges().
+    Called by: clean_full_text() and clean_summary(), and main(), to count the
+      replacements per rule.
     """
     hits = Counter()
     text, hits["case_number"] = CASE_NUMBER_RE.subn(" ", text)
@@ -257,12 +301,23 @@ def mask_leaks(text: str, judges_re: re.Pattern, counts: Counter | None = None) 
 
 
 def clean_full_text(text: str, judges_re: re.Pattern) -> str:
-    """Full text without header, signatures, case numbers, sections, label-named courts and judges ('' if empty)."""
+    """Full text without header, signatures, case numbers, sections, label-named courts and judges ('' if empty).
+
+    Calls: normalise(), strip_header(), strip_signatures() and mask_leaks(), in this
+      order.
+    Called by: preprocess.load_corpus() (every experiment), zipf.main(), demo.analyse()
+      (a new ruling) and main() (the cleaning report).
+    """
     return mask_leaks(strip_signatures(strip_header(normalise(text))[0])[0], judges_re)
 
 
 def clean_summary(text: str, judges_re: re.Pattern) -> str:
-    """Summary with the same masks; it has no header to cut ('' if empty)."""
+    """Summary with the same masks; it has no header to cut ('' if empty).
+
+    Calls: normalise() and mask_leaks().
+    Called by: preprocess.load_corpus(), rulings.summaries() (topics and similarity),
+      zipf.main(), demo.analyse() and main().
+    """
     return mask_leaks(normalise(text), judges_re)
 
 
@@ -271,7 +326,13 @@ def clean_summary(text: str, judges_re: re.Pattern) -> str:
 # --------------------------------------------------------------------------- #
 
 def leak_measures(text: str, judge: str) -> dict[str, bool]:
-    """Which leaks a text still has: words near the top, masked patterns, own judge."""
+    """Which leaks a text still has: words near the top, masked patterns, own judge.
+
+    Returns: {leak name: whether it was found}.
+    Calls: names_re(), to look for the ruling's own judge.
+    Called by: main(), before and after cleaning, to show that the cleaning removes the
+      leaks.
+    """
     head = text[:HEAD_CHECK]
     found = {f"head_{w}": bool(rx.search(head)) for w, rx in LEAK_WORDS.items()}
     found |= {k: bool(rx.search(text)) for k, rx in MASKS.items()}
@@ -281,10 +342,21 @@ def leak_measures(text: str, judge: str) -> dict[str, bool]:
 
 
 def share(n: int, total: int) -> float:
+    """Returns: n / total rounded to 4 decimals (0 if total is 0).
+    Called by: main(), for the shares in cleaning.json.
+    """
     return round(n / total, 4) if total else 0.0
 
 
 def main() -> None:
+    """Check the cleaning on the whole corpus and write results/corpus/cleaning.json, or,
+    with --show, print some rulings before and after cleaning.
+
+    Calls: the cleaning steps (normalise(), strip_header(), strip_signatures(),
+      mask_leaks()) one by one to count what each removes, clean_full_text() and
+      clean_summary(), leak_measures() and share().
+    Called by: the command line (python scripts/text/clean_text.py, make cleaning).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)
@@ -421,6 +493,9 @@ def main() -> None:
 
     # ---- Readable summary -------------------------------------------------- #
     def rel(p: Path) -> Path:
+        """Returns: the path relative to the repository root, for the printed messages.
+        Called by: main().
+        """
         return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
 
     rs = stats["removed_share_full_text"]

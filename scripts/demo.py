@@ -65,10 +65,17 @@ TERM_RE = re.compile(r"(\S+)\(([-\d.]+)\)")
 
 
 def log(msg: str) -> None:
+    """Print a message with the time to stderr.
+
+    Called by: prepare() and fetch().
+    """
     print(f"[{datetime.now():%H:%M:%S}] {msg}", file=sys.stderr, flush=True)
 
 
 def read_json(path: Path) -> dict | None:
+    """Returns: the content of a JSON file, or None if it does not exist.
+    Called by: reliability(), to read the evaluation results.
+    """
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
@@ -77,6 +84,15 @@ def read_json(path: Path) -> dict | None:
 # --------------------------------------------------------------------------- #
 
 def prepare() -> None:
+    """Fit the paper's classifier, the 12-topic NMF model and the search index on the
+    development rulings only, check that the topics and the search vectoriser are the
+    same as in the paper, and save everything to dataset/raw/models/demo.joblib.
+
+    Calls: load_corpus() and get_text() (preprocess.py), make_vectorizer() and
+      make_model() (classify.py), rulings() and summaries() (rulings.py), judge_names()
+      (clean_text.py), Search (similarity.py) and log().
+    Called by: main(), for --prepare (once, before the demo is used).
+    """
     import joblib
     from sklearn.decomposition import NMF
     from sklearn.feature_extraction.text import TfidfVectorizer
@@ -143,6 +159,12 @@ def prepare() -> None:
 
 
 def load_model() -> dict:
+    """Load the models saved by prepare().
+
+    Returns: a dict with the vectoriser, the classifier, the topic model and the search
+      index; exits with a message if prepare() was not run.
+    Called by: main(), check() and demo_terminal.main().
+    """
     import joblib
 
     if not MODEL_PATH.exists():
@@ -154,6 +176,13 @@ def load_model() -> dict:
 
 
 def vectorise(m: dict, text: str):
+    """Turn a text into the classifier's input: the chosen pre-processing pipeline, then
+    the fitted TF-IDF vectoriser.
+
+    Returns: a sparse vector with one row.
+    Calls: Prep.transform() (preprocess.py).
+    Called by: analyse(), for a new ruling, and check(), for the test set.
+    """
     from text.preprocess import PIPELINES
 
     if m["config"]["rep"] != "char25":
@@ -162,7 +191,11 @@ def vectorise(m: dict, text: str):
 
 
 def check() -> None:
-    """Same confusion matrix on the test set as the paper, or exit."""
+    """Same confusion matrix on the test set as the paper, or exit.
+
+    Calls: load_model(), load_corpus() and get_text() (preprocess.py) and vectorise().
+    Called by: main(), for --check, to show that the demo uses the paper's model.
+    """
     from sklearn.metrics import confusion_matrix
 
     from text.preprocess import LABELS, get_text, load_corpus
@@ -187,7 +220,13 @@ def check() -> None:
 # --------------------------------------------------------------------------- #
 
 def from_page(page: str, url: str = "") -> dict:
-    """A dgsi.pt ruling page -> record as in dataset/jtrp.json."""
+    """A dgsi.pt ruling page -> record as in dataset/jtrp.json.
+
+    Returns: the ruling as a dict, with its id and URL.
+    Calls: parse_ruling() and fix_misplaced_full_text() (scrape_dgsi.py), so a new
+      ruling is read exactly like the corpus.
+    Called by: fetch(), main() and demo_terminal.main(), for --file.
+    """
     from data.scrape_dgsi import fix_misplaced_full_text, parse_ruling
 
     rec = parse_ruling(page)
@@ -200,6 +239,12 @@ def from_page(page: str, url: str = "") -> dict:
 
 
 def fetch(url: str) -> dict:
+    """Download a ruling from a dgsi.pt URL and read it.
+
+    Returns: the ruling as a dict.
+    Calls: decode() (scrape_dgsi.py), from_page() and log().
+    Called by: main() and demo_terminal.main(), when a URL is given.
+    """
     import requests
 
     from data.scrape_dgsi import HEADERS, TIMEOUT, decode
@@ -214,6 +259,12 @@ def fetch(url: str) -> dict:
 
 
 def from_corpus(rid: str) -> dict:
+    """Get a ruling of the corpus by its id.
+
+    Returns: the ruling as a dict; exits if it is not in dataset/jtrp.json.
+    Calls: rulings() (rulings.py).
+    Called by: main() and demo_terminal.main(), for --id.
+    """
     from text.rulings import rulings
 
     for r in rulings():
@@ -223,7 +274,12 @@ def from_corpus(rid: str) -> dict:
 
 
 def known_label(rec: dict) -> tuple[str | None, str]:
-    """Label of a corpus ruling, or derived from the court section of a new one."""
+    """Label of a corpus ruling, or derived from the court section of a new one.
+
+    Returns: (label or None, where it comes from, in words).
+    Calls: label_ruling() (labels.py), for a ruling that is not in the corpus.
+    Called by: analyse(), to show whether the prediction is right.
+    """
     from data.labels import label_ruling
 
     with (DATASET / "jtrp_labels.csv").open(encoding="utf-8", newline="") as f:
@@ -237,7 +293,17 @@ def known_label(rec: dict) -> tuple[str | None, str]:
 
 
 def analyse(rec: dict, m: dict, k: int) -> dict:
-    """Every step of the pipeline on one ruling, as a dict for the terminal and the page."""
+    """Every step of the pipeline on one ruling, as a dict for the terminal and the page.
+
+    Returns: a dict with the cleaning counts, the predicted area and its scores and
+      words, the topics, the cited provisions, dates and amounts, and the similar
+      rulings.
+    Calls: judge_names(), names_re(), clean_full_text() and clean_summary()
+      (clean_text.py), get_text() (preprocess.py), vectorise(), top_features()
+      (classify.py), known_label(), topic_contributions() (topics.py), entities()
+      (entities.py) and proceedings() (split.py).
+    Called by: main() and demo_terminal.main().
+    """
     from classification.classify import top_features
     from data.split import proceedings
     from extraction.entities import entities
@@ -307,6 +373,13 @@ def analyse(rec: dict, m: dict, k: int) -> dict:
 # --------------------------------------------------------------------------- #
 
 def reliability() -> dict:
+    """Read how reliable each step was in the paper's evaluation: test macro-F1, topic
+    coherence, extraction precision and recall, and precision at 5.
+
+    Returns: a dict, shown under each step of the demo.
+    Calls: read_json().
+    Called by: main() and demo_terminal.main().
+    """
     out = {}
     test = read_json(RESULTS_CLASSIFICATION / "test.json")
     if test:
@@ -333,6 +406,10 @@ def reliability() -> dict:
 # --------------------------------------------------------------------------- #
 
 def show_text(res: dict, rel: dict) -> None:
+    """Print a short plain-text summary of the analysis in the terminal.
+
+    Called by: main(), next to the HTML page.
+    """
     print(f"\n== Ruling {res['id'] or '(no id)'}\n   {res['url']}")
     print(f"   case {res['case']}, decided {res['date']}, rapporteur {res['rapporteur']}")
     print("\n-- 1. Cleaning (header, signatures, case numbers, sections, courts, judges removed)")
@@ -433,19 +510,34 @@ details summary { cursor:pointer; color:var(--muted); font-size:15px; }
 
 
 def esc(s) -> str:
+    """Returns: the text escaped for HTML.
+    Called by: badge(), chips() and write_page().
+    """
     return html.escape(str(s))
 
 
 def pct(v: float) -> str:
+    """Returns: a share as a percentage with one decimal, e.g. '41.4 %'.
+    Called by: write_page(), for the topic shares.
+    """
     return f"{100 * v:.1f} %"
 
 
 def badge(label: str | None, cls: str = "small") -> str:
+    """Returns: the HTML of a coloured label for an area of law ('–' if there is none).
+    Calls: esc().
+    Called by: score_rows() and write_page().
+    """
     return f'<span class="{cls} {esc(label)}">{esc(label)}</span>' if label else "–"
 
 
 def score_rows(scores: dict) -> str:
-    """Bars centred on 0 for the decision scores of the linear model."""
+    """Bars centred on 0 for the decision scores of the linear model.
+
+    Returns: the HTML of one bar per area.
+    Calls: badge().
+    Called by: write_page(), for the area-of-law section.
+    """
     top = max((abs(v) for v in scores.values()), default=1) or 1
     out = []
     for lab, v in scores.items():
@@ -459,6 +551,11 @@ def score_rows(scores: dict) -> str:
 
 
 def chips(items, weights: bool = False) -> str:
+    """Returns: the HTML of a list of small boxes (terms, citations), with their weights if
+      weights is True.
+    Calls: esc().
+    Called by: write_page().
+    """
     if not items:
         return '<p class="small-muted">–</p>'
     if weights:
@@ -468,6 +565,12 @@ def chips(items, weights: bool = False) -> str:
 
 
 def write_page(res: dict, rel: dict, path: Path) -> None:
+    """Write the analysis as an HTML page with the five steps (cleaning, area of law,
+    topics, citations, similar rulings), each with its evaluation result.
+
+    Calls: esc(), pct(), badge(), score_rows() and chips().
+    Called by: main().
+    """
     label, how = res["known"]
     pred = res["pred"]
 
@@ -592,6 +695,14 @@ label without reading the case.</div></section>""")
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Command line of the browser demo: prepare or check the models, or analyse a ruling
+    (URL, saved page or corpus id), print a summary and open the page.
+
+    Calls: prepare(), check(), fetch(), from_page() with decode() (scrape_dgsi.py),
+      from_corpus(), load_model(), analyse(), reliability(), show_text() and
+      write_page().
+    Called by: the command line (python scripts/demo.py ...).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("url", nargs="?", help="dgsi.pt address of a ruling")

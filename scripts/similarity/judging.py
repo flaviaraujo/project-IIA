@@ -33,13 +33,24 @@ SEED = 42
 
 
 def manifest():
+    """Read the frozen judging sheet, annotation/similarity/queries.csv.
+
+    Returns: (the 100 query-result pairs, the 20 query ids in order).
+    Calls: rows() (rulings.py).
+    Called by: sheets(), read_votes() and collect().
+    """
     pairs = rows(MANIFEST)
     queries = list(dict.fromkeys(r["query_id"] for r in pairs))
     return pairs, queries
 
 
 def plan(queries, judges):
-    """Queries per judge: an equal block, plus the first query of the next block."""
+    """Queries per judge: an equal block, plus the first query of the next block.
+
+    Returns: {judge: list of query ids}.
+    Called by: sheets(), to build each judge's page, and collect(), to check that each
+      judge judged all their pairs.
+    """
     if len(queries) % len(judges):
         raise ValueError(f"{len(queries)} queries cannot be split equally among {len(judges)} judges")
     size = len(queries) // len(judges)
@@ -53,6 +64,13 @@ def plan(queries, judges):
 
 
 def texts(ids):
+    """Get the summary, date and URL of the given rulings from the corpus, for the judging
+    pages.
+
+    Returns: {id: {'summary', 'date', 'url'}}; raises an error if a ruling is missing.
+    Calls: rulings() (rulings.py).
+    Called by: sheets() and tiebreak().
+    """
     found = {}
     for r in rulings():
         if r["id"] in ids:
@@ -67,6 +85,12 @@ def texts(ids):
 
 
 def write_page(judge, round_, pairs, corpus, path):
+    """Write one judge's HTML page with their queries and results, in a shuffled order
+    without scores; answers are saved in the browser and downloaded as
+    judgements_<judge>.csv.
+
+    Called by: sheets(), for the first round, and tiebreak(), for the deciding votes.
+    """
     by_query = defaultdict(list)
     for p in pairs:
         by_query[p["query_id"]].append(p)
@@ -90,6 +114,12 @@ def write_page(judge, round_, pairs, corpus, path):
 
 
 def sheets(judges):
+    """Write one judging page per judge in dataset/raw/similarity/ (not in git: the pages
+    hold ruling texts).
+
+    Calls: manifest(), texts(), plan() and write_page().
+    Called by: main(), for `judging.py sheets`.
+    """
     pairs, queries = manifest()
     corpus = texts({p["query_id"] for p in pairs} | {p["result_id"] for p in pairs})
     for judge, assigned in plan(queries, judges).items():
@@ -100,6 +130,14 @@ def sheets(judges):
 
 
 def read_votes(judges):
+    """Read and check every judge's CSV in annotation/similarity/judgements/: each pair
+    must be on the frozen sheet, the judge known and the answer 0 or 1, and no judge may
+    judge a pair twice in the same round.
+
+    Returns: (pairs of the sheet, valid votes, list of problems).
+    Calls: manifest() and rows() (rulings.py).
+    Called by: collect() and tiebreak().
+    """
     pairs, _ = manifest()
     by_key = {(p["query_id"], p["rank"]): p for p in pairs}
     votes, problems, seen = [], [], set()
@@ -129,6 +167,12 @@ def read_votes(judges):
 
 
 def ties(votes):
+    """Find the pairs with as many 1s as 0s.
+
+    Returns: a sorted list of (query id, rank) that need a deciding vote.
+    Called by: collect(), to report them, and tiebreak(), to build the pages for the
+      deciding votes.
+    """
     split = defaultdict(list)
     for v in votes:
         split[v["query_id"], v["rank"]].append(int(v["relevant"]))
@@ -136,6 +180,13 @@ def ties(votes):
 
 
 def collect(judges):
+    """Merge every judge's CSV into annotation/similarity/judged.csv and report how many
+    pairs each judge has done and how many are tied. Writes nothing if there are
+    problems.
+
+    Calls: read_votes(), manifest(), plan() and ties().
+    Called by: main(), for `judging.py collect`.
+    """
     pairs, votes, problems = read_votes(judges)
     if problems:
         print("\n".join(problems))
@@ -163,6 +214,12 @@ def collect(judges):
 
 
 def tiebreak(judges):
+    """For each tied pair, choose a judge who has not seen that query (spreading the work)
+    and write their tiebreak page.
+
+    Calls: read_votes(), ties(), texts() and write_page().
+    Called by: main(), for `judging.py tiebreak`.
+    """
     pairs, votes, problems = read_votes(judges)
     if problems:
         sys.exit("run `judging.py collect` first and fix the problems it lists")
@@ -190,6 +247,11 @@ def tiebreak(judges):
 
 
 def main():
+    """Command line: `sheets`, `collect` or `tiebreak`.
+
+    Calls: sheets(), collect() or tiebreak().
+    Called by: the command line (python scripts/similarity/judging.py ...).
+    """
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("command", choices=["sheets", "collect", "tiebreak"])
     cli.add_argument("--judges", nargs="+", default=list(JUDGES), help="judge IDs, in block order")

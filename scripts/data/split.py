@@ -53,7 +53,12 @@ SPLITS = ("dev", "test")
 # --------------------------------------------------------------------------- #
 
 def proceedings(case_number: str) -> tuple[str, bool]:
-    """'2688/17.4T8VNG-W.P1' -> ('2688/17.4T8VNG', True); unreadable -> (the number itself, False)."""
+    """'2688/17.4T8VNG-W.P1' -> ('2688/17.4T8VNG', True); unreadable -> (the number itself, False).
+
+    Returns: (proceedings number, whether the case number could be read).
+    Called by: main(), to keep the rulings of the same proceedings on one side, and
+      demo.analyse(), to exclude the query's own proceedings from the similar rulings.
+    """
     m = CASE_RE.match(case_number.upper())
     if not m:
         # Its own group: we cannot tell which proceedings it belongs to.
@@ -62,6 +67,12 @@ def proceedings(case_number: str) -> tuple[str, bool]:
 
 
 def read_rows(path: Path) -> list[list[str]] | None:
+    """Read a CSV file as rows.
+
+    Returns: the rows, or None if the file does not exist.
+    Called by: main(), to compare a new split with the frozen one and refuse to change
+      it.
+    """
     if not path.exists():
         return None
     with path.open(newline="", encoding="utf-8") as f:
@@ -71,6 +82,12 @@ def read_rows(path: Path) -> list[list[str]] | None:
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
+    """Put every ruling in the development or the test set (the rulings of 2026, in new
+    proceedings only) and write dataset/jtrp_split.csv and results/corpus/split.json.
+
+    Calls: proceedings() to group the rulings and read_rows() to check the frozen split.
+    Called by: the command line (python scripts/data/split.py, make split).
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)
@@ -190,6 +207,9 @@ def main() -> None:
 
     # ---- Readable summary -------------------------------------------------- #
     def rel(p: Path) -> Path:
+        """Returns: the path relative to the repository root, for the printed messages.
+        Called by: main().
+        """
         return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
 
     print(f"""

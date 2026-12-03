@@ -22,6 +22,11 @@ HEAD_WORDS = 1000
 
 
 def log(msg: str) -> None:
+    """Print a message with the time to stderr.
+
+    Called by: load_corpus(), Lemmatizer.add() and main(), and imported by classify.py
+      for its progress messages.
+    """
     print(f"[{datetime.now():%H:%M:%S}] {msg}", file=sys.stderr, flush=True)
 
 
@@ -30,6 +35,11 @@ def log(msg: str) -> None:
 # --------------------------------------------------------------------------- #
 
 def _read_csv(path: Path) -> dict[str, dict]:
+    """Read a CSV with an id column.
+
+    Returns: {id: row}.
+    Called by: load_corpus(), for the labels and the split.
+    """
     with path.open(encoding="utf-8", newline="") as f:
         return {row["id"]: row for row in csv.DictReader(f)}
 
@@ -37,7 +47,14 @@ def _read_csv(path: Path) -> dict[str, dict]:
 def load_corpus(db: str = "jtrp") -> list[dict]:
     """Every labelled ruling as {id, url, date, label, split, group, summary,
     full_text}, texts cleaned by clean_text.py. Unlabelled rulings are left
-    out. The first call cleans the corpus (~3 min) and writes a cache."""
+    out. The first call cleans the corpus (~3 min) and writes a cache.
+
+    Returns: the list of labelled rulings.
+    Calls: judge_names_re(), clean_full_text() and clean_summary() (clean_text.py) when
+      the cache is missing or outdated; _read_csv() and log().
+    Called by: main(), classify.Data (cross-validation and test), term_contexts.main(),
+      demo.prepare() and demo.check().
+    """
     corpus_path = DATASET / f"{db}.json"
     labels_path = DATASET / f"{db}_labels.csv"
     split_path = DATASET / f"{db}_split.csv"
@@ -91,7 +108,12 @@ def load_corpus(db: str = "jtrp") -> list[dict]:
 
 
 def get_text(r: dict, field: str, head_words: int = HEAD_WORDS) -> str:
-    """Text of one input: 'summary', 'full_text' or 'head' (first words of the full text)."""
+    """Text of one input: 'summary', 'full_text' or 'head' (first words of the full text).
+
+    Returns: the text of that input.
+    Called by: classify.py (Data.texts(), cmd_test(), embed()) and demo.py (prepare(),
+      check(), analyse()), to choose the input of the classifier.
+    """
     if field == "head":
         words = r["full_text"].split()
         return " ".join(words[:head_words])
@@ -120,7 +142,10 @@ CLITICS = {"se", "lhe", "lhes", "o", "a", "os", "as", "lo", "la", "los", "las", 
 
 
 def _norm_token(tok: str) -> list[str]:
-    """One raw match -> normalised tokens ([] for numbers)."""
+    """One raw match -> normalised tokens ([] for numbers).
+
+    Called by: tokenize(), for every raw token.
+    """
     low = tok.lower()
     if low[0].isdigit():
         m = ORDINAL_RE.fullmatch(low)
@@ -138,7 +163,12 @@ def _norm_token(tok: str) -> list[str]:
 
 
 def tokenize(text: str) -> list[str]:
-    """Cased tokens of a text (step 1)."""
+    """Cased tokens of a text (step 1).
+
+    Returns: the list of tokens, keeping legal references such as art.º and 483.º whole.
+    Calls: _norm_token().
+    Called by: Prep.prepare() and Prep.transform(), type_counts() and main().
+    """
     out: list[str] = []
     for m in TOKEN_RE.finditer(text):
         out.extend(_norm_token(m.group()))
@@ -162,7 +192,11 @@ _NLTK: dict = {}
 
 
 def nltk_resources() -> tuple[frozenset, object]:
-    """(Portuguese stopwords, RSLP stemmer), loaded once; exits with the setup command if missing."""
+    """(Portuguese stopwords, RSLP stemmer), loaded once; exits with the setup command if missing.
+
+    Called by: Prep.map_type(), for the stopwords and stemming steps, and main(), to
+      fail early if NLTK is missing.
+    """
     if not _NLTK:
         try:
             from nltk.corpus import stopwords
@@ -181,6 +215,11 @@ class Lemmatizer:
     result kept in dataset/raw/cache/lemmas_<model>.json for later runs."""
 
     def __init__(self, model: str = SPACY_MODEL):
+        """Load the cached lemma table of the spaCy model, if there is one; spaCy itself is
+        loaded only when a new word needs a lemma.
+
+        Called by: lemmatizer(), which keeps one Lemmatizer per model.
+        """
         self.model = model
         self.path = CACHE_DIR / f"lemmas_{model}.json"
         self.table: dict[str, str] = {}
@@ -190,7 +229,13 @@ class Lemmatizer:
         self.seconds = 0.0
 
     def add(self, words) -> None:
-        """Lemmatise the words not yet in the table."""
+        """Lemmatise the words not yet in the table.
+
+        Each word form is lemmatised once, out of context, and the table is saved to the
+        cache.
+        Calls: log().
+        Called by: Prep.prepare(), before a lemma pipeline transforms the texts.
+        """
         new = sorted({w for w in words if w not in self.table})
         if not new:
             return
@@ -212,6 +257,9 @@ class Lemmatizer:
         self.path.write_text(json.dumps(self.table, ensure_ascii=False), encoding="utf-8")
 
     def __call__(self, w: str) -> str:
+        """Returns: the lemma of a word form (the form itself if it is not in the table).
+        Called by: Prep.map_type(), in the lemma pipelines.
+        """
         return self.table.get(w, w)
 
 
@@ -219,13 +267,23 @@ _LEMMATIZERS: dict[str, Lemmatizer] = {}
 
 
 def lemmatizer(model: str = SPACY_MODEL) -> Lemmatizer:
+    """Return the Lemmatizer of a spaCy model, creating it once.
+
+    Returns: the shared Lemmatizer.
+    Called by: Prep.prepare() and Prep.map_type(), and main(), to know whether lemmas
+      are available.
+    """
     if model not in _LEMMATIZERS:
         _LEMMATIZERS[model] = Lemmatizer(model)
     return _LEMMATIZERS[model]
 
 
 def _is_word(t: str) -> bool:
-    """Words are stemmed/lemmatised; abbreviations ("n.º") and ordinals ("483.º") are not."""
+    """Words are stemmed/lemmatised; abbreviations ("n.º") and ordinals ("483.º") are not.
+
+    Called by: Prep.map_type(), Prep.prepare() and main(), to leave abbreviations and
+      ordinals out of stemming, lemmas and the minimum length.
+    """
     return not (NUMBER_RE.search(t) or "." in t)
 
 
@@ -240,6 +298,11 @@ class Prep:
 
     @property
     def name(self) -> str:
+        """Name of the pipeline, e.g. 'tokens+lower+stop'.
+
+        Returns: the name, used as a key in the results and tables.
+        Called by: main(), classify.py (cache keys, results, tables) and demo.prepare().
+        """
         parts = ["tokens"]
         if self.lower:
             parts.append("lower")
@@ -252,7 +315,11 @@ class Prep:
         return "+".join(parts)
 
     def map_type(self, tok: str, cache: dict) -> str | None:
-        """Cased token -> output token, or None if removed. Memoised in `cache`."""
+        """Cased token -> output token, or None if removed. Memoised in `cache`.
+
+        Calls: nltk_resources() (stopwords, stemmer), lemmatizer() and _is_word().
+        Called by: Prep.prepare(), Prep.transform() and vocabulary(), for every token.
+        """
         if tok in cache:
             return cache[tok]
         t = tok.lower() if self.lower else tok
@@ -276,7 +343,13 @@ class Prep:
         return out
 
     def prepare(self, texts) -> None:
-        """For lemma pipelines, lemmatise every word form of `texts` that will reach the lemmatiser."""
+        """For lemma pipelines, lemmatise every word form of `texts` that will reach the lemmatiser.
+
+        Calls: tokenize(), map_type() of a pipeline without lemmas, _is_word() and
+          Lemmatizer.add().
+        Called by: classify.Data.texts(), classify.cmd_test() and demo.prepare(), before
+          transform(), so all word forms are lemmatised in one batch.
+        """
         if self.norm != "lemma":
             return
         cache: dict = {}
@@ -291,7 +364,13 @@ class Prep:
 
     def transform(self, texts, cache: dict | None = None) -> list[str]:
         """Texts -> pre-processed texts (tokens joined by spaces; the vectoriser
-        splits on whitespace, so each text is tokenised only here)."""
+        splits on whitespace, so each text is tokenised only here).
+
+        Returns: one pre-processed string per text.
+        Calls: tokenize() and map_type().
+        Called by: classify.Data.texts(), classify.cmd_test() and demo.prepare() and
+          demo.vectorise(), to feed the TF-IDF vectoriser.
+        """
         cache = {} if cache is None else cache
         out = []
         for text in texts:
@@ -317,6 +396,12 @@ PIPELINES = {p.name: p for p in STEPS}
 # --------------------------------------------------------------------------- #
 
 def type_counts(texts) -> Counter:
+    """Count the tokens of a list of texts.
+
+    Returns: a Counter {token: number of occurrences}.
+    Calls: tokenize().
+    Called by: main(), so each pipeline is measured on the counts instead of the texts.
+    """
     c: Counter = Counter()
     for t in texts:
         c.update(tokenize(t))
@@ -325,7 +410,11 @@ def type_counts(texts) -> Counter:
 
 def vocabulary(counts: Counter, prep: Prep) -> tuple[int, int]:
     """(types, tokens) after `prep`, computed on the type counts (all steps are
-    word-by-word, so this equals pre-processing every text)."""
+    word-by-word, so this equals pre-processing every text).
+
+    Calls: Prep.map_type().
+    Called by: main(), for each row of the vocabulary table (Table 2).
+    """
     cache: dict = {}
     kept: Counter = Counter()
     for tok, n in counts.items():
@@ -336,10 +425,21 @@ def vocabulary(counts: Counter, prep: Prep) -> tuple[int, int]:
 
 
 def num(n) -> str:
+    """Returns: the number formatted for LaTeX, with thin spaces between the thousands.
+    Called by: main(), for the vocabulary table.
+    """
     return f"{int(n):,}".replace(",", "\\,")
 
 
 def main() -> None:
+    """Measure the vocabulary of the development set after each pre-processing step and
+    write results/corpus/preprocessing.json and report/generated/tab_vocabulary.tex;
+    with --show, print one ruling after every step.
+
+    Calls: load_corpus(), nltk_resources(), lemmatizer(), type_counts(), vocabulary(),
+      tokenize(), _is_word(), Prep.name, num() and log().
+    Called by: the command line (python scripts/text/preprocess.py, make preprocess).
+    """
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--db", default="jtrp")
     ap.add_argument("--show", metavar="ID", help="print one ruling (id prefix) after every step")

@@ -33,14 +33,27 @@ COMPARISON = TOPIC_NAMING / "comparison.csv"
 
 
 def topics():
+    """Returns: the 12 topics of results/topics/topics.json (terms and representative
+      rulings).
+    Called by: sheets().
+    """
     return json.loads((RESULTS_TOPICS / "topics.json").read_text(encoding="utf-8"))["topics"]
 
 
 def sheet_path(namer):
+    """Returns: the path of a namer's sheet, annotation/topics/naming_<namer>.csv.
+    Called by: sheets() and read_names().
+    """
     return TOPIC_NAMING / f"naming_{namer}.csv"
 
 
 def sheets(namers):
+    """Write one blank naming sheet per namer, with the terms and three rulings of each
+    topic but not our names; a sheet that exists is never overwritten.
+
+    Calls: topics() and sheet_path().
+    Called by: the command line (`naming.py sheets`).
+    """
     TOPIC_NAMING.mkdir(parents=True, exist_ok=True)
     rows = []
     for i, t in enumerate(topics(), 1):
@@ -61,6 +74,12 @@ def sheets(namers):
 
 
 def read_names(namer):
+    """Read a namer's sheet and check that every topic has a name.
+
+    Returns: {topic: row}.
+    Calls: sheet_path().
+    Called by: compare().
+    """
     with sheet_path(namer).open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     missing = [r["topic"] for r in rows if not r["name"].strip()]
@@ -70,6 +89,12 @@ def read_names(namer):
 
 
 def compare(namers):
+    """Put the two namers' names side by side in annotation/topics/comparison.csv, with an
+    empty 'same' column for the comparison.
+
+    Calls: read_names(), for both namers.
+    Called by: the command line (`naming.py compare`).
+    """
     a, b = namers
     first, second = read_names(a), read_names(b)
     if COMPARISON.exists():
@@ -83,6 +108,11 @@ def compare(namers):
 
 
 def score():
+    """Count the topics marked as the same name in comparison.csv and write
+    results/topics/naming.json (share and whether it reaches the 70% target).
+
+    Called by: the command line (`naming.py score`, make naming).
+    """
     with COMPARISON.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     if any(r["same"].strip() not in ("0", "1") for r in rows):
