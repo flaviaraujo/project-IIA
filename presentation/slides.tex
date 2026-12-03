@@ -1,0 +1,419 @@
+\documentclass[aspectratio=169,11pt,xcolor=table,t]{beamer}
+
+% Same style as our DAA slides: UMinho colours, two-colour rule under the
+% titles, cover reused as the final slide. Build: latexmk -pdf slides.tex
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}  % sans font with º and ª (the default T1 sans shows them as ž)
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\graphicspath{{figures/}{../report/figures/}}
+
+% Colours of the Universidade do Minho / Escola de Engenharia logo
+\definecolor{accent}{RGB}{138,31,33}      % UMinho red
+\definecolor{accent2}{RGB}{199,106,26}    % Engineering orange
+\definecolor{softgray}{RGB}{110,110,110}
+\definecolor{lightaccent}{RGB}{245,232,230}
+\definecolor{civil}{HTML}{2A78D6}
+\definecolor{criminal}{HTML}{C0392B}
+\definecolor{labour}{HTML}{2E8B57}
+
+\usetheme{default}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=accent2}
+\setbeamercolor{block body}{bg=lightaccent}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{navigation symbols}{}
+
+% Frame title with a two-colour line under it
+\setbeamertemplate{frametitle}{%
+  \vspace{0.25cm}%
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \nointerlineskip\vspace{3pt}%
+  \hbox{{\color{accent}\rule{1.6cm}{1.5pt}}{\color{accent2}\rule{0.8cm}{1.5pt}}}%
+  \vspace{0.05cm}}
+
+% Small separator dot
+\newcommand{\sep}{\enspace\raisebox{0.18ex}{\scalebox{0.55}{\textbullet}}\enspace}
+
+% Footer: course and page number on the right
+\setbeamertemplate{footline}{%
+  \hfill{\color{softgray}\scriptsize Introdução à Inteligência Artificial\sep Group 6\sep Option 6\quad\textcolor{accent}{\insertframenumber\,/\,\inserttotalframenumber}}\hspace{0.6cm}\vspace{0.1cm}}
+
+% Highlighted number, figure legend, area labels
+\newcommand{\hl}[1]{{\color{accent}\textbf{#1}}}
+\newcommand{\figlegend}[1]{{\tiny\color{softgray}#1\par}}
+\newcommand{\area}[2]{{\color{#1}\textbf{#2}}}
+\newcommand{\yes}{{\color{labour}\textbf{Yes}}}
+\newcommand{\partly}{{\color{accent2}\textbf{Partly}}}
+
+% Cover (also used as the final slide)
+\newcommand{\coverpage}{%
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=north west] at ([xshift=0.5cm, yshift=-0.4cm]current page.north west)
+    {\includegraphics[height=1.25cm]{ee-logo.png}};
+  \node[anchor=north east, align=right, font=\scriptsize, text=softgray] at ([xshift=-0.5cm, yshift=-0.45cm]current page.north east)
+    {Introdução à Inteligência Artificial\sep Universidade do Minho\\ December 2026\sep Option 6: Portuguese case law};
+  \node[anchor=center, align=center, text width=13cm] at ([yshift=0.15cm]current page.center)
+    {{\fontsize{21}{25}\selectfont Text Mining on Portuguese Case Law}\\[0.3cm]
+     {\color{accent}\rule{1.6cm}{2pt}}{\color{accent2}\rule{0.8cm}{2pt}}\\[0.3cm]
+     {\normalsize\color{softgray} Area of law, topics, cited provisions and similar rulings\\ in the rulings of the Porto Court of Appeal (2022--2026)}};
+  \node[anchor=south west, align=left, font=\scriptsize, text=softgray] at ([xshift=0.6cm, yshift=0.4cm]current page.south west)
+    {{\normalsize\bfseries\color{accent} Group 6}\\[2pt]
+     Diogo Marques, pg61514\\
+     Flávia Araújo, a96587\\
+     Ludgero Simões, pg65075\\
+     Matilda Freiheit, e13422};
+\end{tikzpicture}%
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1. Cover
+\begin{frame}[plain]
+\coverpage
+\end{frame}
+
+% ---------------------------------------------------------------- 2. Problem
+\begin{frame}{The problem: a law firm and thousands of new rulings}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{itemize}\small
+  \item The Porto Court of Appeal (TRP) alone has \hl{64\,375} rulings on dgsi.pt, and more every day
+  \item A lawyer reads each one: \emph{which area? which laws? which earlier rulings?}
+  \item Metadata help little
+\end{itemize}
+\vspace{0.15cm}
+\begin{block}{}\small
+\textbf{Research question.} Can a law firm triage new rulings automatically (area, cited laws, similar rulings) well enough to replace a first reading? Is the \hl{summary} enough, or is the \hl{full text} needed?
+\end{block}
+\end{column}
+\begin{column}{0.54\textwidth}
+\small\textbf{Five sub-questions, success fixed \emph{before} the experiments}
+\vspace{0.1cm}
+
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lp{2.3cm}p{4.3cm}@{}}
+\toprule
+ & Task & Answered positively if\ldots\\
+\midrule
+RQ1 & Area of law & macro-F1 $\geq 0.80$, no class $< 0.60$\\
+RQ2 & Topics (civil) & $c_v \geq 0.50$, $\geq 70\%$ same name\\
+RQ3 & Cited provisions & precision $\geq 0.90$, recall $\geq 0.80$\\
+RQ4 & Similar rulings & precision at 5 $\geq 0.6$\\
+RQ5 & Summary vs.\ full text & within 0.02, at $\leq 10\%$ of the time\\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 3. Data
+\begin{frame}{Data: 9\,579 rulings of the Porto Court of Appeal}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\small
+  \item Our own \hl{scraper} of dgsi.pt, 2022--2026; only an \hl{index} of URLs is shared (database right, GDPR)
+  \item \textbf{Labels} from the court section:\\
+    \area{civil}{civil} 71.7\%\sep \area{criminal}{criminal} 18.6\%\sep \area{labour}{labour} 9.7\%
+  \item European Portuguese, formal legal language; summaries: median \hl{175} words, full texts \hl{7\,508}
+  \item \textbf{Temporal split}: develop on 2022--2025, test on \hl{2026}, as the firm trains on the past and classifies the new
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{zipf.pdf}
+\figlegend{Zipf's law: slopes $-1.35$ (summaries) and $-1.26$ (full texts)}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 4. Cleaning
+\begin{frame}{Cleaning: the text must not give the label away}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{The full texts announce their area}
+\begin{itemize}\small
+  \item The header names the section: \emph{Acordam na 1.ª Secção \textbf{Criminal}}
+  \item Case numbers name the police force, judges sit in one area, signatures at the end
+  \item A classifier would \hl{read the header}, not the case
+\end{itemize}
+\textbf{What we remove}
+\begin{itemize}\small
+  \item Header and signatures; case numbers, section names, label-named courts and judges' names, \hl{masked} in the whole text
+  \item We keep words of the case (\emph{acidente de trabalho})
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\small\textbf{In the first 1\,000 characters, before $\rightarrow$ after}
+\vspace{0.15cm}
+
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Word & Before & After\\
+\midrule
+\emph{secção} (labour) & 93.5\% & \hl{0.5\%}\\
+\emph{cível} (civil) & 51.1\% & \hl{1.0\%}\\
+own judge's name\textsuperscript{*} & 92--95\% & \hl{0\%}\\
+\bottomrule
+\end{tabular}
+
+{\tiny\color{softgray}\textsuperscript{*}anywhere in the full text}
+
+\vspace{0.2cm}
+\raggedright
+\begin{itemize}\small
+  \item Removes a median of only \hl{0.9\%} of each text
+  \item Pre-processing: stems cut the vocabulary by \hl{60\%}, lemmas by 39\%, but change macro-F1 by $<$ 0.003, so we keep the \hl{plain tokens}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 5. Pipeline
+\begin{frame}{Pipeline}
+\centering
+\includegraphics[width=\linewidth,height=6.7cm,keepaspectratio]{pipeline.pdf}
+\end{frame}
+
+% ---------------------------------------------------------------- 6. Classification
+\begin{frame}{RQ1 and RQ5: classifying the area of law}
+\begin{columns}[T]
+\begin{column}{0.63\textwidth}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcr@{}}
+\toprule
+Input & Model & Test macro-F1 & ms\\
+\midrule
+-- & majority class & 0.278 & --\\
+\textbf{full text} & \textbf{TF-IDF + SVM} & \hl{0.992} {\tiny[0.985, 0.997]} & 19.6\\
+full text & TF-IDF + log.\ reg. & 0.987 & 19.4\\
+1\,000 words & TF-IDF + SVM & 0.982 & 2.6\\
+summary & TF-IDF + log.\ reg. & 0.949 & \hl{0.6}\\
+1\,000 words & sentence embeddings & 0.943 & 187\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\figlegend{Chosen by 5-fold cross-validation on 2022--2025; test set (2026, 1\,510 rulings) used once; ms per ruling}
+
+\vspace{0.15cm}
+\begin{itemize}\small
+  \item \textbf{RQ1: yes.} 7 errors in 1\,510; labour, the hardest, F1 0.980
+  \item \textbf{RQ5: the full text is needed.} The summary is about 30$\times$ faster, but loses \hl{0.043}
+  \item Embeddings: slower \emph{and} worse; legal words matter, and TF-IDF keeps them
+\end{itemize}
+\end{column}
+\begin{column}{0.33\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=4.4cm,keepaspectratio]{confusion.pdf}
+\figlegend{Confusion matrix on the test set}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 7. Errors
+\begin{frame}{What it relies on, and why it fails}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\textbf{Leakage check: top terms per area}
+\begin{itemize}\small
+  \item Legal content: codes (\emph{CPC, CPP, CT}), parties (\emph{arguido, trabalhador}), subjects (\emph{insolvência, despedimento})
+  \item No section or judge names
+  \item But some are \hl{writing habits} of Porto judges (\emph{Fim da transcrição}, \emph{Mª Juíza}): check before using it in another court
+\end{itemize}
+\end{column}
+\begin{column}{0.55\textwidth}
+\textbf{All 36 errors read} {\footnotesize(7 test + 29 cross-validation)}
+\vspace{0.1cm}
+
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Cause & Errors\\
+\midrule
+Labour ruling on a \emph{civil} question (procedure or law) & \hl{17}\\
+Wrong label (metadata against the text) & 6\\
+Civil ruling on a labour matter or a crime & 8\\
+Criminal ruling on a civil question & 3\\
+Administrative offence, criminal $\leftrightarrow$ labour & 2\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+\begin{itemize}\small
+  \item The model predicts the area of the \hl{question}, not of the section: mostly \emph{borderline} cases, not failures
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 8. Topics
+\begin{frame}{RQ2: recurring subjects of civil law}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\footnotesize
+\begin{tabular}{@{}cccc@{}}
+\toprule
+ & \multicolumn{2}{c}{NMF} & LDA\\
+Topics & $c_v$ & Silhouette & $c_v$\\
+\midrule
+5 & 0.733 & 0.013 & 0.574\\
+8 & 0.800 & 0.016 & 0.661\\
+\textbf{12} & \hl{0.834} & 0.018 & 0.641\\
+16 & 0.826 & 0.021 & 0.630\\
+\bottomrule
+\end{tabular}
+\begin{itemize}\small
+  \item \textbf{NMF} on 5\,770 civil summaries; \hl{12 topics}, named from top terms and representative rulings
+  \item NMF beats \textbf{LDA} for every $k$ (generic words: \emph{civil, cpc})
+  \item \textbf{Partly:} named by two of us independently, same name for \hl{7 of 12} (target 9)
+\end{itemize}
+\end{column}
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.3cm,keepaspectratio]{civil_topics.pdf}
+\figlegend{Mean topic weight per year: the review of factual findings is the largest in 2024 and 2025}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 9. Extraction and similarity
+\begin{frame}{RQ3 and RQ4: cited provisions and similar rulings}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Extraction} {\footnotesize(rules + dictionary)}
+\begin{itemize}\small
+  \item \emph{``art. 410.º, n.º 2, al. c), do CPP''} $\rightarrow$ \texttt{CPP:410/2/c}
+  \item Gold standard: \hl{100} test rulings annotated by hand, written guidelines, 20 by two of us (agreement 0.975)
+  \item Precision \hl{0.915} (0.881--0.945)\\ recall \hl{0.896} (0.849--0.937): \yes
+  \item With number and letter: 0.797 / 0.725, so the article is reliable, the details less
+  \item An LLM was put aside: cost per ruling, personal data sent out
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Similarity} {\footnotesize(TF-IDF cosine on summaries)}
+\begin{itemize}\small
+  \item Only \emph{earlier} rulings of \emph{other} proceedings
+  \item 20 test queries $\times$ top 5, judged by the four of us (shuffled, no scores)
+  \item Precision at 5 \hl{0.61} (0.46--0.76): \partly
+  \item All or nothing: 7 queries 5/5, 7 queries only 1/5
+  \item Judges agreed little (kappa \hl{0.15}): ``same legal question'' is hard, even for experts
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 10. Ethics
+\begin{frame}{Ethics, limitations and the AI Act}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Personal data (GDPR)}
+\begin{itemize}\small
+  \item Parties are pseudonymised (AA, BB), but places, dates and events allow \hl{re-identification}
+  \item We do not redistribute the texts, and no ruling is sent to an external service
+\end{itemize}
+\textbf{Bias and limitations}
+\begin{itemize}\small
+  \item One court, and only the rulings it chose to publish
+  \item Labour is only 10\%; labels come from the section (6 were wrong)
+  \item Annotators and judges were students, not lawyers
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Misuse}
+\begin{itemize}\small
+  \item Profiling judges: we never use the judge and mask their names
+  \item Predicting outcomes or steering decisions: not our use; the output is a suggestion a lawyer checks
+\end{itemize}
+\textbf{AI Act}
+\begin{itemize}\small
+  \item For a \hl{law firm}: not high-risk; no transparency duties, only AI literacy (Art.~4)
+  \item Used \hl{by a court}: high-risk (Annex III, 8(a)), unless a narrow preparatory task (Art.~6(3))
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 11. Answer
+\begin{frame}{Answer for the law firm}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\footnotesize
+\begin{tabular}{@{}llc@{}}
+\toprule
+ & Result & Answer\\
+\midrule
+RQ1 & macro-F1 0.992 & \yes\\
+RQ2 & $c_v$ 0.83, names 7/12 & \partly\\
+RQ3 & P 0.915, R 0.896 & \yes\\
+RQ4 & P@5 0.61 & \partly\\
+RQ5 & summary $-0.043$ & full text\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+\small\textbf{Overall: partly.} Area of law and cited articles can replace the first reading; similar rulings are a \hl{starting point}. The summary is not enough.
+\end{column}
+\begin{column}{0.45\textwidth}
+\textbf{What the firm can do}
+\begin{itemize}\small
+  \item Classify new rulings from the \hl{full text} (1 error in 200)
+  \item Index rulings by the \hl{articles} they cite
+  \item Use similar rulings as a first list, not a full search
+  \item Check the model before using it in another court
+\end{itemize}
+\textbf{Cost and reproducibility}
+\begin{itemize}\small
+  \item CPU only, no paid service: \hl{$\sim$45 ms} per new ruling
+  \item Main table with one command, \texttt{make table} (fixed seeds, pinned versions)
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 12. Demo
+\begin{frame}{Live demo}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{One ruling, the whole pipeline}
+\begin{enumerate}\small
+  \item Cleaning
+  \item Area of law, with the words behind it
+  \item Topics (civil rulings)
+  \item Cited provisions, dates and amounts
+  \item Five similar earlier rulings
+\end{enumerate}
+\small Each step shows how reliable it was in our evaluation.
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{We show}
+\begin{itemize}\small
+  \item A \hl{new ruling}, chosen by you, from dgsi.pt
+  \item A \hl{failure}: a trade-union election, labelled labour, predicted civil
+  \item A success, if there is time
+\end{itemize}
+\vspace{0.2cm}
+{\footnotesize\color{softgray}\texttt{python scripts/demo.py "<dgsi.pt link>"}}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 13. End
+\begin{frame}[plain]
+\coverpage
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=south east, font=\small, text=accent] at ([xshift=-0.6cm, yshift=0.45cm]current page.south east)
+    {\textbf{Thank you.} Questions?};
+\end{tikzpicture}
+\end{frame}
+
+\end{document}

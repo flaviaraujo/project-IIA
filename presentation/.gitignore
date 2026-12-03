@@ -1,0 +1,13 @@
+# LaTeX build output
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+script.aux
+script.fdb_latexmk
+script.fls
+script.log

@@ -1,0 +1,230 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{titlesec}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.3em}
+\pagestyle{plain}
+
+% Speaker script of the presentation (slides.pdf), Group 6.
+% One part per speaker, each on its own page.
+% Build: latexmk -pdf script.tex
+
+\begin{document}
+
+\section*{Part 1: The problem and the data}
+\textit{Slides 1--4, about 3 min}
+
+
+\subsection*{Slide 1: Cover}
+Good afternoon. We are group 6, and our project is text mining on
+Portuguese case law: the rulings of the Porto Court of Appeal, from 2022 to
+2026.
+
+\subsection*{Slide 2: The problem}
+Imagine a law firm that wants to follow the case law of the Porto Court of
+Appeal. On dgsi.pt, this court alone has more than 64 thousand rulings,
+and new ones arrive every day. To keep up, a lawyer has to read each one, just
+to know its area of law, which laws it cites and which earlier rulings are
+alike. The metadata does not help much.
+
+So our research question is in the box: can the firm do this first reading
+automatically, and is the official summary enough, or do we need the full
+text?
+
+We split it into five sub-questions, one per part of the pipeline. And,
+importantly, we fixed what counts as success \emph{before} running any
+experiment, so we couldn't move the targets after seeing the results.
+
+\subsection*{Slide 3: Data}
+We wrote our own scraper for dgsi.pt and collected 9\,579 rulings, each
+with its metadata, summary and full text. We don't redistribute the texts,
+because of the database right and the GDPR: the repository only has an index
+of URLs, from which the scraper rebuilds the same corpus.
+
+The area of law comes from the court section that decided the appeal: about
+72\% civil, 19\% criminal and only 10\% labour, so the classes are imbalanced.
+The rulings are in European Portuguese, in a formal legal register.
+Summaries have around 175 words; full texts, about 7\,500.
+
+The key decision is the \textbf{temporal split}: we train on 2022 to 2025 and
+test on 2026. That's how the firm would use it, training on the past and
+classifying new rulings, and law changes over time, so a random split would
+look better than reality. On the right, the words follow Zipf's law, as
+expected.
+
+\subsection*{Slide 4: Cleaning}
+Before any model, we had a problem: the full text gives the answer away. The
+first line says, for example, \emph{``Acordam na 1.ª Secção Criminal''}. A
+model would just read the header.
+
+So we cut the header and the signatures, and we mask case numbers, section
+names, court names and judges' names in the whole text. The word \emph{secção} was in the first lines of 93\% of the labour
+rulings; after cleaning, 0.5\%. And no ruling keeps its judge's name. We remove
+less than 1\% of each text, so the case itself stays.
+
+Then we tokenised the texts and tested the usual steps. Stemming cuts the
+vocabulary by 60\%, and lemmas by 39\%, but none of the steps changed the
+result by more than 0.003, so we kept the simplest version, the plain
+tokens.
+
+\clearpage
+\section*{Part 2: Pipeline, classification and topics}
+\textit{Slides 5--8, about 3.5 min}
+
+
+\subsection*{Slide 5: Pipeline}
+This is our pipeline. On top, the data: the scraper, the labels, the temporal
+split and the cleaning. Then four independent tasks, one per research
+question: \textbf{classify} the area of law, find the \textbf{topics} of civil
+law, \textbf{extract} the cited articles, and find \textbf{similar} earlier
+rulings. The dotted boxes are our manual annotations, which we use to evaluate
+three of them. Everything ends in our results and in the paper. And the demo,
+at the bottom, runs the whole pipeline on a new ruling.
+
+\subsection*{Slide 6: RQ1 and RQ5: classification}
+For the area of law, we compared inputs, representations and classifiers with
+5-fold cross-validation on the development years, and only then used the 2026
+test set, once.
+
+The best is TF-IDF with a linear SVM on the full text: a macro-F1 of
+\textbf{0.992} on 1\,510 new rulings, against 0.278 for always saying
+``civil''. Only 7 errors. So RQ1 is a clear yes.
+
+For RQ5: the summary is about 30 times faster, but loses 0.043 of macro-F1,
+more than the 0.02 we allowed. So the summary is \emph{not} enough. Sentence
+embeddings were both slower and worse: the area is in specific legal words,
+and TF-IDF keeps them.
+
+\subsection*{Slide 7: What it relies on, and why it fails}
+Two checks. First, leakage: the most important words are legal content, codes
+like CPC or CPP, parties like \emph{arguido} or \emph{trabalhador}. No section
+or judge names. But a few are writing habits of the Porto judges, so the model
+should be tested before using it in another court.
+
+Second, we read all 36 errors. Most are labour
+rulings that decide a \emph{civil} question, for example the rules of a
+trade-union election. The section is labour, but the question is civil. Six
+more are wrong labels in the metadata. So most errors are borderline cases,
+not failures of the model, and we will show one in the demo.
+
+\subsection*{Slide 8: RQ2: topics}
+For the topics, we used NMF on the civil summaries and compared 5, 8, 12 and
+16 topics with $c_v$ coherence and the silhouette. Coherence peaks at
+\textbf{12}, so we kept 12. We also tried LDA with the same vocabulary, and NMF
+won for every number of topics: LDA repeats generic words like ``civil'' or
+``cpc''. We also checked our $c_v$ code against the gensim library. To
+interpret each topic, we read its top eight terms and its most representative
+rulings, and gave it a name.
+
+Here are the 12 topics over the years. The review of the factual findings is
+the largest in 2024 and 2025.
+
+But coherence is just a number, so two of us named the topics independently.
+We gave the same name to 7 of the 12, below our target of 9. So RQ2 is a
+\emph{partly}: the topics are coherent, but some can be read in more than one
+way.
+
+\clearpage
+\section*{Part 3: Extraction, similarity, ethics and the answer}
+\textit{Slides 9--11, about 3.5 min}
+
+\subsection*{Slide 9: RQ3 and RQ4}
+For the citations we used rules and a dictionary, which turn, for example,
+``art. 410.º, n.º 2, al. c), do CPP'' into one canonical code. We annotated
+100 test rulings by hand, with written guidelines, to evaluate it: precision
+\textbf{0.915} and recall \textbf{0.896}, both above target. So RQ3 is a yes.
+We left out a language model because of the cost and because the rulings
+would be sent outside.
+
+For similar rulings, we use TF-IDF cosine on the summaries, and only earlier
+rulings of other cases. The four of us judged 20 queries: precision at 5 of
+\textbf{0.61}, just above target, but with a wide interval. It's all or
+nothing: some queries get five good results, others only one. And we agreed
+little among ourselves, which shows how hard ``the same legal question'' is.
+So RQ4 is a \emph{partly}.
+
+\subsection*{Slide 10: Ethics, limitations and the AI Act}
+Our data has personal information. The parties are replaced by letters, but
+places, dates and events can still identify people, so under the GDPR these
+are personal data. That's why we don't share the texts, and no ruling is sent
+to an external service.
+
+The corpus has its biases: it's one court, and only the rulings the court
+chose to publish. Labour is only 10\%, and the labels come from the section,
+which was wrong in six cases. And the annotators were students, not lawyers.
+
+It could also be misused, for example to profile judges, so we never use the
+judge and we mask their names. Predicting the outcome of a case is a different
+and riskier use: our output is only a suggestion that a lawyer checks.
+
+Under the AI Act, for a law firm this system is \textbf{not high-risk}: the
+high-risk point in Annex III is for systems used by courts. If a court used
+it, it would be high-risk, unless it only did a narrow preparatory task.
+
+\subsection*{Slide 11: Answer for the law firm}
+So, the answer to our question is \emph{partly}. The area of law and the cited
+articles can replace the first reading; the similar rulings are a starting
+point for the lawyer's own search; and the summary is not enough.
+
+In practice, the firm can classify every new ruling from its full text, with
+about one error in 200, index rulings by the articles they cite, and use the
+similar rulings as a first list. And all of this runs on a normal computer,
+with no paid service: about 45 milliseconds per ruling. And anyone can
+reproduce our main table with one command, \texttt{make table}, with fixed
+seeds and pinned versions.
+
+
+\clearpage
+\section*{Part 4: Live demo}
+\textit{Slides 12--13, about 5 min}
+
+
+\textbf{Before the session}
+\begin{itemize}
+  \item Run \texttt{python scripts/demo.py --prepare} once (about 5 min).
+  \item Open a terminal in the project folder, large font.
+  \item Generate the two browser pages in advance (commands below), as a backup.
+  \item Without internet: save the professor's page (Ctrl+S) and use \texttt{--file}.
+\end{itemize}
+
+\subsection*{Slide 12: Live demo}
+This is our demo. It takes \emph{one} ruling and runs the whole pipeline:
+cleaning, area of law, topics, cited articles and similar earlier rulings.
+Under each step, it shows how reliable that step was in our evaluation.
+
+\paragraph{1. The professor's ruling} (about 2 min)
+\begin{quote}\texttt{python scripts/demo\_terminal.py "<link>"}\end{quote}
+Go through the steps:
+\begin{itemize}
+  \item \textbf{Cleaning}: how many words were removed.
+  \item \textbf{Area}: the prediction, the bars, and the words that decided it.
+    If the margin is small, say the model was not sure.
+  \item \textbf{Topics}: only for civil rulings.
+  \item \textbf{Citations}: compare one or two with the summary on the screen.
+  \item \textbf{Similar rulings}: read the first one. A low cosine (below about
+    0.1) means the results are probably not relevant.
+\end{itemize}
+
+\paragraph{2. A failure} (about 1.5 min)
+\begin{quote}\texttt{python scripts/demo\_terminal.py --id 78655a342c2f298080258d9500371f9b}\end{quote}
+This is a trade-union election, decided by the labour section, but the model
+says \textbf{civil}, with a small margin. The words that decided it are
+\emph{assembleia}, \emph{lista}, \emph{deliberações}: the question really is
+civil law, the rules of an association. That's the most common error we found.
+The union's statutes appear as an unknown act, \texttt{?:80}, so the extractor
+doesn't invent a law. And the similar rulings are unrelated, with very low
+scores: there is nothing alike in the earlier rulings.
+
+\paragraph{3. A success, if there is time} (about 1 min)
+\begin{quote}\texttt{python scripts/demo.py --id 4e0c6d9980846e4780258e040038fdaa}\end{quote}
+Here everything works: civil with a wide margin, the main topic is the review
+of the factual findings, which fits, and the first similar ruling decides the
+same question almost word for word. The four of us judged all five results
+relevant.
+
+\subsection*{Slide 13: End}
+That's our project. Thank you, and we're happy to take your questions.
+
+\end{document}
