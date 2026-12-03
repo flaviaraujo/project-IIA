@@ -925,8 +925,19 @@ loan instalments. The component led by \emph{pedido} and \emph{causa}
 covers a broader set of procedural questions, including res judicata,
 counterclaims and standing. The repository lists eight terms and three case
 references for each interpretation. Table~\ref{tab:civil-topics} gives two examples
-per topic. Independent naming agreement by two group members
-remains to be measured.
+per topic. To check whether the topics can be read by people, two of us named each
+topic independently, from its eight terms and three representative rulings,
+and we used AI to compare the two names, following a rule written beforehand
+(\texttt{annotation/\allowbreak topics/\allowbreak guidelines.md},
+Appendix~\ref{app:ai}). The two names describe the same subject for 7 of
+the 12 topics (58\%), or between 6 and 9 if the three borderline cases are
+read the other way. The disagreements are in the mixed topics, such as
+contract performance, where one namer saw construction contracts and the
+other breach of contract, and in insolvency, which is split into several
+topics, so each namer named another side of it. One of the namers had read
+the names of Table~\ref{tab:civil-topics} before.
+% results/topics/naming.json (scripts/topics/naming.py score);
+% annotation/topics/comparison.csv (notes for every topic).
 
 \begin{table}
 \caption{Civil topics, their three highest-weight terms and two linked
@@ -1061,7 +1072,7 @@ text, which would have caught five of the six label errors.
 
 \subsection{Answer to the Research Question}
 % RQ1 and RQ5: results/classification/test.json.
-% TODO: RQ2 (topics), RQ3 (extraction) and the overall answer.
+% TODO: RQ3 (extraction) and the overall answer.
 \paragraph{RQ1 (classification).} Yes, the area of law can be predicted from
 the text of a ruling. On the test set the chosen model reaches a macro-F1 of
 \clsBestTest{} (95\% interval \clsBestLow--\clsBestHigh), well above the 0.80
@@ -1075,6 +1086,14 @@ its macro-F1 is 0.949, 0.043 below the full text (0.031 to 0.058), more than
 the 0.02 allowed by Table~\ref{tab:criteria}, so it is not sufficient. The
 first 1\,000 words of the full text, which the criterion does not cover, lie
 in between: 0.010 below the full text, at 13\% of its time per ruling.
+
+\paragraph{RQ2 (topics).} Partly. NMF found 12 recurring subjects within
+civil law, with a mean $c_v$ of 0.83, well above the 0.50 of
+Table~\ref{tab:criteria}, however, two of us gave the same name to only 7 of
+them (58\%), below the 70\% target. The topics are coherent in their words,
+but some of them can be read in more than one way, which is why $c_v$ alone
+is not enough. Regarding their prevalence, the review of factual findings
+had the largest share in 2024 and 2025 (Figure~\ref{fig:civil-topics}).
 
 \paragraph{RQ4 (similarity).} Partly. The mean precision at 5, 0.61, reaches
 the 0.6 of Table~\ref{tab:criteria}, however, its interval (0.46--0.76) goes
@@ -1213,8 +1232,9 @@ above our target and with a wide interval, so it can suggest earlier rulings,
 but not replace the lawyer's search.
 Regarding the topics, NMF found 12 subjects within civil law, more coherent
 than those of LDA, from insolvency to parental responsibilities, and
-\textcolor{red}{TODO: naming agreement of RQ2.}
-the review of factual findings was the largest in 2024 and 2025.
+the review of factual findings was the largest in 2024 and 2025. However, two
+of us named only 7 of the 12 topics the same way, so some topics are coherent
+in their words, but open to more than one reading.
 
 Most of the remaining errors are not failures of the model, but rulings
 whose question belongs to another area than the section that decided them,
@@ -1327,7 +1347,11 @@ intentions:
   \item To explain methods I had not used before (e.g., BM25, gensim),
   and to orient me regarding law doubts (e.g., what certain codes meant);
   \item To ask how the annotation guidelines applied to particular cases
-  while annotating the cited articles.
+  while annotating the cited articles;
+  \item To compare the names that Miguel and I gave to the topics (RQ2),
+  following the rule written before the naming; its decision and reason for
+  each topic are in
+  \texttt{annotation/\allowbreak topics/\allowbreak comparison.csv}.
 \end{itemize}
 Every number in this paper comes from a script of the repository, not from
 the assistant, so it can be reproduced and checked.

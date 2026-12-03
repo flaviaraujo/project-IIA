@@ -1,0 +1,18 @@
+{
+ "topics": 12,
+ "same_name": 7,
+ "share": 0.5833333333333334,
+ "target": 0.7,
+ "passes": false,
+ "namers": [
+  "flavia",
+  "miguel"
+ ],
+ "different": [
+  "T03",
+  "T04",
+  "T05",
+  "T08",
+  "T12"
+ ]
+}
