@@ -779,6 +779,8 @@ configuration scores within 0.008 of its cross-validation estimate, and the
 three best keep their order; only the three around 0.94--0.95 change places,
 with overlapping intervals.
 
+\input{generated/tab_classification}
+
 Paired differences on the same test rulings confirm the ablation
 (Section~\ref{sec:ablation}).
 Logistic regression on the same features is 0.005 lower, but the 95\% interval
@@ -789,8 +791,6 @@ chosen one, with an interval above zero: the first 1\,000 words by 0.010
 Bayes by 0.047 (0.031 to 0.064) and the sentence embeddings by 0.049 (0.035 to
 0.064).
 % Numbers: results/classification/test.json (macro_f1_ci95, difference_to_best).
-
-\input{generated/tab_classification}
 
 Table~\ref{tab:perclass} and Fig.~\ref{fig:confusion} give the results per
 area. The model misclassifies 7 of the \clsTestRulings{} test rulings.
@@ -804,7 +804,9 @@ Section~\ref{sec:discussion} analyses these errors together with those
 made in cross-validation.
 % Per-class intervals: results/classification/per_class_ci.json.
 
-\begin{figure}
+\input{generated/tab_perclass}
+
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.45\linewidth]{figures/confusion.pdf}
 \caption{Confusion matrix of the configuration chosen by cross-validation, on
@@ -941,7 +943,7 @@ the names of Table~\ref{tab:civil-topics} before.
 % results/topics/naming.json (scripts/topics/naming.py score);
 % annotation/topics/comparison.csv (notes for every topic).
 
-\begin{table}
+\begin{table}[H]
 \caption{Civil topics, their three highest-weight terms and two linked
 representative rulings.}
 \label{tab:civil-topics}
@@ -958,7 +960,7 @@ Figure~\ref{fig:civil-topics} shows average topic contributions after
 scaling each component to unit norm and normalising each ruling's weights
 to sum to one. Review of factual findings had the largest mean share in
 2024 (18.2\%) and 2025 (16.2\%).
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/civil_topics.pdf}
 \caption{Mean topic weight across civil summaries in each decision year.
